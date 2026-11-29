@@ -7,18 +7,18 @@ adapted from majora's proxy (`PrivateRequestHasher`, `BearerSkipCacheMiddleware`
 `ResponseCacheClearMiddleware`), plus a new GC middleware, with PHPUnit tests. They ship
 **inert**: no rule uses them yet.
 
-Citadel already runs Tent 1.2.0 (#44), so the earlier Tent upgrade prerequisite is satisfied.
-
-Depends on:
+Citadel already runs Tent 1.4.0 (#45), so every Tent prerequisite is satisfied:
 - darthjee/tent#310: the proxy-internal cache-skip flag (`ProcessingRequest::skipCache()`), released
   in Tent 1.3.0;
-- citadel bumped to Tent 1.3.0. The project owner does this manually, outside this issue.
+- darthjee/tent#316: `CacheDirCleaner` tolerates files and folders vanishing during a recursive
+  delete, and invalidates atomically through the `<location>/.tent-trash/` folder. Shipped by 1.4.0
+  together with `Tent\Utils\SafeRemover`.
 
 Agents involved: proxy, security.
 
 ## Problem
 
-Tent (up to 1.2.0) has no per-caller request hasher and does not read `X-Cache-Invalidate`, and it
+Tent (up to 1.4.0) has no per-caller request hasher and does not read `X-Cache-Invalidate`, and it
 never prunes cache entries by age. Citadel authenticates with a JWT in the httpOnly `access_token`
 cookie (15 min TTL, rotated on refresh), so a per-caller cache must be keyed on that cookie, never
 leak between callers, and never serve expired, ambiguous or missing tokens.
@@ -48,9 +48,10 @@ All under `proxy/extension/`, loaded by `loader.php`, as was done for `DomainHas
      the sibling `<path>.json/` folder.
    This clears every caller's entries (`private_*` and shared). The header is always stripped from the
    response, and a client-sent `X-Cache-Invalidate` is dropped from the request. Unsafe or traversal
-   paths are rejected. Builds on Tent's `CacheDirCleaner`, like majora's `ResponseCacheClearer`.
-4. **Probabilistic GC middleware**: on a configurable fraction of requests (default ~1%), after the
-   response is flushed, deletes `private_*` body/meta files older than a configured age (default
+   paths are rejected. All deletion goes through Tent's `CacheDirCleaner::cleanPath()` (atomic,
+   tolerant, confined to the cache location), like majora's `ResponseCacheClearer`.
+4. **Probabilistic GC middleware**: on a configurable fraction of requests (default ~1%), at
+   shutdown (after the response is flushed under PHP-FPM; see Edge cases #12), deletes `private_*` body/meta files older than a configured age (default
    20 min = 15 min access TTL + margin). Each run holds a non-blocking lock and stops after a
    configurable budget (default 5,000 files visited or 200 ms). Shared entries and young files are never touched.
 
@@ -77,10 +78,11 @@ write. As a result:
 
 ### Edge cases
 
-Cache layout reminder (Tent 1.2.0): an entry is `<cache>/<request path>/<METHOD>/<hash>.body.dat` +
+Cache layout reminder (Tent 1.4.0): an entry is `<cache>/<request path>/<METHOD>/<hash>.body.dat` +
 `<hash>.meta.json` (e.g. `cache/orgs/1.json/GET/private_….body.dat`). The query string is part of
-the hash, not the folder, so clearing a path folder covers every method and query variant. `FileCache::exists()`
-requires both files. `DomainHash` is not used by any citadel rule, so there are no `domain_*` folders
+the hash, not the folder, so clearing a `GET` folder covers every query variant. `FileCache::exists()`
+requires both files. `<cache>/.tent-trash/` is reserved by Tent for directories being invalidated;
+`FileCache` treats anything inside it as inert. `DomainHash` is not used by any citadel rule, so there are no `domain_*` folders
 to handle.
 
 #### Cookie parsing (one parser class shared by the hasher and the guard)
@@ -123,8 +125,20 @@ to handle.
    - Empty entries are ignored.
    - Duplicate or overlapping paths are harmless, because clearing is idempotent.
    - A folder that does not exist is a no-op.
-8. **Non-2xx responses and GET/HEAD clear nothing**, but the header is still stripped.
-9. **Accepted race.** A GET in flight during a write may re-store the old data after the invalidation
+8. **Clearing through `CacheDirCleaner::cleanPath()`.** `cleanPath($p)` clears `<cache>/<p>/GET`,
+   and only that folder. Therefore:
+   - an entry with an extension (`/orgs/1.json`) → `cleanPath('/orgs/1.json')`;
+   - an entry without one (`/todo`) → `cleanPath('/todo.json')`, `cleanPath('/todo')`, plus
+     `cleanPath()` for every `GET` folder found under `<cache>/todo/`. The walk never follows
+     symlinks and skips `.tent-trash`. Each request path is rebuilt from the folder's position
+     relative to the cache location.
+
+   Only `GET` folders are cleared. The backend rule caches only `.json` routes, and the backend sends
+   `X-Skip-Cache` on every method other than GET/HEAD. A cached `HEAD` folder, if one exists, is not
+   cleared; this is accepted, because a HEAD response carries no body. Tent's own path-safety
+   refusal (dot segments, NUL bytes) and containment checks apply on top of rule #6.
+9. **Non-2xx responses and GET/HEAD clear nothing**, but the header is still stripped.
+10. **Accepted race.** A GET in flight during a write may re-store the old data after the invalidation
    ran. This is documented and not fixed here:
    - private entries are bounded by token rotation plus GC, at most about 20 minutes;
    - shared entries recover after one stale serve, through `CacheStalenessMiddleware`
@@ -132,20 +146,34 @@ to handle.
 
 #### GC and concurrency
 
-10. **Tolerant deletion.** Invalidation, GC and Tent's own `FileCache::remove()` can delete the same
-    files concurrently. Both extensions use a tolerant recursive delete, with their own helper rather
-    than relying on `CacheDirCleaner` as-is. darthjee/tent#316 tracks making `CacheDirCleaner` tolerant
-    upstream. It is not a dependency here, but once it ships the helper may delegate to it. A file or folder that has already vanished never raises
-    a PHP warning and never turns into a 5xx. Deletes stay confined to the cache location.
-11. **GC scope.**
+11. **Tolerant deletion, Tent's own helpers.** Invalidation, GC, Tent's `CacheCleanupMiddleware` and
+    `FileCache::remove()` can delete the same files concurrently. The extensions write no delete
+    helper of their own:
+    - invalidation uses `Tent\Content\CacheDirCleaner::cleanPath()` (darthjee/tent#316): rename into
+      `.tent-trash` then delete, tolerant of vanished entries, confined to the cache location;
+    - GC uses `Tent\Utils\SafeRemover::removeFile()`, which never warns for an already-gone file and
+      never throws.
+
+    A file or folder that has already vanished never raises a PHP warning and never turns into a 5xx.
+    **Accepted logging exception:** on a *real* removal failure (the path still exists afterwards),
+    Tent logs the full path at `warn` level, which may contain a `private_*` filename. Our own code
+    never logs one.
+12. **GC scope.**
     - GC only touches files that match `^private_[0-9a-f]{64}\.(body\.dat|meta\.json)$` and sit
       under the cache location.
+    - It skips `<cache>/.tent-trash/` (Tent's cleaner owns it) and every other dot-folder, both when
+      picking its random starting folder and during the walk.
     - It never follows symlinks.
     - Age is the file's mtime. A background refresh rewrites the entry, which resets its age.
     - It removes the meta file before the body. An entry with only one file is already a miss.
     - Empty folders are left in place.
-12. **Non-FPM SAPIs.** Outside PHP-FPM, "after the response is flushed" degrades to synchronous (the
-    same caveat as `CacheStalenessMiddleware`). This is documented, not worked around.
+13. **mod_php (the shipped image) runs GC before the client gets its response.** The `darthjee/tent`
+    image runs mod_php, which has no `fastcgi_finish_request()`. Tent's output guard sends the
+    response from its own shutdown handler, but a user shutdown function runs after it, and the
+    request only completes once that function returns. So on a run that wins the draw (default 1%), the client
+    waits for GC, up to its time budget (default 200 ms). This is accepted and documented, not worked
+    around. Under PHP-FPM, GC runs after the response is flushed. GC must never print anything:
+    output from a shutdown function is appended to the response body.
 
 ### Backward compatibility
 
@@ -165,7 +193,8 @@ too), so the new files are loaded even though no rule uses them.
    - The on-disk format does not change and nothing is migrated.
    - Existing shared entries are never touched.
    - GC only deletes `private_*` files, and none exist until the wiring sub-issue ships.
-4. **Tent ≥ 1.3.0 is a hard requirement.** The guard calls `ProcessingRequest::skipCache()` directly,
+4. **Tent ≥ 1.4.0 is a hard requirement** (`skipCache()` from 1.3.0, tolerant `CacheDirCleaner` and
+   `SafeRemover` from 1.4.0). The guard calls `ProcessingRequest::skipCache()` directly,
    with no `method_exists` fallback: a silent fallback would mean caching when the guard meant to
    skip. Because nothing is wired, an older Tent still loads the classes. The pinned dependency, plus
    guard tests that exercise the real `ProcessingRequest`, catch a wrong Tent version in CI.
@@ -181,7 +210,7 @@ too), so the new files are loaded even though no rule uses them.
      carries `X-Cache-Allow`) is met by this issue landing first.
 7. **Existing PHPUnit suite.**
    - The existing tests (`DomainHash`, `CacheControl`, `SetClientIp`, `TestHeader`) keep passing on
-     Tent 1.3.0.
+     Tent 1.4.0.
    - New shared test doubles go in `tests/support/`, one class per file (PSR-1).
 
 ### Interaction with existing middlewares
@@ -214,10 +243,14 @@ this placement; the wiring itself belongs to a later sub-issue of #33.
    - A logged-out or revoked token that has not yet expired keeps getting its own cached data until
      `exp` (at most 15 min, and only for whoever holds that exact token string). This is an accepted
      risk (see Performance & security).
-6. **GC and the background refresh share PHP's shutdown phase.** GC registers a shutdown function
-   that calls `fastcgi_finish_request()` when available. That call is safe to repeat, so GC coexists
-   with the staleness refresh whatever their order. This is covered by a test.
-7. `SetClientIpMiddleware` and `CacheControlMiddleware` do not interact with the extensions.
+6. **GC and the background refresh.** GC registers a shutdown function that calls
+   `fastcgi_finish_request()` when available. Under PHP-FPM both GC and the staleness refresh are
+   deferred to shutdown; that call is safe to repeat, so they coexist whatever their order. Under
+   mod_php (the shipped image) the refresh runs synchronously before the response and GC runs at
+   shutdown, so they never overlap. Both orders are covered by a test.
+7. **`CacheCleanupMiddleware` and invalidation share `.tent-trash`.** Both go through
+   `CacheDirCleaner`, so a directory claimed by one is silently skipped by the other.
+8. `SetClientIpMiddleware` and `CacheControlMiddleware` do not interact with the extensions.
 
 ### Performance & security
 
@@ -230,8 +263,9 @@ this placement; the wiring itself belongs to a later sub-issue of #33.
      one until GC removes it at 20 min).
    - Disk use therefore grows with active callers × routes × query variants.
    - No size cap in this issue. Disk usage should be watched once the wiring sub-issue ships.
-3. **GC cost.** GC runs after the response is flushed, but it still occupies a PHP-FPM worker, so
-   each run is bounded:
+3. **GC cost.** On the shipped mod_php image, the client of a request that wins the draw waits for
+   GC to finish (Edge cases #13). Under PHP-FPM it runs after the response is flushed, but still
+   occupies a worker. Either way, each run is bounded:
    - **Single runner:** a non-blocking `flock` on a lock file in the cache location. If another GC
      holds it, this run skips.
    - **Budget:** each run stops after a configurable number of files visited (default 5,000) or a
@@ -258,7 +292,10 @@ this placement; the wiring itself belongs to a later sub-issue of #33.
    wiring sub-issue: never narrow `excluded_headers` on the backend rule.
 8. **Logging.**
    - Never logged: the `Cookie` header, the token, the decoded payload, or `private_*` hashes and
-     filenames (stable per-session identifiers).
+     filenames (stable per-session identifiers), by the extensions' own code.
+   - Exception: Tent's `SafeRemover`/`CacheDirCleaner` log the full path of a *real* removal failure
+     at `warn` level (Edge cases #11). This is accepted, because it happens only when a delete really
+     fails.
    - Allowed: GC counts (files visited and deleted) and duration; invalidation duration; rejected
      invalidation paths, passed through `json_encode` to prevent log injection.
 9. **Invalidation trust.**
@@ -356,7 +393,10 @@ Make the randomness and the clock injectable so the GC middleware is testable.
   - `/`, `//`, a trailing `/`, a query string and percent-encoding are rejected;
   - multiple header lines are merged;
   - a missing folder is a no-op;
-  - a folder deleted mid-walk raises no warning.
+  - a folder deleted mid-walk raises no warning;
+  - nested `GET` folders under `/todo/` are all cleared, symlinks are not followed, and
+    `.tent-trash` is never walked;
+  - each deletion goes through `CacheDirCleaner::cleanPath()` (a cleaner double records the calls).
 - **Interaction**: a stale hit on a `private_*` entry refreshes into the same private key; GC
   and a staleness refresh in the same request both complete.
 - **Configuration**: defaults apply when options are omitted; each invalid value listed under
@@ -367,7 +407,7 @@ Make the randomness and the clock injectable so the GC middleware is testable.
   hash.
 - **GC**: deletes only old `private_*` files, leaves shared entries and young files alone, and does
   nothing when the random draw misses; never follows symlinks; tolerates files vanishing
-  mid-walk.
+  mid-walk; never enters `.tent-trash` or another dot-folder; prints nothing.
 
 ### Naming
 
@@ -381,10 +421,9 @@ All classes use the project's `Tent\` namespace convention.
 | Guard | `Tent\Middlewares\AccessTokenCacheGuardMiddleware` | `proxy/extension/lib/middlewares/AccessTokenCacheGuardMiddleware.php` |
 | Invalidation | `Tent\Middlewares\CacheInvalidateHeaderMiddleware` | `proxy/extension/lib/middlewares/CacheInvalidateHeaderMiddleware.php` |
 | GC | `Tent\Middlewares\PrivateCacheGcMiddleware` | `proxy/extension/lib/middlewares/PrivateCacheGcMiddleware.php` |
-| Tolerant delete helper | `Tent\Content\PrivateCacheDirRemover` | `proxy/extension/lib/content/PrivateCacheDirRemover.php` |
-
-All six are `require_once`d from `proxy/extension/loader.php`. Tests mirror the layout under
-`proxy/extension/tests/`.
+All five are `require_once`d from `proxy/extension/loader.php`. Tests mirror the layout under
+`proxy/extension/tests/`. There is no delete helper of our own: deletion reuses Tent's
+`CacheDirCleaner` and `SafeRemover` (Edge cases #11).
 
 ### Docs
 
@@ -412,10 +451,10 @@ darthjee/tent#310. That flag is implemented and released in Tent outside this is
 ### Out of scope
 
 - Wiring the extensions into `rules/backend.php` and any backend change (sub-issue 3 of #33).
-- Implementing darthjee/tent#310 and bumping citadel to Tent 1.3.0. Both are done manually before
-  this issue starts.
+- Implementing darthjee/tent#310 / #316 and bumping citadel to Tent 1.4.0. All done before this
+  issue starts (#45).
 - Docs for the new cache model, other than the single proxy.md line above (`architecture/caching.md`, `architecture/proxy.md`, `flow.md`,
   `cache-warmer.md`), which belong to the last sub-issue of #33.
 - Correcting `architecture/caching.md`'s claim that Tent's cache key "ignores the HTTP method"
-  (Tent 1.2.0 stores each method in its own folder). This belongs to the docs sub-issue of #33.
+  (Tent stores each method in its own folder). This belongs to the docs sub-issue of #33.
 - Evicting stale entries on a failed refresh (a Tent-level change, darthjee/tent#306).
