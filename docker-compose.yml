@@ -122,7 +122,7 @@ services:
     env_file: .env
 
   citadel_placeholder_proxy:
-    image: darthjee/tent:1.2.0
+    image: darthjee/tent:1.4.0
     container_name: citadel_placeholder_proxy
     env_file: .env
     volumes:
