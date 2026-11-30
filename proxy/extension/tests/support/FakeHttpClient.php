@@ -18,6 +18,11 @@ class FakeHttpClient implements HttpClientInterface
     private array $response;
 
     /**
+     * @var callable|null Builds each response from its request, instead of the fixed one.
+     */
+    private $responder = null;
+
+    /**
      * @var callable|null Runs while a request is in flight.
      */
     private $onRequest = null;
@@ -37,7 +42,20 @@ class FakeHttpClient implements HttpClientInterface
      */
     public function answerWith(string $body, int $httpCode = 200, array $headers = []): void
     {
+        $this->responder = null;
         $this->response = ['body' => $body, 'httpCode' => $httpCode, 'headers' => $headers];
+    }
+
+    /**
+     * Builds each response from its request from now on.
+     *
+     * @param callable $responder Receives the request (`method`, `url` and `headers`) and
+     *                            returns the `body`, `httpCode` and `headers` of the response.
+     * @return void
+     */
+    public function respondUsing(callable $responder): void
+    {
+        $this->responder = $responder;
     }
 
     /**
@@ -57,13 +75,14 @@ class FakeHttpClient implements HttpClientInterface
         array $uploadedFiles = [],
         array $postFields = []
     ): array {
-        $this->requests[] = ['method' => $method, 'url' => $url, 'headers' => $headers];
+        $received = ['method' => $method, 'url' => $url, 'headers' => $headers];
+        $this->requests[] = $received;
 
         if ($this->onRequest !== null) {
             ($this->onRequest)();
         }
 
-        return $this->response;
+        return $this->responder === null ? $this->response : ($this->responder)($received);
     }
 
     /**
