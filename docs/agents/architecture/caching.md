@@ -11,12 +11,13 @@ all of these hold:
 
 - it is a `2xx` response (Tent's default `cacheCodes`);
 - it carries the `X-Cache-Allow` header (the rule's `require_cache_header`);
+- neither the request nor the response carries `X-Skip-Cache` (the rule's `skip_cache_header`, see
+  [`X-Skip-Cache` semantics](#x-skip-cache-semantics));
 - the request's access-token cookie is usable or absent (see [Cache keys](#cache-keys)).
 
-Entries are stored under `<cache folder>/<request path>/<METHOD>`, under a key that separates
-callers. The rule configures no `skip_cache_header`, so `X-Skip-Cache` plays no part in what it
-stores, and a client-sent `X-Skip-Cache` does not bypass the cache. The rule wiring itself is
-described in [Proxy](./proxy.md).
+These conditions apply to storing on a miss; stale refreshes follow their own rule (see
+[Freshness](#freshness)). Entries are stored under `<cache folder>/<request path>/<METHOD>`, under
+a key that separates callers. The rule wiring itself is described in [Proxy](./proxy.md).
 
 ## Cache classes
 
@@ -49,8 +50,9 @@ How to pick one:
 declares no class (`backend/src/core/tests/cache-policy.coverage.spec.ts`).
 An undeclared route would send no cache header at all: Tent would not store it, but nobody would
 have decided its cacheability, and browsers would get no `Cache-Control`. The `cache` agent also
-reviews, read-only, that every endpoint declares a class and that `never`/`user-scoped`
-endpoints send `X-Skip-Cache`.
+reviews, read-only, that every endpoint declares a class, that `never` endpoints send
+`X-Skip-Cache`, and that `user-scoped` GETs send `X-Cache-Allow` without it (see
+[Response headers](#response-headers)).
 
 ## Response headers
 
@@ -60,7 +62,7 @@ method:
 | Effective class / method | `X-Cache-Allow` | `X-Skip-Cache` | `Cache-Control` |
 |---|---|---|---|
 | `public`, GET | `true` | *(absent)* | `public, max-age=10` |
-| `user-scoped`, GET | `true` | `true` (transitional, dropped in #43) | `private, no-store` |
+| `user-scoped`, GET | `true` | *(absent)* | `private, no-store` |
 | `public` / `user-scoped`, HEAD | *(absent)* | `true` | the class's own value |
 | `never` (any method), and every method other than GET/HEAD | *(absent)* | `true` | `no-store` |
 | no class declared (must never ship) | *(absent)* | *(absent)* | *(absent)* |
@@ -73,8 +75,21 @@ method:
   handler carry them too, `X-Cache-Allow` included. Only `2xx` responses are stored, so they never
   are. Rejections from global guards (`OriginGuard`, `JwtGuard`, `OwnerContextGuard`,
   `AdminGuard`) happen before interceptors and carry no cache headers.
-- **The transitional `X-Skip-Cache`** on `user-scoped` GETs exists for rollout safety only: see
-  [Rollout and the transitional header](#rollout-and-the-transitional-header).
+
+### `X-Skip-Cache` semantics
+
+The proxy's backend rules name `X-Skip-Cache` as their `skip_cache_header`, and Tent looks for it
+on both sides:
+
+- **Response side:** the opt-out. It wins over `X-Cache-Allow`: a response carrying both is never
+  stored on a miss.
+- **Request side:** a client may send it to force a fresh, unstored response. The cache is neither
+  read nor written for that request, and existing entries are left untouched. This bypass is
+  accepted behaviour.
+- **Exception:** `CacheStalenessMiddleware` refreshes ignore both headers (Tent behaviour), so an
+  existing entry keeps refreshing even if its route later responds with `X-Skip-Cache`, until a
+  write [invalidates](#invalidation) it, the [garbage collector](#garbage-collection) removes it
+  (per-caller entries only), or a deploy discards the cache.
 
 ### `Cache-Control` and proxy storage
 
@@ -226,16 +241,7 @@ Only `public` GET endpoints may be added to Navi's warm-up resources (`navi/reso
 token's key, so warming them helps no real caller and would need a real session. Warm-up runs
 after tagged releases only. See [cache-warmer.md](../cache-warmer.md).
 
-## Rollout and the transitional header
+## Rollback
 
-`user-scoped` GETs send `X-Skip-Cache` next to `X-Cache-Allow` so that any deploy order stays
-safe:
-
-| Combination | Result |
-|---|---|
-| Backend sending `X-Cache-Allow` + older opt-out proxy rule | The old rule honours `X-Skip-Cache`, so nothing per-caller is stored |
-| Backend sending `X-Cache-Allow` + opt-in proxy rule | Per-caller caching is on |
-| Older backend + opt-in proxy rule | No `X-Cache-Allow`, so nothing new is stored; existing entries keep refreshing under per-caller keys |
-
-#43 drops the transitional header. It may only ship once the opt-in, per-caller proxy release is
-live.
+Once the #43 backend is live, never roll the proxy back past #42 without rolling the backend back
+first: a pre-#42 proxy would store `user-scoped` responses under the shared, query-only key.
