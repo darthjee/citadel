@@ -17,3 +17,4 @@ require_once __DIR__ . '/support/RecordingLoggerInstance.php';
 require_once __DIR__ . '/support/CacheFixtureBuilder.php';
 require_once __DIR__ . '/support/RecordingCacheDirCleaner.php';
 require_once __DIR__ . '/support/FakeHttpClient.php';
+require_once __DIR__ . '/support/BackendRuleLoader.php';
