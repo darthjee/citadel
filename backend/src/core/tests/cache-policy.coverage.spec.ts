@@ -7,8 +7,10 @@ import {
 } from './support/route-discovery.js';
 
 // Enforces `docs/agents/architecture/caching.md`: every route must declare a cache class via
-// `@CachePolicy()`, because under Tent's opt-out default an undeclared `*.json` route would be
-// silently shared-cached. Only static decorator metadata is read — no app bootstrap, no DB.
+// `@CachePolicy()`. Caching is opt-in: an undeclared route sends neither `X-Cache-Allow` nor
+// `X-Skip-Cache`, so Tent never stores it, but it would also leave the browser without a
+// `Cache-Control` and its cacheability undecided. Only static decorator metadata is read — no app
+// bootstrap, no DB.
 
 describe('cache-class coverage', () => {
   let controllers: ClassConstructor[];
