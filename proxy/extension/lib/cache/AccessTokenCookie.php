@@ -5,6 +5,7 @@ namespace Tent\Cache;
 use InvalidArgumentException;
 use stdClass;
 use Tent\Models\RequestInterface;
+use WeakMap;
 
 /**
  * The single parser of the caller's access-token cookie, shared by
@@ -12,7 +13,9 @@ use Tent\Models\RequestInterface;
  * {@see \Tent\Middlewares\AccessTokenCacheGuardMiddleware} (which skips the
  * cache), so the two can never disagree about a request.
  *
- * Each request has exactly one outcome:
+ * Each request has exactly one outcome. Expiration is judged at the time a
+ * request is first evaluated, by whichever instance asks first, so a token
+ * expiring mid-request cannot make the guard and the hasher disagree:
  *
  * - {@see self::ABSENT}: no cookie with the configured name is mentioned;
  * - {@see self::VALID}: exactly one well-formed value, holding a JWT whose
@@ -44,6 +47,11 @@ class AccessTokenCookie
     public const UNUSABLE = 'UNUSABLE';
 
     private const HEADER_NAME = 'cookie';
+
+    /**
+     * @var WeakMap|null Time each request was first evaluated at, shared by every instance.
+     */
+    private static ?WeakMap $evaluationTimes = null;
 
     private string $cookieName;
 
@@ -131,11 +139,21 @@ class AccessTokenCookie
 
         $token = $this->wellFormedValue($header);
 
-        if ($token === null || !$this->isUnexpiredJwt($token)) {
+        if ($token === null || !$this->isUnexpiredJwt($token, $this->evaluationTime($request))) {
             return [self::UNUSABLE, null];
         }
 
         return [self::VALID, $token];
+    }
+
+    /**
+     * @return int|float The time the request was first evaluated at.
+     */
+    private function evaluationTime(RequestInterface $request): int|float
+    {
+        self::$evaluationTimes ??= new WeakMap();
+
+        return self::$evaluationTimes[$request] ??= ($this->clock)();
     }
 
     /**
@@ -194,9 +212,9 @@ class AccessTokenCookie
 
     /**
      * Whether the token has three segments, a decodable payload and a numeric
-     * `exp` in the future.
+     * `exp` after the given time.
      */
-    private function isUnexpiredJwt(string $token): bool
+    private function isUnexpiredJwt(string $token, int|float $now): bool
     {
         $segments = explode('.', $token);
 
@@ -207,7 +225,7 @@ class AccessTokenCookie
         $payload = $this->decodePayload($segments[1]);
         $expiresAt = $payload === null ? null : ($payload->exp ?? null);
 
-        return (is_int($expiresAt) || is_float($expiresAt)) && $expiresAt > ($this->clock)();
+        return (is_int($expiresAt) || is_float($expiresAt)) && $expiresAt > $now;
     }
 
     /**
