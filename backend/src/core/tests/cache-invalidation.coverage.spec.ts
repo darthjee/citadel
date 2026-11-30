@@ -1,6 +1,7 @@
 import { Controller, Delete, Get, Patch, Post, RequestMethod } from '@nestjs/common';
+import { organizationMembershipInvalidation, organizationRenameInvalidation } from '../../auth/organization-invalidation.js';
 import { CacheClass } from '../cache-class.js';
-import { NoCacheInvalidation } from '../cache-invalidation.decorator.js';
+import { type CacheInvalidation, InvalidatesPaths, NoCacheInvalidation } from '../cache-invalidation.decorator.js';
 import { CachePolicy } from '../cache-policy.decorator.js';
 import { MinOrgRole } from '../min-org-role.decorator.js';
 import { OrgRole } from '../org-role.js';
@@ -13,23 +14,45 @@ import {
   type RouteEntry,
 } from './support/route-discovery.js';
 
-// Keeps cached owner-scoped reads fresh: every owner-scoped write (`POST`/`PATCH`/`PUT`/`DELETE`)
-// must declare which cached GETs it invalidates — `InvalidatesOwner()` (set by
-// `@OwnerScopedController()`), `InvalidatesPaths(build)` or an explicit `NoCacheInvalidation()`.
-// Only static decorator metadata is read — no app bootstrap, no DB.
+// Keeps cached `user-scoped` reads fresh, failing closed: **every** write (non-GET/HEAD) route in
+// the app, owner-scoped or not, must declare which cached GETs it invalidates —
+// `InvalidatesOwner()` (set by `@OwnerScopedController()`), `InvalidatesPaths(build)` or an
+// explicit `NoCacheInvalidation()`. Membership and role writes (under `orgs/:orgId/members`) must
+// use `organizationMembershipInvalidation`. Only static decorator metadata is read — no app
+// bootstrap, no DB.
+
+const MEMBERSHIP_PATH_PREFIX = 'orgs/:orgId/members';
 
 function describeRoute(route: RouteEntry): string {
   return `${route.controller}#${route.method} ${RequestMethod[route.httpMethod]} ${route.path}`;
 }
 
+function writeRoutes(routes: RouteEntry[]): RouteEntry[] {
+  return routes.filter((route) => !READ_METHODS.includes(route.httpMethod));
+}
+
 function undeclaredInvalidations(routes: RouteEntry[]): string[] {
-  return routes
-    .filter((route) => route.ownerScoped && !READ_METHODS.includes(route.httpMethod))
+  return writeRoutes(routes)
     .filter((route) => route.invalidation === undefined)
     .map(describeRoute);
 }
 
-// Fixtures proving the check actually detects violations (never registered anywhere).
+function isMembershipRoute(route: RouteEntry): boolean {
+  return route.mountedPaths.some((path) => path.startsWith(MEMBERSHIP_PATH_PREFIX));
+}
+
+function usesMembershipBuilder(invalidation: CacheInvalidation | undefined): boolean {
+  return invalidation?.kind === 'paths' && invalidation.build === organizationMembershipInvalidation;
+}
+
+function misdeclaredMembershipWrites(routes: RouteEntry[]): string[] {
+  return writeRoutes(routes)
+    .filter(isMembershipRoute)
+    .filter((route) => !usesMembershipBuilder(route.invalidation))
+    .map(describeRoute);
+}
+
+// Fixtures proving the checks actually detect violations (never registered anywhere).
 @Controller('fixture-bare')
 @OwnerScoped()
 @CachePolicy(CacheClass.UserScoped)
@@ -59,6 +82,41 @@ class DeclaredController {
   update(): void {}
 }
 
+@Controller('fixture-plain')
+class PlainWriteController {
+  @Get('read.json')
+  @CachePolicy(CacheClass.UserScoped)
+  read(): void {}
+
+  @Post('write.json')
+  write(): void {}
+}
+
+@Controller('orgs/:orgId')
+class MembershipController {
+  @Get('members.json')
+  index(): void {}
+
+  @Post('members.json')
+  @InvalidatesPaths(organizationRenameInvalidation)
+  add(): void {}
+
+  @Patch('members/:userId.json')
+  @InvalidatesPaths(organizationMembershipInvalidation)
+  changeRole(): void {}
+
+  @Delete('members/:userId.json')
+  @NoCacheInvalidation()
+  remove(): void {}
+}
+
+@OwnerScopedController('members')
+class OwnerScopedMembersController {
+  @Post('invite.json')
+  @MinOrgRole(OrgRole.ADMIN)
+  invite(): void {}
+}
+
 describe('cache-invalidation coverage', () => {
   let routes: RouteEntry[];
 
@@ -69,21 +127,38 @@ describe('cache-invalidation coverage', () => {
     routes = controllers.flatMap(routesOf);
   });
 
-  it('discovers owner-scoped write routes (> 0)', () => {
-    expect(routes.filter((route) => route.ownerScoped && !READ_METHODS.includes(route.httpMethod)).length).toBeGreaterThan(0);
+  it('discovers write routes, both owner-scoped and plain (> 0)', () => {
+    const writes = writeRoutes(routes);
+
+    expect(writes.filter((route) => route.ownerScoped).length).toBeGreaterThan(0);
+    expect(writes.filter((route) => !route.ownerScoped).length).toBeGreaterThan(0);
   });
 
-  it('declares a cache invalidation on every owner-scoped write route', () => {
+  it('declares a cache invalidation on every write route', () => {
     const undeclared = undeclaredInvalidations(routes);
 
     if (undeclared.length > 0) {
       throw new Error(
-        `Owner-scoped write routes without a cache invalidation: ${undeclared.join(', ')}. ` +
-          'Use @OwnerScopedController(), or add InvalidatesOwner(), InvalidatesPaths(build) or NoCacheInvalidation().',
+        `Write routes without a cache invalidation: ${undeclared.join(', ')}. ` +
+          'Use @OwnerScopedController(), or add InvalidatesOwner(), InvalidatesPaths(build) or ' +
+          'NoCacheInvalidation() — see docs/agents/architecture/caching.md.',
       );
     }
 
     expect(undeclared).toEqual([]);
+  });
+
+  it('uses organizationMembershipInvalidation on every membership write route', () => {
+    const misdeclared = misdeclaredMembershipWrites(routes);
+
+    if (misdeclared.length > 0) {
+      throw new Error(
+        `Membership write routes not using organizationMembershipInvalidation: ${misdeclared.join(', ')}. ` +
+          'Add @InvalidatesPaths(organizationMembershipInvalidation) — see docs/agents/architecture/caching.md.',
+      );
+    }
+
+    expect(misdeclared).toEqual([]);
   });
 
   describe('the check itself', () => {
@@ -93,8 +168,27 @@ describe('cache-invalidation coverage', () => {
       ]);
     });
 
+    it('flags an undeclared write on a plain (non-owner-scoped) controller', () => {
+      expect(undeclaredInvalidations(routesOf(PlainWriteController))).toEqual([
+        'PlainWriteController#write POST fixture-plain/write.json',
+      ]);
+    });
+
     it('accepts @OwnerScopedController() writes and NoCacheInvalidation() overrides', () => {
       expect(undeclaredInvalidations(routesOf(DeclaredController))).toEqual([]);
+    });
+
+    it('flags membership writes using another builder or none, but not reads', () => {
+      expect(misdeclaredMembershipWrites(routesOf(MembershipController))).toEqual([
+        'MembershipController#add POST orgs/:orgId/members.json',
+        'MembershipController#remove DELETE orgs/:orgId/members/:userId.json',
+      ]);
+    });
+
+    it('flags a membership write mounted under a secondary controller prefix', () => {
+      expect(misdeclaredMembershipWrites(routesOf(OwnerScopedMembersController))).toEqual([
+        'OwnerScopedMembersController#invite POST members/invite.json',
+      ]);
     });
   });
 });

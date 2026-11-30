@@ -48,8 +48,9 @@ use UnexpectedValueException;
  * the listed paths. A GET in flight during a write may store the old data again
  * after the invalidation ran: this race is accepted.
  *
- * It must be wired in `prependMiddlewares`, before the cache guard, so that the
- * header is stripped before `FileCacheMiddleware` stores response headers.
+ * It must be wired in `prependMiddlewares`, so that the header is stripped
+ * before `FileCacheMiddleware` stores response headers. Its order relative to
+ * the cache guard does not matter.
  *
  * `location` must match the cache folder of the handler.
  *

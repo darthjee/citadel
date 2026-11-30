@@ -8,7 +8,7 @@ follow. See `docs/agents/architecture/backend.md` for the stack/layout this patt
 
 | Type | Loading | Examples |
 |---|---|---|
-| Core | Always resident, at boot | `src/core/` — JWT Guard, DB connection, CacheToken Service, `LazyModuleLoader` wrapper |
+| Core | Always resident, at boot | `src/core/` — JWT Guard, DB connection, `LazyModuleLoader` wrapper |
 | Always-on | Always resident, at boot | Auth module, Mail module — imported directly into `AppModule` |
 | Lazy | On demand, first request | Future domain modules — none exist yet |
 

@@ -4,15 +4,30 @@
  * Backend routing rules.
  * Forwards all .json requests to the NestJS backend.
  *
- * This rule is the opt-out API cache: every 2xx .json response is
- * shared-cached by Tent unless it carries the X-Skip-Cache header.
- * Routes opt out through the backend's @CachePolicy() decorator, which
- * sets X-Skip-Cache for user-scoped/never classes and for any method
- * other than GET/HEAD.
+ * This rule is the opt-in API cache: Tent stores only 2xx .json responses
+ * carrying the X-Cache-Allow header, which the backend sets on `public` and
+ * `user-scoped` GETs through its @CachePolicy() decorator. Entries are keyed
+ * per caller by the access_token cookie (and the query), or by the query alone
+ * when there is no such cookie.
  *
- * CacheStalenessMiddleware's maxAgeSeconds must stay in sync with the
- * backend's PUBLIC_MAX_AGE_SECONDS (backend/src/core/cache-class.ts);
- * change both together.
+ * There is deliberately no skip_cache_header: `user-scoped` responses still
+ * carry the transitional X-Skip-Cache, and Tent would refuse to store them.
+ * So a client-sent X-Skip-Cache does not bypass the cache.
+ *
+ * Prepended middlewares, ahead of Tent's FileCacheMiddleware:
+ * - AccessTokenCacheGuardMiddleware bypasses the cache, in-process, for an
+ *   unusable (duplicated, malformed or expired) token;
+ * - CacheInvalidateHeaderMiddleware clears, for every caller, the paths listed
+ *   by X-Cache-Invalidate on a successful write, and strips that header;
+ * - PrivateCacheGcMiddleware deletes old per-caller entries. On mod_php the
+ *   request winning the draw (1%) waits for the run, up to maxMilliseconds.
+ *
+ * Paired constants (backend/src/core/cache-class.ts and the access-token TTL):
+ * - CacheStalenessMiddleware's maxAgeSeconds must stay in sync with the
+ *   backend's PUBLIC_MAX_AGE_SECONDS; change both together.
+ * - PrivateCacheGcMiddleware's maxAgeSeconds (1200) must stay greater than or
+ *   equal to the backend's DEFAULT_ACCESS_TOKEN_TTL_MS /
+ *   CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS (15 minutes).
  *
  * Full strategy: docs/agents/architecture/caching.md
  */
@@ -23,10 +38,29 @@ Configuration::buildRule([
     'handler' => [
         'type' => 'default_proxy',
         'host' => 'http://backend:8080',
-        'skip_cache_header' => 'X-Skip-Cache'
+        'cache' => $cacheFolder,
+        'require_cache_header' => 'X-Cache-Allow',
+        'request_hasher' => ['class' => 'Tent\\Cache\\AccessTokenRequestHasher']
     ],
     'matchers' => [
         ['uri' => '.json', 'type' => 'ends_with']
+    ],
+    'prependMiddlewares' => [
+        [
+            'class' => 'Tent\\Middlewares\\AccessTokenCacheGuardMiddleware'
+        ],
+        [
+            'class'    => 'Tent\\Middlewares\\CacheInvalidateHeaderMiddleware',
+            'location' => $cacheFolder
+        ],
+        [
+            'class'           => 'Tent\\Middlewares\\PrivateCacheGcMiddleware',
+            'location'        => $cacheFolder,
+            'probability'     => 0.01,
+            'maxAgeSeconds'   => 1200,
+            'maxFiles'        => 5000,
+            'maxMilliseconds' => 200
+        ]
     ],
     'middlewares' => [
         [

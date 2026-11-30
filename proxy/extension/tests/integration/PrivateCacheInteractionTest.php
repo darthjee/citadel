@@ -3,10 +3,7 @@
 namespace Tent\Integration\Tests;
 
 use ErrorException;
-use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use Tent\Cache\AccessTokenRequestHasher;
 use Tent\Log\Logger;
 use Tent\Log\LoggerInstance;
@@ -27,7 +24,10 @@ use Tent\Tests\Support\RecordingLoggerInstance;
 
 /**
  * Runs the per-caller cache extensions together with Tent's own proxy handler
- * and cache middlewares, in the placement they are designed for.
+ * and cache middlewares, configured and placed as the backend rule does.
+ *
+ * What depends on the shipped rule itself is covered by
+ * {@see BackendRuleLeakTest}.
  *
  * Run via docker-compose:
  *   docker-compose run proxy_tests
@@ -41,6 +41,16 @@ class PrivateCacheInteractionTest extends TestCase
 
     private const QUERY = 'page=2';
 
+    /**
+     * The headers the backend sends on a `user-scoped` GET.
+     */
+    private const USER_SCOPED = ['Content-Type: application/json', 'X-Cache-Allow: true', 'X-Skip-Cache: true'];
+
+    /**
+     * The headers the backend sends on a `public` GET.
+     */
+    private const PUBLIC_CLASS = ['Content-Type: application/json', 'X-Cache-Allow: true'];
+
     private CacheFixtureBuilder $cache;
 
     private FakeHttpClient $upstream;
@@ -50,7 +60,7 @@ class PrivateCacheInteractionTest extends TestCase
     protected function setUp(): void
     {
         $this->cache = new CacheFixtureBuilder();
-        $this->upstream = new FakeHttpClient('upstream', 200, ['Content-Type: application/json']);
+        $this->upstream = new FakeHttpClient('upstream', 200, self::USER_SCOPED);
         $this->logger = new RecordingLoggerInstance();
         Logger::setInstance($this->logger);
         set_error_handler(static function (int $severity, string $message): bool {
@@ -75,25 +85,31 @@ class PrivateCacheInteractionTest extends TestCase
     }
 
     /**
-     * Builds a caching proxy handler keyed per caller, with the invalidation
-     * and the guard prepended.
+     * Builds an opt-in caching proxy handler keyed per caller, with the guard,
+     * the invalidation and the garbage collection prepended.
+     *
+     * @param PrivateCacheGcMiddleware|null $gc The collection to prepend; by default one which
+     *                                          never runs, so that no test depends on a draw.
      */
-    private function makeHandler(): DefaultProxyRequestHandler
+    private function makeHandler(?PrivateCacheGcMiddleware $gc = null): DefaultProxyRequestHandler
     {
         $handler = new DefaultProxyRequestHandler(
             self::HOST,
             $this->cache->location(),
             ['2xx'],
             $this->upstream,
-            'X-Skip-Cache',
-            new AccessTokenRequestHasher()
+            null,
+            new AccessTokenRequestHasher(),
+            null,
+            'X-Cache-Allow'
         );
+        $handler->prependMiddleware($gc ?? new PrivateCacheGcMiddleware($this->cache->location(), probability: 0.0));
         $handler->prependMiddlewares([
+            ['class' => AccessTokenCacheGuardMiddleware::class],
             [
                 'class' => CacheInvalidateHeaderMiddleware::class,
                 'location' => $this->cache->location(),
             ],
-            ['class' => AccessTokenCacheGuardMiddleware::class],
         ]);
 
         return $handler;
@@ -131,26 +147,6 @@ class PrivateCacheInteractionTest extends TestCase
         return 'private_' . hash('sha256', $token . '|' . self::QUERY);
     }
 
-    /**
-     * @return array<string, string> Every cache file, relative to the location, with its contents.
-     */
-    private function cacheFiles(): array
-    {
-        $location = $this->cache->location();
-        $files = [];
-        $entries = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($location, FilesystemIterator::SKIP_DOTS)
-        );
-
-        foreach ($entries as $entry) {
-            $files[substr($entry->getPathname(), strlen($location) + 1)] = file_get_contents($entry->getPathname());
-        }
-
-        ksort($files);
-
-        return $files;
-    }
-
     private function body(string $path, string $key): string
     {
         return file_get_contents($this->cache->location() . "/$path/GET/$key.body.dat");
@@ -162,15 +158,14 @@ class PrivateCacheInteractionTest extends TestCase
             'type' => 'default_proxy',
             'host' => self::HOST,
             'cache' => $this->cache->location(),
+            'require_cache_header' => 'X-Cache-Allow',
             'request_hasher' => ['class' => AccessTokenRequestHasher::class],
             'prependMiddlewares' => [
+                ['class' => AccessTokenCacheGuardMiddleware::class],
                 [
                     'class' => CacheInvalidateHeaderMiddleware::class,
                     'location' => $this->cache->location(),
                 ],
-                ['class' => AccessTokenCacheGuardMiddleware::class],
-            ],
-            'middlewares' => [
                 [
                     'class' => PrivateCacheGcMiddleware::class,
                     'location' => $this->cache->location(),
@@ -187,11 +182,11 @@ class PrivateCacheInteractionTest extends TestCase
         $alice = $this->token(1);
         $bob = $this->token(2);
 
-        $this->upstream->answerWith('for alice');
+        $this->upstream->answerWith('for alice', 200, self::USER_SCOPED);
         $this->handle($handler, $this->cookie($alice));
-        $this->upstream->answerWith('for bob');
+        $this->upstream->answerWith('for bob', 200, self::USER_SCOPED);
         $this->assertSame('for bob', $this->handle($handler, $this->cookie($bob))->body());
-        $this->upstream->answerWith('for nobody');
+        $this->upstream->answerWith('for nobody', 200, self::PUBLIC_CLASS);
         $this->assertSame('for nobody', $this->handle($handler)->body());
 
         $this->assertSame('for alice', $this->handle($handler, $this->cookie($alice))->body());
@@ -220,13 +215,13 @@ class PrivateCacheInteractionTest extends TestCase
     {
         $this->cache->addEntry('todo.json', hash('sha256', self::QUERY));
         $this->cache->addFile('todo.json/GET/' . hash('sha256', self::QUERY) . '.body.dat', 'shared');
-        $before = $this->cacheFiles();
+        $before = $this->cache->files();
 
         $response = $this->handle($this->makeHandler(), ['Cookie' => $cookie, 'Host' => 'localhost']);
 
         $this->assertSame('upstream', $response->body());
-        $this->assertSame($before, $this->cacheFiles());
-        $this->assertSame(['Content-Type: application/json'], $response->headers());
+        $this->assertSame($before, $this->cache->files());
+        $this->assertSame(self::USER_SCOPED, $response->headers());
         // Only Tent's own Host handling changes what the client sent.
         $this->assertEquals(
             ['Cookie' => $cookie, 'X-Forwarded-Host' => 'localhost', 'Host' => 'backend:8080'],
@@ -237,7 +232,7 @@ class PrivateCacheInteractionTest extends TestCase
     public function testAStaleHitRefreshesIntoTheSamePrivateEntry(): void
     {
         $token = $this->token();
-        $refresh = new FakeHttpClient('refreshed');
+        $refresh = new FakeHttpClient('refreshed', 200, self::USER_SCOPED);
         $handler = $this->makeHandler();
         $handler->addMiddleware(new CacheStalenessMiddleware(
             new FolderLocation($this->cache->location()),
@@ -256,47 +251,46 @@ class PrivateCacheInteractionTest extends TestCase
         $this->assertSame($this->cookie($token)['Cookie'], $refresh->requests()[0]['headers']['Cookie']);
         $this->assertSame('refreshed', $this->body('todo.json', $this->privateKey($token)));
         $this->assertSame('shared', $this->body('todo.json', hash('sha256', self::QUERY)));
-        $this->assertCount(3, $this->cacheFiles());
+        $this->assertCount(3, $this->cache->files());
     }
 
     public static function deferralProvider(): array
     {
         return [
-            'mod_php: refresh first, GC at shutdown' => [false, ['staleness', 'gc']],
-            'mod_php: GC listed first' => [false, ['gc', 'staleness']],
-            'PHP-FPM: both deferred, refresh first' => [true, ['staleness', 'gc']],
-            'PHP-FPM: both deferred, GC first' => [true, ['gc', 'staleness']],
+            'mod_php: refresh first, GC at shutdown' => [false, false],
+            'mod_php: GC prepended, as in the rule' => [false, true],
+            'PHP-FPM: both deferred, refresh first' => [true, false],
+            'PHP-FPM: both deferred, GC prepended as in the rule' => [true, true],
         ];
     }
 
     /**
      * Shutdown functions run in registration order, which the schedulers here
-     * reproduce with a queue.
+     * reproduce with a queue. The GC registers first when prepended, and after
+     * the refresh when it follows the staleness middleware.
      *
      * @dataProvider deferralProvider
      */
-    public function testGarbageCollectionAndAStaleRefreshBothComplete(bool $deferred, array $order): void
+    public function testGarbageCollectionAndAStaleRefreshBothComplete(bool $deferred, bool $gcPrepended): void
     {
         $token = $this->token();
         $shutdown = [];
         $defer = static function (callable $task) use (&$shutdown): void {
             $shutdown[] = $task;
         };
-        $middlewares = [
-            'staleness' => new CacheStalenessMiddleware(
-                new FolderLocation($this->cache->location()),
-                10,
-                self::HOST,
-                new FakeHttpClient('refreshed'),
-                $deferred ? $defer : static fn(callable $task) => $task(),
-                clock: static fn(): int => time() + 100
-            ),
-            'gc' => new PrivateCacheGcMiddleware(
-                $this->cache->location(),
-                probability: 1.0,
-                scheduler: $defer
-            ),
-        ];
+        $staleness = new CacheStalenessMiddleware(
+            new FolderLocation($this->cache->location()),
+            10,
+            self::HOST,
+            new FakeHttpClient('refreshed', 200, self::USER_SCOPED),
+            $deferred ? $defer : static fn(callable $task) => $task(),
+            clock: static fn(): int => time() + 100
+        );
+        $gc = new PrivateCacheGcMiddleware(
+            $this->cache->location(),
+            probability: 1.0,
+            scheduler: $defer
+        );
         $this->handle($this->makeHandler(), $this->cookie($token));
         $key = $this->privateKey($token);
         $expired = time() - 3600;
@@ -306,10 +300,11 @@ class PrivateCacheInteractionTest extends TestCase
         touch($this->cache->location() . "/todo.json/GET/$key.body.dat", $expired);
         touch($this->cache->location() . "/todo.json/GET/$key.meta.json", $expired);
 
-        $handler = $this->makeHandler();
+        $handler = $this->makeHandler($gcPrepended ? $gc : null);
+        $handler->addMiddleware($staleness);
 
-        foreach ($order as $name) {
-            $handler->addMiddleware($middlewares[$name]);
+        if (!$gcPrepended) {
+            $handler->addMiddleware($gc);
         }
 
         $response = $this->handle($handler, $this->cookie($token));
@@ -342,9 +337,9 @@ class PrivateCacheInteractionTest extends TestCase
 
         $trash = $this->cache->location() . '/.tent-trash';
         $trashedByCleanup = false;
-        // As the backend does, the write opts out of being cached itself.
+        // As the backend does, the write is not opted into the cache.
         $this->upstream->answerWith('', 200, [
-            'X-Skip-Cache: 1',
+            'X-Skip-Cache: true',
             'X-Cache-Invalidate: /orgs/1.json, /orgs.json',
         ]);
         $this->upstream->onRequest(function () use ($trash, &$trashedByCleanup): void {
@@ -356,8 +351,8 @@ class PrivateCacheInteractionTest extends TestCase
 
         $this->assertTrue($trashedByCleanup, 'the cleanup goes through the trash');
         $this->assertDirectoryExists($trash, 'the invalidation goes through the trash');
-        $this->assertSame(['X-Skip-Cache: 1'], $response->headers());
-        $this->assertSame([], $this->cacheFiles());
+        $this->assertSame(['X-Skip-Cache: true'], $response->headers());
+        $this->assertSame([], $this->cache->files());
 
         foreach ($paths as $path) {
             $this->assertDirectoryDoesNotExist($this->cache->location() . "/$path/GET");
@@ -372,7 +367,7 @@ class PrivateCacheInteractionTest extends TestCase
         $this->upstream->answerWith(
             'upstream',
             200,
-            ['Content-Type: application/json', 'X-Cache-Invalidate: /orgs.json']
+            [...self::PUBLIC_CLASS, 'X-Cache-Invalidate: /orgs.json']
         );
         $handler = $this->makeHandler();
 
@@ -380,9 +375,9 @@ class PrivateCacheInteractionTest extends TestCase
         $hit = $this->handle($handler);
 
         $this->assertCount(1, $this->upstream->requests());
-        $this->assertSame(['Content-Type: application/json'], $miss->headers());
+        $this->assertSame(self::PUBLIC_CLASS, $miss->headers());
         $this->assertStringNotContainsStringIgnoringCase('X-Cache-Invalidate', implode("\n", $hit->headers()));
-        $meta = $this->cacheFiles()['todo.json/GET/' . hash('sha256', self::QUERY) . '.meta.json'];
+        $meta = $this->cache->files()['todo.json/GET/' . hash('sha256', self::QUERY) . '.meta.json'];
         $this->assertStringNotContainsStringIgnoringCase('X-Cache-Invalidate', $meta);
         $this->assertFileExists($kept[0]);
     }

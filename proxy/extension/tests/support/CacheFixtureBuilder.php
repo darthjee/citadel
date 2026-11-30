@@ -103,6 +103,26 @@ class CacheFixtureBuilder
     }
 
     /**
+     * @return array<string, string> Every cache file, relative to the location, with its contents.
+     */
+    public function files(): array
+    {
+        $files = [];
+        $entries = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($this->location(), FilesystemIterator::SKIP_DOTS)
+        );
+
+        foreach ($entries as $entry) {
+            $name = substr($entry->getPathname(), strlen($this->location()) + 1);
+            $files[$name] = file_get_contents($entry->getPathname());
+        }
+
+        ksort($files);
+
+        return $files;
+    }
+
+    /**
      * Removes a folder and its contents, never following symbolic links.
      *
      * @param string $folder The folder to remove; ignored when missing.

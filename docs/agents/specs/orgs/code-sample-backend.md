@@ -140,7 +140,7 @@ plain `@Body()` would accept those fields silently.
 | [cache-policy.interceptor.ts](./code_sample/backend/src/core/cache-policy.interceptor.ts) | Emits `X-Skip-Cache` and `Cache-Control` |
 | [cache-invalidation.decorator.ts](../../../../backend/src/core/cache-invalidation.decorator.ts) | `@CacheInvalidation()` - declared on the write routes - **ported in #27** to `backend/src/core/cache-invalidation.decorator.ts` |
 | [cache-invalidation.interceptor.ts](../../../../backend/src/core/cache-invalidation.interceptor.ts) | The invalidation interceptor - **ported in #27** to `backend/src/core/cache-invalidation.interceptor.ts` |
-| [cache-token.service.ts](../../../../backend/src/core/cache-token.service.ts) | The per-caller token behind `user-scoped` - **already in citadel, no port** (env prefix only) |
+| `cache-token.service.ts` | Formerly the per-caller token behind `user-scoped` - **removed in #42** (unused: the proxy's [AccessTokenRequestHasher](../../../../proxy/extension/lib/cache/AccessTokenRequestHasher.php) derives the per-caller key from the `access_token` cookie) |
 
 ## 8. Tests - organizations
 
@@ -175,7 +175,7 @@ Base: `backend/src/core/tests/`.
 | [owner-scoped.module.e2e-spec.ts](../../../../backend/src/core/tests/owner-scoped.module.e2e-spec.ts) | Module wiring of the owner-scoped mechanism - **ported in #27** to `backend/src/core/tests/owner-scoped.module.e2e-spec.ts` |
 | [**min-org-role.coverage.spec.ts**](../../../../backend/src/core/tests/min-org-role.coverage.spec.ts) | **A coverage spec** - fails the build on an owner-scoped write without `@MinOrgRole`, or with an unknown role - **ported in #27** to `backend/src/core/tests/min-org-role.coverage.spec.ts` |
 | [**owner-scoped.coverage.spec.ts**](../../../../backend/src/core/tests/owner-scoped.coverage.spec.ts) | **A coverage spec** - fails the build on a plain `@Body()` or an owner-scoped route declared `public` - **new in #27** (not in the original) |
-| [**cache-invalidation.coverage.spec.ts**](../../../../backend/src/core/tests/cache-invalidation.coverage.spec.ts) | **A coverage spec** - fails the build on an owner-scoped write without a cache-invalidation declaration - **new in #27** (not in the original) |
+| [**cache-invalidation.coverage.spec.ts**](../../../../backend/src/core/tests/cache-invalidation.coverage.spec.ts) | **A coverage spec** - fails the build on any write route without a cache-invalidation declaration, or a membership write not using the membership builder - **new in #27** (not in the original), widened in #42 |
 | [cache-invalidation.interceptor.spec.ts](../../../../backend/src/core/tests/cache-invalidation.interceptor.spec.ts) | The invalidation interceptor: reads skipped, owner/paths/none resolution, unsafe paths dropped, no header on error - **new in #27** (not in the original) |
 | [parse-org-id.spec.ts](../../../../backend/src/core/tests/parse-org-id.spec.ts) | `parseOrgId()`, including the `1e3` case - **ported in #27** to `backend/src/core/tests/parse-org-id.spec.ts` |
 | [parse-id.spec.ts](../../../../backend/src/core/tests/parse-id.spec.ts) | The generic id parser - **ported in #26** to `backend/src/core/tests/parse-id.spec.ts` |
@@ -186,7 +186,7 @@ Base: `backend/src/core/tests/`.
 | [admin.guard.spec.ts](../../../../backend/src/core/tests/admin.guard.spec.ts) | `AdminGuard` - the global admin path - **already in citadel, no port** |
 | [http-exception.filter.spec.ts](../../../../backend/src/core/tests/http-exception.filter.spec.ts) | The uniform error body shape - **already in citadel, no port** |
 | [cache-invalidation.decorator.spec.ts](../../../../backend/src/core/tests/cache-invalidation.decorator.spec.ts) | `@CacheInvalidation()` - **ported in #27** to `backend/src/core/tests/cache-invalidation.decorator.spec.ts` |
-| [cache-token.service.spec.ts](../../../../backend/src/core/tests/cache-token.service.spec.ts) | The per-caller cache token - **already in citadel, no port** (env prefix only) |
+| `cache-token.service.spec.ts` | Spec of the former cache token service - **removed in #42** with it |
 | [app.module.spec.ts](../../../../backend/src/core/tests/app.module.spec.ts) | Global guard registration order - `JwtGuard` before `OwnerContextGuard`; since #28 also that `AuthModule` binds `ORGANIZATION_MEMBERSHIP_LOOKUP` to `OrganizationService` - **already in citadel, no port** (env prefix only) |
 | [support/](../../../../backend/src/core/tests/support/) | Shared test support (`route-discovery.ts`, used by every coverage spec) - **ported in #27** to `backend/src/core/tests/support/`, with citadel's `KNOWN_CONTROLLERS` |
 

@@ -8,7 +8,7 @@ import { LazyModuleLoader, ModuleRef } from '@nestjs/core';
  *
  * | Type      | Loading                  | Examples                                          |
  * |-----------|---------------------------|---------------------------------------------------|
- * | Core      | Always resident, at boot  | Router, JWT Guard, DB Connection, CacheToken Svc  |
+ * | Core      | Always resident, at boot  | Router, JWT Guard, DB Connection                  |
  * | Always-on | Always resident, at boot  | Auth Module, Mail Module                          |
  * | Lazy      | On demand, first request  | (future domain modules)                           |
  *

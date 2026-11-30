@@ -12,8 +12,8 @@ this page only covers how Citadel Placeholder configures it.
 `configure.php` requires rule files in order — order matters, later rules act as catch-alls:
 
 1. `rules/frontend.php` — dev: proxies to Vite (HMR); prod: serves static `dist/` output
-2. `rules/backend.php` — routes every `*.json`-suffixed URL to the NestJS backend, with cache
-   middlewares (`SetClientIpMiddleware`, `CacheCleanupMiddleware`, `CacheStalenessMiddleware`)
+2. `rules/backend.php` — routes every `*.json`-suffixed URL to the NestJS backend, with the
+   [opt-in, per-caller cache](#backend-rule-opt-in-per-caller-cache)
 3. `rules/redirects.php` — catch-all: `GET /path → /#/path` (302) — **must stay last**
 
 There is no `rules/admin.php` — Citadel Placeholder has no admin UI (see `docs/agents/product.md`).
@@ -30,6 +30,11 @@ differ in where hosts/paths come from:
   network, the backend (Render) and static assets (SSH host) live at real URLs/paths, not
   container aliases.
 
+`$cacheFolder` is required in both: the backend rule passes it to the handler and to every cache
+middleware, and without it every `*.json` request fails. The two `rules/backend.php` files must
+stay identical apart from the backend host (and the prod file's extra `use` lines). The PHPUnit
+suite loads both and checks it (`proxy/extension/tests/rules/BackendRuleWiringTest.php`).
+
 ## Custom extension code
 
 `proxy/extension/lib/` holds custom PHP classes extending Tent's own `Tent\Middlewares`/
@@ -41,6 +46,11 @@ differ in where hosts/paths come from:
   so the backend can trust it.
 - `TestHeaderMiddleware` — sample middleware demonstrating the extension pattern.
 - `DomainHash` — derives a per-domain cache folder name (used internally by Tent's own caching).
+- `AccessTokenRequestHasher` — per-caller cache key, from the `access_token` cookie as parsed by
+  `AccessTokenCookie`.
+- `AccessTokenCacheGuardMiddleware` — keeps requests with an unusable token out of the cache.
+- `CacheInvalidateHeaderMiddleware` — applies and strips the backend's `X-Cache-Invalidate`.
+- `PrivateCacheGcMiddleware` — deletes old per-caller cache entries.
 
 This is deliberately a **small, backend-agnostic** set. Don't add classes coupled to
 application-specific concepts (e.g. file uploads, per-entity cache cleanup) without a product
@@ -56,22 +66,102 @@ Proxy PHP follows **PSR-12**. The root `phpcs.xml` enforces it for `proxy/extens
 `proxy/extension/tests`, `proxy/dev_configuration` and `proxy/prod_configuration`. Codacy reads
 the same ruleset, and you can check locally with `docker-compose run --rm proxy_lint`.
 
-## Cache bypass (`X-Skip-Cache`)
+## Backend rule: opt-in, per-caller cache
 
-The backend rule is an **opt-out** cache: Tent shared-caches every 2xx `*.json` response,
-keyed by path and query string only (not by HTTP method or caller), unless the response carries
-the header named by `'skip_cache_header' => 'X-Skip-Cache'`. The backend decides this per route
-through its cache classes (`public`, `user-scoped`, `never`), declared with `@CachePolicy()`;
-`user-scoped`, `never`, and any non-GET/HEAD response send `X-Skip-Cache`.
+The backend decides what may be cached; the proxy stores a response only when asked to, and keys
+it per caller. Cache classes, the header table, freshness, invalidation paths, known limits and
+Navi are defined in [API Caching](./caching.md). This section covers the rule's wiring.
 
-The same rule also carries the freshness and invalidation middlewares:
+### Handler
 
-- `CacheStalenessMiddleware` (`maxAgeSeconds => 10`) serves entries older than 10s while
-  refreshing them in the background. The backend's `PUBLIC_MAX_AGE_SECONDS` mirrors this value.
-- `CacheCleanupMiddleware` (`clear => ['collection','entity']`) clears the matching collection
-  and entity cache entries on any POST/PATCH/PUT/DELETE.
+On top of `type: default_proxy` and the backend `host`:
 
-The full strategy — classes, header table, freshness, invalidation, and Navi — lives in
-[API Caching](./caching.md). Don't restate it here.
+| Key | Value | Effect |
+|---|---|---|
+| `cache` | `$cacheFolder` | The same folder every cache middleware uses |
+| `require_cache_header` | `X-Cache-Allow` | Only a `2xx` response (Tent's default `cacheCodes`) carrying it is stored |
+| `request_hasher` | `Tent\Cache\AccessTokenRequestHasher` | [Per-caller key](./caching.md#cache-keys) for a valid token; the shared, query-only key without one |
+| `skip_cache_header` | *(not set)* | See below |
+
+Tent's default excluded headers apply, so `Set-Cookie` is never stored.
+
+**No `skip_cache_header`.** Tent looks for that header on both the request and the response.
+`user-scoped` responses carry a transitional `X-Skip-Cache` (see [Rollout](#rollout)), so naming
+it here would refuse every one of them. As a result:
+
+- this rule ignores the response header, while older opt-out proxy releases honour it;
+- a client-sent `X-Skip-Cache` no longer bypasses the cache.
+
+### Middleware order
+
+The three extensions are `prependMiddlewares`, so they come ahead of the middlewares
+`default_proxy` adds itself. Tent runs this order in both the request and the response phase:
+
+| # | Middleware | Declared in | Role |
+|---|---|---|---|
+| 1 | `AccessTokenCacheGuardMiddleware` | `prependMiddlewares` | Skips the cache in-process (no read, write or refresh) for a duplicated, malformed, expired or undecodable token |
+| 2 | `CacheInvalidateHeaderMiddleware` | `prependMiddlewares` | Clears the paths in `X-Cache-Invalidate` |
+| 3 | `PrivateCacheGcMiddleware` | `prependMiddlewares` | [Garbage collection](#garbage-collection) |
+| 4 | Host header handling | `default_proxy` | Moves `Host` to `X-Forwarded-Host` and sets the backend's |
+| 5 | `FileCacheMiddleware` | `default_proxy` | Reads the cache on the request, stores the response |
+| 6 | `SetClientIpMiddleware` | `middlewares` | Overwrites `X-Forwarded-For` |
+| 7 | `CacheCleanupMiddleware` | `middlewares` | `clear => ['collection','entity']` on POST/PATCH/PUT/DELETE, before the backend is called |
+| 8 | `CacheStalenessMiddleware` | `middlewares` | Serves entries older than `maxAgeSeconds => 10` while refreshing them |
+
+- The guard must flag a request before `FileCacheMiddleware` reads the cache, and the
+  invalidation header must be stripped before it stores the response headers.
+- **Invalidation** acts only on a `2xx` response to a method other than GET/HEAD, and clears each
+  listed path for every caller. The header is stripped from every response, and a client-sent copy
+  from every request. See [Invalidation](./caching.md#invalidation).
+- `CacheStalenessMiddleware`'s `maxAgeSeconds` is paired with the backend's
+  `PUBLIC_MAX_AGE_SECONDS`; change both together.
+- A cache hit ends the request phase at `FileCacheMiddleware`, so the later middlewares don't
+  process that request. A stale refresh therefore replays the client's headers without the
+  `X-Forwarded-For` overwrite. No cached route may depend on the client IP (such a route must be
+  [`never`](./caching.md#cache-classes)).
+
+### Garbage collection
+
+`PrivateCacheGcMiddleware` is configured explicitly with `probability: 0.01`,
+`maxAgeSeconds: 1200`, `maxFiles: 5000` and `maxMilliseconds: 200`. `maxAgeSeconds` must stay
+greater than or equal to the access-token TTL, `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS`
+(`DEFAULT_ACCESS_TOKEN_TTL_MS`, 15 minutes). What it deletes and the expected disk growth are in
+[API Caching](./caching.md#garbage-collection).
+
+**Latency tail:** the proxy runs on mod_php, which has no `fastcgi_finish_request()`, so the
+request that wins the draw (about 1%) waits for the run, up to 200 ms.
+
+## Rollout
+
+The CircleCI `release` job (proxy) requires `build-and-release`, which blocks until Render reports
+the backend live. Production therefore gets the new backend first, then the new proxy. Every mix
+is safe:
+
+| Combination | When it happens | Result |
+|---|---|---|
+| New backend + old proxy | Between the backend going live and the proxy swap, or a proxy rollback | The old rule honours the transitional `X-Skip-Cache`, so nothing per-caller is stored |
+| New backend + new proxy | Steady state | Per-caller caching is on |
+| Old backend + new proxy | Render rollback | No `X-Cache-Allow`, so nothing new is stored. Existing entries keep refreshing (Tent's refresh ignores `require_cache_header`), still under per-caller keys, so nothing leaks |
+
+**#43 gate:** dropping the transitional `X-Skip-Cache` may only ship once the opt-in, per-caller
+proxy release is live. After that, rolling the proxy back to an opt-out release would no longer be
+safe: it would store `user-scoped` responses under a key shared by every caller.
+
+### Cache reset on deploy
+
+`bin/deploy_frontend.sh release` swaps the whole remote directory and deletes the old one, so a
+cache folder inside it starts empty on every deploy, with no extra step. `locals.php.sample` uses
+`./cache`, which is inside it. The real value is only in the server's `locals.php`, so check it
+there before releasing the opt-in rule:
+
+- `$cacheFolder` inside the release directory: nothing to do;
+- outside it: the `release` job needs an explicit step emptying it (it has none today).
+
+Either way, the web server must be able to write to it: earlier releases let the handler cache
+default to `./cache` whatever `$cacheFolder` said.
+
+The cache holds per-caller bodies, so it must never be served or listed. The server's `.htaccess`
+(copied over on deploy, not kept in the repository) must route every request to `index.php`, as
+Tent's own does, with no directory listing.
 
 See `.claude/agents/proxy.md` for the full rule-structure reference and local dev commands.

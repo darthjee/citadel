@@ -1,9 +1,17 @@
-import { CallHandler, Controller, ExecutionContext, Get, INestApplication, Post } from '@nestjs/common';
+import {
+  CallHandler,
+  Controller,
+  ExecutionContext,
+  Get,
+  INestApplication,
+  NotFoundException,
+  Post,
+} from '@nestjs/common';
 import { APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { of } from 'rxjs';
 import request from 'supertest';
-import { CacheClass, PUBLIC_MAX_AGE_SECONDS, SKIP_CACHE_HEADER } from '../cache-class.js';
+import { CACHE_ALLOW_HEADER, CacheClass, PUBLIC_MAX_AGE_SECONDS, SKIP_CACHE_HEADER } from '../cache-class.js';
 import { CachePolicy } from '../cache-policy.decorator.js';
 import { CachePolicyInterceptor } from '../cache-policy.interceptor.js';
 
@@ -50,64 +58,33 @@ describe('CachePolicyInterceptor', () => {
     });
   });
 
-  describe('when the route is public', () => {
-    beforeEach(() => {
-      reflector.getAllAndOverride.mockReturnValue(CacheClass.Public);
-    });
+  const ALLOW = { [CACHE_ALLOW_HEADER]: 'true' };
+  const SKIP = { [SKIP_CACHE_HEADER]: 'true' };
+  const PUBLIC_CONTROL = { 'Cache-Control': `public, max-age=${PUBLIC_MAX_AGE_SECONDS}` };
+  const PRIVATE_CONTROL = { 'Cache-Control': 'private, no-store' };
+  const NEVER = { ...SKIP, 'Cache-Control': 'no-store' };
+  const WRITES = ['POST', 'PATCH', 'PUT', 'DELETE'];
 
-    it.each(['GET', 'HEAD'])('on %s does not set X-Skip-Cache', async (method) => {
-      await run(method);
-      expect(set).not.toHaveBeenCalledWith(SKIP_CACHE_HEADER, expect.anything());
-    });
+  // The exact headers expected per declared class and method; anything not listed must be absent.
+  const MATRIX: [CacheClass, string, Record<string, string>][] = [
+    [CacheClass.Public, 'GET', { ...ALLOW, ...PUBLIC_CONTROL }],
+    [CacheClass.Public, 'HEAD', { ...SKIP, ...PUBLIC_CONTROL }],
+    [CacheClass.UserScoped, 'GET', { ...ALLOW, ...SKIP, ...PRIVATE_CONTROL }],
+    [CacheClass.UserScoped, 'HEAD', { ...SKIP, ...PRIVATE_CONTROL }],
+    [CacheClass.Never, 'GET', NEVER],
+    [CacheClass.Never, 'HEAD', NEVER],
+    ...Object.values(CacheClass).flatMap((cacheClass) =>
+      WRITES.map((method): [CacheClass, string, Record<string, string>] => [cacheClass, method, NEVER]),
+    ),
+  ];
 
-    it.each(['GET', 'HEAD'])('on %s sets a public Cache-Control', async (method) => {
-      await run(method);
-      expect(set).toHaveBeenCalledWith('Cache-Control', `public, max-age=${PUBLIC_MAX_AGE_SECONDS}`);
-    });
+  it.each(MATRIX)('sets exactly the expected headers for a %s route on %s', async (cacheClass, method, expected) => {
+    reflector.getAllAndOverride.mockReturnValue(cacheClass);
 
-    it('on POST is forced to the never headers', async () => {
-      await run('POST');
-      expect(set.mock.calls).toEqual([
-        [SKIP_CACHE_HEADER, 'true'],
-        ['Cache-Control', 'no-store'],
-      ]);
-    });
-  });
+    await run(method);
 
-  describe('when the route is user-scoped', () => {
-    beforeEach(() => {
-      reflector.getAllAndOverride.mockReturnValue(CacheClass.UserScoped);
-    });
-
-    it('on GET sets X-Skip-Cache and a private Cache-Control', async () => {
-      await run('GET');
-      expect(set.mock.calls).toEqual([
-        [SKIP_CACHE_HEADER, 'true'],
-        ['Cache-Control', 'private, no-store'],
-      ]);
-    });
-
-    it.each(['PUT', 'DELETE', 'PATCH'])('on %s is forced to the never headers', async (method) => {
-      await run(method);
-      expect(set.mock.calls).toEqual([
-        [SKIP_CACHE_HEADER, 'true'],
-        ['Cache-Control', 'no-store'],
-      ]);
-    });
-  });
-
-  describe('when the route is never', () => {
-    beforeEach(() => {
-      reflector.getAllAndOverride.mockReturnValue(CacheClass.Never);
-    });
-
-    it('on GET sets X-Skip-Cache and no-store', async () => {
-      await run('GET');
-      expect(set.mock.calls).toEqual([
-        [SKIP_CACHE_HEADER, 'true'],
-        ['Cache-Control', 'no-store'],
-      ]);
-    });
+    expect(Object.fromEntries(set.mock.calls as [string, string][])).toEqual(expected);
+    expect(set).toHaveBeenCalledTimes(Object.keys(expected).length);
   });
 });
 
@@ -129,6 +106,12 @@ class PolicyTestController {
   @Post('overridden.json')
   overriddenPost(): object {
     return { ok: true };
+  }
+
+  @CachePolicy(CacheClass.UserScoped)
+  @Get('failing.json')
+  failing(): never {
+    throw new NotFoundException();
   }
 }
 
@@ -159,23 +142,41 @@ describe('CachePolicyInterceptor (wired globally)', () => {
   it('applies the controller-level class to routes without their own', async () => {
     const response = await request(app.getHttpServer()).get('/policy/inherited.json');
     expect(response.headers['x-skip-cache']).toBe('true');
+    expect(response.headers['x-cache-allow']).toBeUndefined();
     expect(response.headers['cache-control']).toBe('no-store');
   });
 
   it('lets a route-level class override the controller-level one', async () => {
     const response = await request(app.getHttpServer()).get('/policy/overridden.json');
+    expect(response.headers['x-cache-allow']).toBe('true');
     expect(response.headers['x-skip-cache']).toBeUndefined();
+    expect(response.headers['cache-control']).toBe(`public, max-age=${PUBLIC_MAX_AGE_SECONDS}`);
+  });
+
+  it('never opts a HEAD request in, keeping the class Cache-Control', async () => {
+    const response = await request(app.getHttpServer()).head('/policy/overridden.json');
+    expect(response.headers['x-cache-allow']).toBeUndefined();
+    expect(response.headers['x-skip-cache']).toBe('true');
     expect(response.headers['cache-control']).toBe(`public, max-age=${PUBLIC_MAX_AGE_SECONDS}`);
   });
 
   it('forces non-GET requests to the never headers even on a public route', async () => {
     const response = await request(app.getHttpServer()).post('/policy/overridden.json');
+    expect(response.headers['x-cache-allow']).toBeUndefined();
     expect(response.headers['x-skip-cache']).toBe('true');
     expect(response.headers['cache-control']).toBe('no-store');
   });
 
+  it('sets the headers on an error response thrown by the handler too', async () => {
+    const response = await request(app.getHttpServer()).get('/policy/failing.json').expect(404);
+    expect(response.headers['x-cache-allow']).toBe('true');
+    expect(response.headers['x-skip-cache']).toBe('true');
+    expect(response.headers['cache-control']).toBe('private, no-store');
+  });
+
   it('sets no cache headers when no class is declared', async () => {
     const response = await request(app.getHttpServer()).get('/bare/index.json');
+    expect(response.headers['x-cache-allow']).toBeUndefined();
     expect(response.headers['x-skip-cache']).toBeUndefined();
     expect(response.headers['cache-control']).toBeUndefined();
   });

@@ -56,9 +56,21 @@ describe('OrganizationController (e2e) — reading and renaming', () => {
       expect(response.body).toEqual([]);
     });
 
-    it('is user-scoped: X-Skip-Cache with a private Cache-Control', async () => {
+    it('is user-scoped: X-Cache-Allow and X-Skip-Cache with a private Cache-Control', async () => {
       const response = await request(ctx.current.app.getHttpServer()).get('/orgs.json').set('Cookie', [cookie]);
 
+      expect(response.headers['x-cache-allow']).toBe('true');
+      expect(response.headers['x-skip-cache']).toBe('true');
+      expect(response.headers['cache-control']).toBe('private, no-store');
+    });
+
+    it('never opts HEAD into the cache: only X-Skip-Cache', async () => {
+      const response = await request(ctx.current.app.getHttpServer())
+        .head('/orgs.json')
+        .set('Cookie', [cookie])
+        .expect(200);
+
+      expect(response.headers['x-cache-allow']).toBeUndefined();
       expect(response.headers['x-skip-cache']).toBe('true');
       expect(response.headers['cache-control']).toBe('private, no-store');
     });
@@ -76,9 +88,10 @@ describe('OrganizationController (e2e) — reading and renaming', () => {
       expect(Object.keys(response.body).sort()).toEqual(ORGANIZATION_KEYS);
     });
 
-    it('is user-scoped: X-Skip-Cache with a private Cache-Control', async () => {
+    it('is user-scoped: X-Cache-Allow and X-Skip-Cache with a private Cache-Control', async () => {
       const response = await showOrganization(ctx.current.app, cookie, 1);
 
+      expect(response.headers['x-cache-allow']).toBe('true');
       expect(response.headers['x-skip-cache']).toBe('true');
       expect(response.headers['cache-control']).toBe('private, no-store');
     });
@@ -100,6 +113,7 @@ describe('OrganizationController (e2e) — reading and renaming', () => {
     it('is never cached', async () => {
       const response = await renameOrganization(ctx.current.app, cookie, 1, { name: 'Household' });
 
+      expect(response.headers['x-cache-allow']).toBeUndefined();
       expect(response.headers['x-skip-cache']).toBe('true');
       expect(response.headers['cache-control']).toBe('no-store');
     });

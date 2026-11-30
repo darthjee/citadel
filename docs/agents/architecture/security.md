@@ -9,7 +9,7 @@ frontend. Per-module details (JWT, refresh tokens, admin authorization) live in
 Citadel Placeholder authenticates browsers with a cookie (`access_token`, read only by `JwtGuard` in
 `backend/src/core/jwt.guard.ts`), and browsers attach cookies automatically. That makes
 Cross-Site Request Forgery a real threat, so Citadel Placeholder protects against it on purpose, in layers.
-The proxy's HMAC cache tokens (`core/cache-token.service.ts`) are a per-user cache key. They are
+The proxy's [per-caller cache](#per-caller-proxy-cache) keys entries on that cookie; this is
 **not** an anti-CSRF mechanism.
 
 ### Layers
@@ -86,8 +86,8 @@ attack.
   `CacheCleanupMiddleware` before the request reaches the backend, so a forged mutating request
   can still clear the proxy cache folders it targets (`collection`, `entity`) even though
   `OriginGuard` then rejects it with `403`. The effect is only cache churn: no data changes and
-  nothing leaks, and nearly all Citadel Placeholder responses already bypass the cache (`X-Skip-Cache`, from their
-  `user-scoped`/`never` cache class — see [API Caching](./caching.md)).
+  nothing leaks. The cached entries are mostly cheap per-caller reads (see
+  [API Caching](./caching.md)). A rejected write triggers no `X-Cache-Invalidate`.
   This is accepted for now; revisit it if the cache starts carrying expensive shared data.
 - **Form-encoded bodies**: Nest's default `urlencoded` parser stays enabled. With `OriginGuard`
   in place, a cross-site form never reaches a handler, so this is harmless.
@@ -106,13 +106,36 @@ attack.
 - **Allowlist changes are trust changes**: `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS`/`FRONTEND_BASE_URL` define
   both CORS and CSRF trust (see `docs/agents/environment-variables.md`).
 
+## Per-caller proxy cache
+
+The proxy stores `user-scoped` responses, so a wrong key or class can serve one user's data to
+another. The model is defined in [API Caching](./caching.md); these are the properties that keep
+it from leaking:
+
+- **Opt-in:** only a `2xx` response carrying `X-Cache-Allow` is stored, which the backend sends on
+  `public`/`user-scoped` GETs only. A route that forgets its policy is not stored.
+- **Key:** `sha256(access token|query)`, so only the exact token reads its entries. An unusable
+  cookie (duplicated, malformed, expired) neither reads nor writes the cache, and a cookie-bearing
+  request never reads the shared (cookieless) key.
+- **Cookie-only identity:** the key covers the `access_token` cookie, nothing else. A route whose
+  response depends on another header or cookie must be `never`, and any new authentication
+  channel (e.g. `Authorization`) needs the hasher and the guard reviewed first.
+- **`public` is a security claim:** a `public` response is shared between cookieless callers.
+- **A cache hit skips every backend guard.** The proxy checks only the token's `exp`, not its
+  signature or session, so the [session-lookup gate](#session-lookup-gate) does not apply to
+  cached entries: a revoked session keeps reading its own cached entries until the token expires.
+  See [Known limits](./caching.md#known-limits).
+- **Files on disk:** per-caller bodies live in the proxy's cache folder, which must never be
+  served or listed directly by the web server. `Set-Cookie` is never stored.
+
 ## Session-lookup gate
 
 `JwtGuard` (`backend/src/core/jwt.guard.ts`) does not trust the access token's claims alone: on
 every non-`@Public()` request it resolves the token's `sid` claim to an active session of an
 `approved` user through the `SESSION_LOOKUP` port, and builds `request.user` (including
 `isAdmin`) from the DB row. Logout, password reset, replay detection, admin deny and admin
-demotion therefore take effect on the **next request**, not after the access-token TTL. See
+demotion therefore take effect on the **next request** that reaches the backend, not after the
+access-token TTL (for cached reads, see [Per-caller proxy cache](#per-caller-proxy-cache)). See
 [Auth → Session-lookup gate](../modules/auth.md#session-lookup-gate) for the mechanics and
 [User approval](../modules/auth/user-approval.md) for the status rules.
 

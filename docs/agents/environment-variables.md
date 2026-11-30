@@ -13,9 +13,9 @@ running `citadel_placeholder_prod_app` locally to sanity-check the production im
 
 | Variable | Status | Purpose | Source |
 |---|---|---|---|
-| `CITADEL_PLACEHOLDER_SECRET_KEY` | **Consumed** | The current secret key. Signs every new JWT access token, derives the HMAC cache token (`CacheTokenService` has no callers yet), and is the first secret handed to `cookie-parser` (no cookie is signed today, so this is dormant). Must be a long random value in production — the dev sample ships an intentionally insecure placeholder. See "Rotating `CITADEL_PLACEHOLDER_SECRET_KEY`" below. | `backend/src/core/secret-keys.ts`, `backend/src/app.module.ts`, `backend/src/core/cache-token.service.ts`, `backend/src/main.ts` |
+| `CITADEL_PLACEHOLDER_SECRET_KEY` | **Consumed** | The current secret key. Signs every new JWT access token, and is the first secret handed to `cookie-parser` (no cookie is signed today, so this is dormant). Must be a long random value in production — the dev sample ships an intentionally insecure placeholder. See "Rotating `CITADEL_PLACEHOLDER_SECRET_KEY`" below. | `backend/src/core/secret-keys.ts`, `backend/src/app.module.ts`, `backend/src/main.ts` |
 | `CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS` | **Consumed**, optional | Comma-separated list of retired secret keys, still accepted when verifying JWT access tokens (tried after the current key, in order) and passed to `cookie-parser` after the current key. Never used to sign anything. Entries are trimmed; blanks, duplicates and any entry equal to `CITADEL_PLACEHOLDER_SECRET_KEY` are dropped. Defaults to empty. | `backend/src/core/secret-keys.ts`, `backend/src/core/jwt.guard.ts`, `backend/src/main.ts` |
-| `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS` | **Consumed**, optional | Access-token lifetime, in milliseconds. Drives both the signed JWT's `signOptions.expiresIn` (`app.module.ts`, converted to seconds for `jsonwebtoken`) and the `access_token` cookie's `maxAge` (`auth.controller.ts`, used as-is), so the two always agree. Defaults to `900000` (15 minutes) when unset. | `backend/src/app.module.ts`, `backend/src/auth/auth.controller.ts` |
+| `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS` | **Consumed**, optional | Access-token lifetime, in milliseconds. Drives both the signed JWT's `signOptions.expiresIn` (`app.module.ts`, converted to seconds for `jsonwebtoken`) and the `access_token` cookie's `maxAge` (`auth-response.ts`, used as-is), so the two always agree. Defaults to `900000` (15 minutes) when unset. Paired with the proxy: `PrivateCacheGcMiddleware`'s `maxAgeSeconds` (`proxy/*_configuration/rules/backend.php`, `1200` s) must stay greater than or equal to this lifetime, so raise it too before setting this above 20 minutes (see [API Caching](architecture/caching.md#garbage-collection)). | `backend/src/app.module.ts`, `backend/src/auth/auth-response.ts` |
 | `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_TTL_MS` | **Consumed**, optional | How long a device-authorization request (`POST /auth/authorization-requests.json`) stays pollable before lazily flipping to `expired`, in milliseconds. Defaults to `3600000` (1 hour) when unset. | `backend/src/auth/authorization-request.service.ts` |
 | `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_LIMIT` | **Consumed**, optional | Per-IP/per-username request count allowed within the sliding window before `create` is throttled. Defaults to `5`. | `backend/src/auth/authorization-request-abuse-guard.service.ts` |
 | `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS` | **Consumed**, optional | Sliding window (milliseconds) the `create` rate limit above counts requests over. Defaults to `60000` (1 minute). | `backend/src/auth/authorization-request-abuse-guard.service.ts` |
@@ -85,8 +85,6 @@ depend on the key.
 
 Side effects (both variants):
 
-- The cache token is always derived from the current key only, so it changes on the first
-  deploy. That only causes cache misses.
 - Refresh tokens are random values stored as SHA-256 hashes and do not depend on the key, so
   they are unaffected.
 
