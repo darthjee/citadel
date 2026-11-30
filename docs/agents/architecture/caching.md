@@ -207,15 +207,17 @@ means a new key. The gain is modest; this is mainly groundwork for the model.
 - **Revoked session, unexpired token** (logout-everywhere, password change, admin revoke). The
   backend rejects the token (its `sid` is no longer active), but the proxy only checks `exp`. The
   caller's cached entries are served fresh for 10 s, then stale, because a refresh that gets a
-  `401` does not evict the entry (darthjee/tent#306). **Accepted:** exposure is capped by the
-  access-token TTL (15 minutes by default) and covers only the revoked user's own data.
-  darthjee/tent#306 is expected to reduce it to about 10 s. A normal logout clears the cookie, so
-  this mainly concerns a stolen token.
+  `401` does not evict the entry. **Accepted:** exposure is capped by the access-token TTL
+  (15 minutes by default) and covers only what that user could read (their own data and their
+  organizations'). Evicting on a failed refresh (darthjee/tent#306) is expected to reduce it to
+  about 10 s. Tent 1.4.0's `CacheStalenessMiddleware` already accepts an `evictOn` list of status
+  codes (none by default), which the backend rules do not set yet. A normal logout clears the
+  cookie, so this mainly concerns a stolen token.
 - **Lost organization access** (no such endpoint exists yet). `organizationMembershipInvalidation`
   clears the organization list and document, not the owner-scoped reads under `/orgs/<id>/`. A
   removed member could keep reading their own already-cached entries there (the refresh's `404`
-  does not evict them) until a write to that subtree clears them or the token expires. Whoever
-  adds a member-removal endpoint must decide whether to invalidate that subtree too.
+  does not evict them) until a write to that subtree clears them or the token expires. This must
+  be resolved before adding a member-removal endpoint, e.g. by also invalidating that subtree.
 
 ## Navi warm-up
 
