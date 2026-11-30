@@ -154,7 +154,7 @@ signal.
 | Header | Emitted by | Meaning |
 |---|---|---|
 | `X-Cache-Allow` | `CachePolicyInterceptor` | Opts a `public`/`user-scoped` GET into the proxy cache |
-| `X-Skip-Cache` | `CachePolicyInterceptor` | The opt-out; also sent, transitionally, on `user-scoped` GETs until #43 |
+| `X-Skip-Cache` | `CachePolicyInterceptor` | The opt-out (`never`, HEAD, writes); wins over `X-Cache-Allow`. A client may also send it to bypass the cache |
 | `Cache-Control` | `CachePolicyInterceptor` | The browser-facing directive |
 
 The per-caller key is not a header: the proxy derives it from the request's `access_token` cookie.

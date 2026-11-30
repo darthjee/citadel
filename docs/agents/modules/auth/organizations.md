@@ -81,12 +81,12 @@ owner-scoped (it *is* the organization). `:orgId` is read as a raw string and pa
 - **Response allowlist** (`organization-response.ts`, `serializeOrganization`): exactly
   `{ id, name, role, created_at, updated_at }`, where `role` is the caller's. Never member lists or
   other users' ids.
-- **Cache:** the GETs are cached per caller by the proxy (`X-Cache-Allow`, plus the transitional
-  `X-Skip-Cache` until #43; `Cache-Control: private, no-store`); the writes send `no-store` and, on
-  success, `X-Cache-Invalidate` (`organization-invalidation.ts`; never `/orgs`, whose recursive
-  clear would wipe every organization's tree), which the proxy applies for every caller. Any future
-  membership or role write must use `organizationMembershipInvalidation`. Navi warms nothing: no
-  organization route is public. See [API Caching](../../architecture/caching.md).
+- **Cache:** the GETs are cached per caller by the proxy (`X-Cache-Allow`;
+  `Cache-Control: private, no-store`); the writes send `no-store` and, on success,
+  `X-Cache-Invalidate` (`organization-invalidation.ts`; never `/orgs`, whose recursive clear would
+  wipe every organization's tree), which the proxy applies for every caller. Any future membership
+  or role write must use `organizationMembershipInvalidation`. Navi warms nothing: no organization
+  route is public. See [API Caching](../../architecture/caching.md).
 
 ## Frontend
 

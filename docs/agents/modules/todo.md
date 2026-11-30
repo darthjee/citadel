@@ -119,9 +119,9 @@ Names and descriptions are user input and are **never logged**.
 
 ## Cache
 
-- Every route is user-scoped, set once by `@OwnerScopedController`: GETs send `X-Cache-Allow`
-  (plus the transitional `X-Skip-Cache` until #43) and the proxy caches them per caller; writes are
-  never stored. See [API Caching](../architecture/caching.md).
+- Every route is user-scoped, set once by `@OwnerScopedController`: GETs send `X-Cache-Allow` and
+  `Cache-Control: private, no-store`, and the proxy caches them per caller; writes are never stored.
+  See [API Caching](../architecture/caching.md).
 - Every successful write emits `X-Cache-Invalidate: /todo` (personal) or `/orgs/<id>/todo`
   (organization) — the owner's whole todo subtree (`InvalidatesOwner()`). Handlers declare no
   `InvalidatesPaths`/`NoCacheInvalidation` override. A 4xx emits nothing.
