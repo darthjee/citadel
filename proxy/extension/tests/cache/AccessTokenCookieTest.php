@@ -149,6 +149,7 @@ class AccessTokenCookieTest extends TestCase
             'space inside value' => [['Cookie' => "access_token=$token x"]],
             'control character inside value' => [['Cookie' => "access_token=$token\x01x"]],
             'comma inside value' => [['Cookie' => "access_token=$token,x"]],
+            'pipe inside value' => [['Cookie' => "access_token=$token|a"]],
             'cookie after a comma' => [['Cookie' => "a=1,access_token=$token"]],
             'two Cookie headers' => [
                 ['Cookie' => "access_token=$token", 'cookie' => 'theme=dark'],

@@ -401,6 +401,24 @@ class PrivateCacheGcMiddlewareTest extends TestCase
         fclose($lock);
     }
 
+    public function testSkipsTheRunWhenTheLockPathIsASymlink(): void
+    {
+        $files = $this->addExpired('todo.json');
+        $target = $this->cache->outside() . '/lock-target';
+        $link = $this->cache->location() . '/' . self::LOCK_FILE;
+        symlink($target, $link);
+
+        $this->collect();
+
+        $this->assertKept($files);
+        $this->assertFileDoesNotExist($target);
+        $this->assertTrue(is_link($link));
+        $this->assertSame(
+            ['private cache GC skipped — lock file is a symbolic link'],
+            $this->logger->messages()
+        );
+    }
+
     public function testStopsAtTheFileBudgetAcrossFolders(): void
     {
         $files = [...$this->addOrphanBodies('a.json', 4), ...$this->addOrphanBodies('b.json', 4)];

@@ -193,7 +193,8 @@ class AccessTokenCookie
     /**
      * Returns the value of the `name=value` pair carrying exactly the cookie
      * name, or null when there is no such pair or its value is empty or holds
-     * whitespace, commas or control characters.
+     * whitespace, commas, pipes or control characters. The pipe is the
+     * delimiter {@see AccessTokenRequestHasher} puts between token and query.
      */
     private function wellFormedValue(string $header): ?string
     {
@@ -203,7 +204,7 @@ class AccessTokenCookie
             if ($parts[0] === $this->cookieName) {
                 $value = $parts[1] ?? '';
 
-                return preg_match('/\A[^\x00-\x20,\x7F]+\z/', $value) === 1 ? $value : null;
+                return preg_match('/\A[^\x00-\x20,|\x7F]+\z/', $value) === 1 ? $value : null;
             }
         }
 

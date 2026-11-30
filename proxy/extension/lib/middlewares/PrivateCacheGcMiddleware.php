@@ -251,7 +251,17 @@ class PrivateCacheGcMiddleware extends Middleware
      */
     private function collectUnderLock(string $root): void
     {
-        $lock = @fopen($root . '/' . self::LOCK_FILE, 'c');
+        $path = $root . '/' . self::LOCK_FILE;
+
+        clearstatcache(true, $path);
+
+        // Opening would follow the link, and could create its target.
+        if (is_link($path)) {
+            Logger::warn('private cache GC skipped — lock file is a symbolic link');
+            return;
+        }
+
+        $lock = @fopen($path, 'c');
 
         if ($lock === false) {
             Logger::warn('private cache GC skipped — lock file cannot be opened');
