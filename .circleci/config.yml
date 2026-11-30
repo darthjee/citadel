@@ -222,6 +222,14 @@ jobs:
       - run:
           name: Copy extension into place
           command: cp -r /tmp/checkout/proxy/extension/. /var/www/html/extension/
+      # Rule files, so the PHPUnit suite can load them (mirrored in docker-compose proxy_tests).
+      - run:
+          name: Copy rule configurations into place
+          command: |
+            for configuration in dev_configuration prod_configuration; do
+              mkdir -p "/var/www/html/test_rules/$configuration"
+              cp -r "/tmp/checkout/proxy/$configuration/." "/var/www/html/test_rules/$configuration/"
+            done
       - run:
           name: Tests
           command: vendor/bin/phpunit --bootstrap /var/www/html/extension/tests/bootstrap.php /var/www/html/extension/tests
