@@ -6,8 +6,9 @@ Todo list and item routes, served by `TodoController` (`todo/todo.controller.ts`
 `OwnerContextGuard` resolves the owner and enforces `@MinOrgRole`. The controller is thin; business
 logic lives in `TodoService` (`todo/todo.service.ts`). Module spec: [Todo](../../modules/todo.md).
 
-Every route is user-scoped (`X-Skip-Cache: true`); every successful write emits
-`X-Cache-Invalidate: /todo` or `/orgs/<id>/todo`.
+Every route is user-scoped: GETs are cached per caller by the proxy (`X-Cache-Allow`, plus the
+transitional `X-Skip-Cache` until #43), writes are never stored, and every successful write emits
+`X-Cache-Invalidate: /todo` or `/orgs/<id>/todo`. See [API Caching](../../architecture/caching.md).
 
 ## Items
 

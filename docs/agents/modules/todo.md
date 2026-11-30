@@ -16,7 +16,7 @@ owner-scoped modules, or removes it with the [checklist](#removing-the-todo-modu
 
 Every route exists both personally (`/todo/...`) and under `/orgs/:orgId/todo/...`
 (`@OwnerScopedController('todo')`, one controller with sub-paths on its handlers). All are `.json`,
-cookie-authenticated and **user-scoped** (`X-Skip-Cache: true`, `Cache-Control: private, no-store`).
+cookie-authenticated and **user-scoped** (GETs are cached per caller; `Cache-Control: private, no-store`).
 
 | Method & path | Min role | Body | 2xx response |
 |---|---|---|---|
@@ -119,12 +119,15 @@ Names and descriptions are user input and are **never logged**.
 
 ## Cache
 
-- Every route is user-scoped (`X-Skip-Cache: true`), set once by `@OwnerScopedController`.
+- Every route is user-scoped, set once by `@OwnerScopedController`: GETs send `X-Cache-Allow`
+  (plus the transitional `X-Skip-Cache` until #43) and the proxy caches them per caller; writes are
+  never stored. See [API Caching](../architecture/caching.md).
 - Every successful write emits `X-Cache-Invalidate: /todo` (personal) or `/orgs/<id>/todo`
   (organization) — the owner's whole todo subtree (`InvalidatesOwner()`). Handlers declare no
   `InvalidatesPaths`/`NoCacheInvalidation` override. A 4xx emits nothing.
 - Navi warms nothing: no todo route is public.
-- Per-user caching (`X-Cache-Allow`) is #33.
+- Personal paths are invalidated for every caller: one user's personal todo write clears every
+  user's personal todo entries.
 
 ## Out of scope
 

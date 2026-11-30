@@ -29,14 +29,20 @@ frontend (React/Vite) is served alongside it through the Tent proxy (see
 
 2. _Application-specific steps go here._
 
-## Per-user cache (upcoming)
+## Per-caller cache
 
-User-scoped read paths must bypass Tent's shared HTTP cache: they are declared
-`@CachePolicy(CacheClass.UserScoped)`, which sends `X-Skip-Cache` (see
-[API Caching](architecture/caching.md) and
-[Cache Warmer](cache-warmer.md#per-user-cache-upcoming)). A per-user cache layer is in active
-development on Tent itself and is expected to take over these read paths once available —
-update this section and `cache-warmer.md` together once that lands.
+User-scoped reads are cached by the Tent proxy **per caller**, keyed on the access token, so one
+caller's response is never served to another. When adding one:
+
+1. **Declare the read** `@CachePolicy(CacheClass.UserScoped)` (`@OwnerScopedController()` does it
+   for owner-scoped modules). Its GET responses opt into the cache with `X-Cache-Allow`.
+2. **Declare the invalidation** on every write that changes it: `InvalidatesOwner()`,
+   `InvalidatesPaths(build)` or an explicit `NoCacheInvalidation()`. A coverage spec fails on any
+   write route without one.
+3. **Never warm it.** Navi only warms `public` routes (see [Cache Warmer](cache-warmer.md)).
+
+The headers, keys, invalidation semantics, garbage collection and known limits are defined in
+[API Caching](architecture/caching.md).
 
 ## Open questions
 

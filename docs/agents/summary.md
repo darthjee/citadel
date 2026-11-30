@@ -9,7 +9,7 @@ full file before loading it. For a bare link-only table of contents instead, see
 - **[Folder Structure](folder-structure.md)** — Top-level directory layout: what each top-level
   folder (`backend/`, `frontend/`, `proxy/`, `dockerfiles/`, `docs/`, etc.) is for.
 - **[Flow](flow.md)** — Stub: the generic login flow (password/register/recover/device
-  authorization) plus the per-user cache note; each derived project adds its own data flow.
+  authorization) plus the per-caller cache rules; each derived project adds its own data flow.
 - **[Architecture](architecture.md)** — Hub page splitting the architecture by concern (proxy,
   frontend, backend, modular pattern, infra) to keep agent contexts small. Read the linked area
   page relevant to your task instead of loading everything.
@@ -53,10 +53,12 @@ full file before loading it. For a bare link-only table of contents instead, see
 ## API caching
 
 - **[API Caching](architecture/caching.md)** — Single source of truth for API caching: Tent
-  shared-caches every 2xx `*.json` response unless it carries `X-Skip-Cache`; every route
-  declares a `public`/`user-scoped`/`never` class with `@CachePolicy()` (enforced by a spec),
-  which drives `X-Skip-Cache` and `Cache-Control`; 10s stale-while-revalidate; writes clear the
-  collection/entity entries; only `public` GET endpoints may be warmed by Navi.
+  stores a 2xx `*.json` response only when it carries `X-Cache-Allow`, keyed per caller by the
+  access token; every route declares a `public`/`user-scoped`/`never` class with
+  `@CachePolicy()` (enforced by a spec), which drives the cache headers and `Cache-Control`; 10s
+  stale-while-revalidate; every write declares its invalidation (`X-Cache-Invalidate`, enforced
+  by a spec); garbage collection and known limits; only `public` GET endpoints may be warmed by
+  Navi.
 
 ## External tooling
 
@@ -65,8 +67,7 @@ full file before loading it. For a bare link-only table of contents instead, see
   CLI/library). Read the linked guide before making changes involving that tool.
 - **[Cache Warmer](cache-warmer.md)** — How Citadel Placeholder uses Navi to warm the Tent proxy cache after
   each production release; used by the `cache` agent. Given Citadel Placeholder's multi-tenant model, most
-  endpoints are excluded from warming by default. Also documents the per-user cache Tent is
-  developing, expected to eventually replace `X-Skip-Cache` for user-scoped reads.
+  endpoints are excluded from warming by default, `user-scoped` ones included.
 
 ## Specs, Plans & Issues
 

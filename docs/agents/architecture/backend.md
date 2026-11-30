@@ -49,7 +49,6 @@ backend/src/
 │   ├── organization-membership-lookup.ts # ORGANIZATION_MEMBERSHIP_LOOKUP port (implemented by auth/)
 │   ├── cache-invalidation.decorator.ts #  InvalidatesOwner / InvalidatesPaths / NoCacheInvalidation
 │   ├── cache-invalidation.interceptor.ts # global APP_INTERCEPTOR emitting X-Cache-Invalidate
-│   ├── cache-token.service.ts #   HMAC cache-token generation for Tent cache keying
 │   ├── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader
 │   └── tests/
 ├── database/
