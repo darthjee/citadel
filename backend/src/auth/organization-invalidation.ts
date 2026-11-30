@@ -21,6 +21,24 @@ export function organizationCreateInvalidation(): string[] {
  * @returns {string[]} `['/orgs.json', '/orgs/<orgId>.json']`, or `['/orgs.json']`.
  */
 export function organizationRenameInvalidation(request: Request): string[] {
+  return listAndOrganizationPaths(request);
+}
+
+/**
+ * Paths invalidated by a membership or role write under `/orgs/:orgId/members`:
+ * the organization list and the organization's own document (both carry the
+ * caller's role). Every membership or role write must declare
+ * `InvalidatesPaths(organizationMembershipInvalidation)` — the invalidation
+ * coverage spec compares the builder by reference. `:orgId` is parsed strictly;
+ * when parsing fails only the list is returned. Never `/orgs`.
+ * @param {Request} request - The membership write request, carrying the raw `:orgId`.
+ * @returns {string[]} `['/orgs.json', '/orgs/<orgId>.json']`, or `['/orgs.json']`.
+ */
+export function organizationMembershipInvalidation(request: Request): string[] {
+  return listAndOrganizationPaths(request);
+}
+
+function listAndOrganizationPaths(request: Request): string[] {
   try {
     const orgId = parseOrgId(request.params?.orgId);
 
