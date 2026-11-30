@@ -107,8 +107,8 @@ class BackendRuleWiringTest extends TestCase
     }
 
     /**
-     * An exact comparison, so that neither `skip_cache_header`, `cacheCodes` nor
-     * any header filtering option can be added unnoticed.
+     * An exact comparison, so that neither `cacheCodes` nor any header filtering
+     * option can be added, and neither cache header option dropped, unnoticed.
      *
      * @dataProvider configurations
      */
@@ -125,6 +125,7 @@ class BackendRuleWiringTest extends TestCase
                 'host' => self::host($configuration),
                 'cache' => self::CACHE_FOLDER,
                 'require_cache_header' => 'X-Cache-Allow',
+                'skip_cache_header' => 'X-Skip-Cache',
                 'request_hasher' => ['class' => AccessTokenRequestHasher::class],
             ],
             $handler
@@ -143,7 +144,7 @@ class BackendRuleWiringTest extends TestCase
         $this->assertSame(self::CACHE_FOLDER, $this->property($handler, 'cache'));
         $this->assertSame(self::CACHE_FOLDER, $this->property($cache, 'location')->basePath());
         $this->assertSame('X-Cache-Allow', $this->property($cache, 'requireCacheHeader'));
-        $this->assertNull($this->property($cache, 'skipCacheHeader'));
+        $this->assertSame('X-Skip-Cache', $this->property($cache, 'skipCacheHeader'));
         $this->assertInstanceOf(AccessTokenRequestHasher::class, $this->property($cache, 'requestHasher'));
         $this->assertEquals([new StatusCodeMatcher(['2xx'])], $this->property($cache, 'matchers'));
         $this->assertEquals(

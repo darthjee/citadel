@@ -39,7 +39,6 @@ class BackendRuleLeakTest extends TestCase
     private const USER_SCOPED = [
         'Content-Type: application/json',
         'X-Cache-Allow: true',
-        'X-Skip-Cache: true',
         'Cache-Control: private, no-store',
     ];
 
@@ -330,6 +329,10 @@ class BackendRuleLeakTest extends TestCase
         return [
             'no X-Cache-Allow' => [['Content-Type: application/json'], false],
             'never' => [self::NEVER, false],
+            'X-Cache-Allow + X-Skip-Cache' => [
+                ['Content-Type: application/json', 'X-Cache-Allow: true', 'X-Skip-Cache: true'],
+                false,
+            ],
             'public' => [self::PUBLIC_CLASS, true],
             'user-scoped' => [self::USER_SCOPED, true],
         ];
@@ -353,16 +356,38 @@ class BackendRuleLeakTest extends TestCase
     }
 
     /**
-     * The rule has no `skip_cache_header`.
+     * The rule's `skip_cache_header` applies to requests too. The entry is
+     * backdated, so that even a rewrite with the same contents would show.
      */
-    public function testAClientSentSkipCacheHeaderDoesNotBypassTheCache(): void
+    public function testAClientSentSkipCacheHeaderBypassesTheCacheWithoutTouchingTheEntry(): void
     {
-        $cookie = self::cookie(self::token(1));
+        $token = self::token(1);
+        $cookie = self::cookie($token);
+        $entry = self::entryFiles(self::privateKey($token));
+        $past = time() - 5;
         $this->handle($cookie);
 
-        $this->handle($cookie + ['X-Skip-Cache' => 'true']);
+        foreach ($entry as $file) {
+            touch($this->cache->location() . "/$file", $past);
+        }
 
-        $this->assertUpstreamRequests(1);
+        $before = $this->cache->files();
+        $this->upstream->answerWith('fresh', 200, self::USER_SCOPED);
+
+        $bypassing = $this->handle($cookie + ['X-Skip-Cache' => 'true']);
+
+        $this->assertSame('fresh', $bypassing->body());
+        $this->assertUpstreamRequests(2);
+        $this->assertCachedFiles($entry);
+        $this->assertSame($before, $this->cache->files());
+        clearstatcache();
+
+        foreach ($entry as $file) {
+            $this->assertSame($past, filemtime($this->cache->location() . "/$file"), $file);
+        }
+
+        $this->assertSame("body for access_token=$token", $this->handle($cookie)->body());
+        $this->assertUpstreamRequests(2);
     }
 
     /**
