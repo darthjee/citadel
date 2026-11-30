@@ -81,16 +81,18 @@ On top of `type: default_proxy` and the backend `host`:
 | `cache` | `$cacheFolder` | The same folder every cache middleware uses |
 | `require_cache_header` | `X-Cache-Allow` | Only a `2xx` response (Tent's default `cacheCodes`) carrying it is stored |
 | `request_hasher` | `Tent\Cache\AccessTokenRequestHasher` | [Per-caller key](./caching.md#cache-keys) for a valid token; the shared, query-only key without one |
-| `skip_cache_header` | *(not set)* | See below |
+| `skip_cache_header` | `X-Skip-Cache` | The opt-out, on both the request and the response; see below |
 
 Tent's default excluded headers apply, so `Set-Cookie` is never stored.
 
-**No `skip_cache_header`.** Tent looks for that header on both the request and the response.
-`user-scoped` responses carry a transitional `X-Skip-Cache` (see [Rollout](#rollout)), so naming
-it here would refuse every one of them. As a result:
+**`X-Skip-Cache`.** Tent checks that header on both the request and the response (see
+[`X-Skip-Cache` semantics](./caching.md#x-skip-cache-semantics)):
 
-- this rule ignores the response header, while older opt-out proxy releases honour it;
-- a client-sent `X-Skip-Cache` no longer bypasses the cache.
+- **Response side:** the backend's opt-out for `never` routes, HEAD and writes. It wins over
+  `X-Cache-Allow`, so a response carrying both is never stored on a miss.
+- **Request side:** a client bypass. The request gets no cache read and no write, and existing
+  entries are left untouched.
+- A stale refresh by `CacheStalenessMiddleware` ignores both headers.
 
 ### Middleware order
 
@@ -133,19 +135,18 @@ request that wins the draw (about 1%) waits for the run, up to 200 ms.
 
 ## Rollout
 
-The CircleCI `release` job (proxy) requires `build-and-release`, which blocks until Render reports
-the backend live. Production therefore gets the new backend first, then the new proxy. Every mix
-is safe:
+CI releases the backend before the proxy: the CircleCI `release` job (proxy) requires
+`build-and-release`, which blocks until Render reports the backend live.
 
-| Combination | When it happens | Result |
-|---|---|---|
-| New backend + old proxy | Between the backend going live and the proxy swap, or a proxy rollback | The old rule honours the transitional `X-Skip-Cache`, so nothing per-caller is stored |
-| New backend + new proxy | Steady state | Per-caller caching is on |
-| Old backend + new proxy | Render rollback | No `X-Cache-Allow`, so nothing new is stored. Existing entries keep refreshing (Tent's refresh ignores `require_cache_header`), still under per-caller keys, so nothing leaks |
+A pre-#42 proxy in front of the #43 backend would store `user-scoped` responses under the shared,
+query-only key and serve them to other callers. Two rules prevent that pairing, and neither is
+enforced in code or CI (see [API Caching](./caching.md#upgrade-and-rollback)):
 
-**#43 gate:** dropping the transitional `X-Skip-Cache` may only ship once the opt-in, per-caller
-proxy release is live. After that, rolling the proxy back to an opt-out release would no longer be
-safe: it would store `user-scoped` responses under a key shared by every caller.
+- **Upgrade rule:** a proxy at #42 or later must be live before the #43 backend: release #42 first,
+  or deploy the proxy first. A single release taking a pre-#42 deployment straight to #43 does not
+  meet this, because of the backend-first order above.
+- **Rollback rule:** once the #43 backend is live, never roll the proxy back past #42 without
+  rolling the backend back first.
 
 ### Cache reset on deploy
 

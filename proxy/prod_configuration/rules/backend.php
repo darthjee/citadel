@@ -10,9 +10,11 @@
  * per caller by the access_token cookie (and the query), or by the query alone
  * when there is no such cookie.
  *
- * There is deliberately no skip_cache_header: `user-scoped` responses still
- * carry the transitional X-Skip-Cache, and Tent would refuse to store them.
- * So a client-sent X-Skip-Cache does not bypass the cache.
+ * X-Skip-Cache is the opt-out (skip_cache_header), checked on both the request
+ * and the response. A response carrying it is never stored, even with
+ * X-Cache-Allow (skip wins). A request carrying it skips the cache read and
+ * write, a deliberate client bypass that can only reduce caching. Stale
+ * refreshes by CacheStalenessMiddleware ignore both headers (Tent behaviour).
  *
  * Prepended middlewares, ahead of Tent's FileCacheMiddleware:
  * - AccessTokenCacheGuardMiddleware bypasses the cache, in-process, for an
@@ -44,6 +46,7 @@ Configuration::buildRule([
         'host' => $backendHost,
         'cache' => $cacheFolder,
         'require_cache_header' => 'X-Cache-Allow',
+        'skip_cache_header' => 'X-Skip-Cache',
         'request_hasher' => ['class' => 'Tent\\Cache\\AccessTokenRequestHasher']
     ],
     'matchers' => [

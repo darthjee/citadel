@@ -332,7 +332,8 @@ describe('TodoController (e2e)', () => {
     it.each(CONTEXTS)('marks reads user-scoped in the %s context', async (_label, orgId) => {
       const response = await send(app, 'get', `${base(orgId)}/lists.json`, ALICE).expect(200);
 
-      expect(response.headers['x-skip-cache']).toBe('true');
+      expect(response.headers['x-cache-allow']).toBe('true');
+      expect(response.headers['x-skip-cache']).toBeUndefined();
       expect(response.headers['cache-control']).toBe('private, no-store');
     });
 

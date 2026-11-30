@@ -69,7 +69,7 @@ describe('CachePolicyInterceptor', () => {
   const MATRIX: [CacheClass, string, Record<string, string>][] = [
     [CacheClass.Public, 'GET', { ...ALLOW, ...PUBLIC_CONTROL }],
     [CacheClass.Public, 'HEAD', { ...SKIP, ...PUBLIC_CONTROL }],
-    [CacheClass.UserScoped, 'GET', { ...ALLOW, ...SKIP, ...PRIVATE_CONTROL }],
+    [CacheClass.UserScoped, 'GET', { ...ALLOW, ...PRIVATE_CONTROL }],
     [CacheClass.UserScoped, 'HEAD', { ...SKIP, ...PRIVATE_CONTROL }],
     [CacheClass.Never, 'GET', NEVER],
     [CacheClass.Never, 'HEAD', NEVER],
@@ -170,7 +170,7 @@ describe('CachePolicyInterceptor (wired globally)', () => {
   it('sets the headers on an error response thrown by the handler too', async () => {
     const response = await request(app.getHttpServer()).get('/policy/failing.json').expect(404);
     expect(response.headers['x-cache-allow']).toBe('true');
-    expect(response.headers['x-skip-cache']).toBe('true');
+    expect(response.headers['x-skip-cache']).toBeUndefined();
     expect(response.headers['cache-control']).toBe('private, no-store');
   });
 

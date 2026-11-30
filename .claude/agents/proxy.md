@@ -72,14 +72,16 @@ Each rule file calls `Configuration::buildRule([...])` with:
 
 **Matcher types:** `exact`, `begins_with`, `ends_with`, `regex`.
 
-### Cache bypass (`X-Skip-Cache`)
+### Backend caching (`X-Cache-Allow` / `X-Skip-Cache`)
 
-The backend rule sets `'skip_cache_header' => 'X-Skip-Cache'`. Any response that carries this
-header bypasses the Tent cache entirely. Caching is opt-out: every other 2xx `*.json` response
-is shared-cached, keyed by path and query string only (not method or caller). The backend sets
-the header per route through its `@CachePolicy()` cache classes. Keep
-`CacheStalenessMiddleware`'s `maxAgeSeconds` in sync with the backend's
-`PUBLIC_MAX_AGE_SECONDS`. The full strategy is in `docs/agents/architecture/caching.md`.
+Caching is opt-in: the backend rule sets `'require_cache_header' => 'X-Cache-Allow'`, so only a
+2xx `*.json` response carrying that header is stored. Entries are keyed per caller by
+`Tent\Cache\AccessTokenRequestHasher`. `'skip_cache_header' => 'X-Skip-Cache'` is the opt-out,
+checked on both the request and the response, and it wins over allow. The access-token guard,
+invalidation and GC middlewares run in `prependMiddlewares`. The backend sets both headers per
+route through its `@CachePolicy()` cache classes. Keep `CacheStalenessMiddleware`'s
+`maxAgeSeconds` in sync with the backend's `PUBLIC_MAX_AGE_SECONDS`. The full strategy is in
+`docs/agents/architecture/caching.md`.
 
 ### Dev vs. production
 

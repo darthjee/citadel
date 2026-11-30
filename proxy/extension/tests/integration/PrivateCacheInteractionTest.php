@@ -44,7 +44,11 @@ class PrivateCacheInteractionTest extends TestCase
     /**
      * The headers the backend sends on a `user-scoped` GET.
      */
-    private const USER_SCOPED = ['Content-Type: application/json', 'X-Cache-Allow: true', 'X-Skip-Cache: true'];
+    private const USER_SCOPED = [
+        'Content-Type: application/json',
+        'X-Cache-Allow: true',
+        'Cache-Control: private, no-store',
+    ];
 
     /**
      * The headers the backend sends on a `public` GET.
@@ -98,7 +102,7 @@ class PrivateCacheInteractionTest extends TestCase
             $this->cache->location(),
             ['2xx'],
             $this->upstream,
-            null,
+            'X-Skip-Cache',
             new AccessTokenRequestHasher(),
             null,
             'X-Cache-Allow'
@@ -159,6 +163,7 @@ class PrivateCacheInteractionTest extends TestCase
             'host' => self::HOST,
             'cache' => $this->cache->location(),
             'require_cache_header' => 'X-Cache-Allow',
+            'skip_cache_header' => 'X-Skip-Cache',
             'request_hasher' => ['class' => AccessTokenRequestHasher::class],
             'prependMiddlewares' => [
                 ['class' => AccessTokenCacheGuardMiddleware::class],

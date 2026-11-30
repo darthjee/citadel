@@ -19,7 +19,7 @@ const CACHE_CONTROL_BY_CLASS: Record<CacheClass, string> = {
  * (Tent only stores 2xx responses, so those are never cached):
  *
  * - `public` GET: `X-Cache-Allow` (opt-in to Tent's cache);
- * - `user-scoped` GET: `X-Cache-Allow`, plus the transitional `X-Skip-Cache` (dropped by #43);
+ * - `user-scoped` GET: `X-Cache-Allow` (opt-in to Tent's per-caller cache);
  * - `never`, HEAD and every write: only `X-Skip-Cache`.
  *
  * `Cache-Control` (for browsers) follows the effective class. Any method other than GET/HEAD is
@@ -71,8 +71,7 @@ export class CachePolicyInterceptor implements NestInterceptor {
     if (allowed) {
       response.set(CACHE_ALLOW_HEADER, 'true');
     }
-    // `user-scoped` keeps the opt-out too until #43 (transitional).
-    if (!allowed || cacheClass === CacheClass.UserScoped) {
+    if (!allowed) {
       response.set(SKIP_CACHE_HEADER, 'true');
     }
     response.set('Cache-Control', CACHE_CONTROL_BY_CLASS[cacheClass]);

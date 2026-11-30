@@ -18,10 +18,10 @@ export enum CacheClass {
 // See `docs/agents/architecture/proxy.md`.
 export const CACHE_ALLOW_HEADER = 'X-Cache-Allow';
 
-// The explicit opt-out, sent on everything that must not be stored: `never` routes, HEAD and
-// every write. `user-scoped` GETs also carry it, next to `X-Cache-Allow`, as a transitional
-// marker (#43 drops it): an older proxy rule honours it and stores nothing per caller, while the
-// current rule configures no `skip_cache_header` and so ignores it.
+// The explicit opt-out: Tent's `skip_cache_header` in the same `default_proxy` rule
+// (`proxy/*_configuration/rules/backend.php`), checked on the request and on the response. Sent on
+// everything that must not be stored: `never` routes, HEAD and every write. When a response carries
+// both headers, this one wins over `X-Cache-Allow`. See `docs/agents/architecture/caching.md`.
 export const SKIP_CACHE_HEADER = 'X-Skip-Cache';
 
 // Mirrors Tent's `CacheStalenessMiddleware` `maxAgeSeconds`, so browsers never hold a `public`

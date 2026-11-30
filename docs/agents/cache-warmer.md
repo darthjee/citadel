@@ -20,8 +20,7 @@ never warmed. See [API Caching](architecture/caching.md) for the cache classes.
 
 `user-scoped` GET routes are cached by the Tent proxy **per caller**, keyed on the access token
 (see [Flow](flow.md#per-caller-cache)). They send `X-Cache-Allow`, which opts them into the
-cache, plus a transitional `X-Skip-Cache` that the current proxy rule ignores and that #43
-drops.
+cache.
 
 **Navi must never warm them.** `X-Cache-Allow` does not make a route warmable: `public` GETs
 carry it too, so go by the route's declared cache class. Navi sends no `access_token` cookie, so
