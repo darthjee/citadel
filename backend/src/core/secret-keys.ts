@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 
-// Env var holding the current secret key (signs JWTs, derives the cache token).
+// Env var holding the current secret key (signs new JWTs).
 const SECRET_KEY_VAR = 'CITADEL_PLACEHOLDER_SECRET_KEY';
 // Env var holding the optional, comma-separated list of retired secret keys.
 const PREVIOUS_SECRET_KEYS_VAR = 'CITADEL_PLACEHOLDER_PREVIOUS_SECRET_KEYS';
