@@ -14,3 +14,5 @@ require_once '/var/www/html/loader.php';
 
 require_once __DIR__ . '/support/JwtTestFactory.php';
 require_once __DIR__ . '/support/RecordingLoggerInstance.php';
+require_once __DIR__ . '/support/CacheFixtureBuilder.php';
+require_once __DIR__ . '/support/RecordingCacheDirCleaner.php';
