@@ -17,10 +17,9 @@ use Tent\Models\ProcessingRequest;
  *
  * The flag is proxy-internal and one-way: no header is added, removed or
  * rewritten, so a client can neither see the decision nor influence it. A
- * client-sent `X-Skip-Cache` is not handled here: Tent only honours it on a
- * rule configuring `skip_cache_header`, which the citadel backend rule does
- * not, so there it does not bypass the cache. Responses pass through
- * unchanged, and nothing is ever logged.
+ * client-sent `X-Skip-Cache` is not handled here, because Tent itself honours
+ * it through the rule's `skip_cache_header`. The guard neither reads nor
+ * rewrites it. Responses pass through unchanged, and nothing is ever logged.
  *
  * Requires Tent 1.3.0 or later (`skipCache()`).
  *
