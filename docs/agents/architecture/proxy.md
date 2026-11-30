@@ -138,9 +138,15 @@ request that wins the draw (about 1%) waits for the run, up to 200 ms.
 CI releases the backend before the proxy: the CircleCI `release` job (proxy) requires
 `build-and-release`, which blocks until Render reports the backend live.
 
-**Rollback rule:** once the #43 backend is live, never roll the proxy back past #42 without rolling
-the backend back first: a pre-#42 proxy would store `user-scoped` responses under the shared,
-query-only key.
+A pre-#42 proxy in front of the #43 backend would store `user-scoped` responses under the shared,
+query-only key and serve them to other callers. Two rules prevent that pairing, and neither is
+enforced in code or CI (see [API Caching](./caching.md#upgrade-and-rollback)):
+
+- **Upgrade rule:** a proxy at #42 or later must be live before the #43 backend: release #42 first,
+  or deploy the proxy first. A single release taking a pre-#42 deployment straight to #43 does not
+  meet this, because of the backend-first order above.
+- **Rollback rule:** once the #43 backend is live, never roll the proxy back past #42 without
+  rolling the backend back first.
 
 ### Cache reset on deploy
 

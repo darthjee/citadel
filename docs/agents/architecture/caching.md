@@ -241,7 +241,16 @@ Only `public` GET endpoints may be added to Navi's warm-up resources (`navi/reso
 token's key, so warming them helps no real caller and would need a real session. Warm-up runs
 after tagged releases only. See [cache-warmer.md](../cache-warmer.md).
 
-## Rollback
+## Upgrade and rollback
 
-Once the #43 backend is live, never roll the proxy back past #42 without rolling the backend back
-first: a pre-#42 proxy would store `user-scoped` responses under the shared, query-only key.
+A pre-#42 proxy in front of the #43 backend would store `user-scoped` responses under the shared,
+query-only key and serve them to other callers. Two rules prevent that pairing. Neither is enforced
+in code or CI:
+
+- **Upgrade:** a proxy at #42 or later must be live before the #43 backend: release #42 first, or
+  deploy the proxy first. CI releases the backend before the proxy (see
+  [Proxy](./proxy.md#rollout)), so a single release taking a pre-#42 deployment straight to #43
+  leaves the old proxy in front of the new backend until the proxy is swapped, or for as long as
+  that swap fails.
+- **Rollback:** once the #43 backend is live, never roll the proxy back past #42 without rolling the
+  backend back first.
