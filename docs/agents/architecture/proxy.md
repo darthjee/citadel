@@ -46,6 +46,10 @@ This is deliberately a **small, backend-agnostic** set. Don't add classes couple
 application-specific concepts (e.g. file uploads, per-entity cache cleanup) without a product
 decision backing it — see `proxy.md` in `.claude/agents/` for the full rule.
 
+Extension classes live in Tent's own namespaces, so their names must be re-checked for collisions
+with Tent's own classes on every Tent bump (a clash is a fatal "cannot declare class" error on
+every request).
+
 ## Coding style
 
 Proxy PHP follows **PSR-12**. The root `phpcs.xml` enforces it for `proxy/extension/lib`,
