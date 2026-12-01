@@ -81,21 +81,11 @@ Tent never stores them. A stored login/register/refresh response could be served
 
 ### Organization routes (`OrganizationController`, no prefix)
 
-JWT-protected (no `@Public()`), no `is_admin` bypass, thin over `OrganizationService` (the only
-membership writer, also bound to Core's `ORGANIZATION_MEMBERSHIP_LOOKUP` port with `useExisting`
-and exported with it). Full contract: [Organizations](auth/organizations.md).
-
-| Route | Body | Response | Cache class |
-|---|---|---|---|
-| `GET /orgs.json` | — | `[organization]`, ordered by id | `user-scoped` |
-| `POST /orgs.json` | `{ name }` | `201`, `organization` with `role: "owner"` | `never`, invalidates `/orgs.json` |
-| `GET /orgs/:orgId.json` | — | `organization` | `user-scoped` |
-| `PATCH /orgs/:orgId.json` | `{ name }` | `organization` | `never`, invalidates `/orgs.json`, `/orgs/<id>.json` |
-
-`organization` is exactly `{ id, name, role, created_at, updated_at }` (`role` is the caller's).
-Every miss on `:orgId` (unknown, malformed, foreign, non-member) answers the uniform 404; rename
-answers 400 body -> 404 membership -> 403 role (`admin` or above required). Registration creates
-no organization.
+`GET`/`POST /orgs.json` and `GET`/`PATCH /orgs/:orgId.json`: JWT-protected (no `@Public()`), no
+`is_admin` bypass, thin over `OrganizationService` (the only membership writer, also bound to
+Core's `ORGANIZATION_MEMBERSHIP_LOOKUP` port with `useExisting` and exported with it). Registration
+creates no organization. Per-route contract: [routes/orgs.md](../backend/routes/orgs.md); module
+page: [Organizations](auth/organizations.md).
 
 ## CSRF protection
 
