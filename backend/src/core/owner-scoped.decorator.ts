@@ -25,7 +25,7 @@ export const OwnerScoped = (): ReturnType<typeof SetMetadata> => SetMetadata(IS_
  * Handlers read the owner through `@CurrentOwner()` and take bodies **only**
  * through `@StrictBody()` (never `@Body()`), so unknown fields — including owner
  * fields — answer 400; the coverage spec fails on a plain `@Body()`.
- * @param {string} path - The module's route path (e.g. `bank`).
+ * @param {string} path - The module's route path (e.g. `todo`).
  * @returns {ClassDecorator} The combined controller decorator.
  */
 export const OwnerScopedController = (path: string): ClassDecorator =>

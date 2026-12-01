@@ -15,11 +15,10 @@ import {
 import { ORG_MEMBERS, seedOrgRoles, UNIFORM_403, UNIFORM_404 } from './support/owner-matrix.js';
 import { hasMinRole, OrgRole } from '../../core/org-role.js';
 
-// The per-role matrix (ported from the organizations spec's bank sample): every owner-scoped todo
-// write route, under `/orgs/:orgId/todo/...`, against an `owner`, an `admin`, a `user` and a
-// non-member. A role at or above the route's `@MinOrgRole` gets 2xx, a lower role the uniform 403,
-// and a non-member the uniform 404. Fixtures are created by Alice (the organization's owner) before
-// each request.
+// The per-role matrix: every owner-scoped todo write route, under `/orgs/:orgId/todo/...`, against
+// an `owner`, an `admin`, a `user` and a non-member. A role at or above the route's `@MinOrgRole`
+// gets 2xx, a lower role the uniform 403, and a non-member the uniform 404. Fixtures are created by
+// Alice (the organization's owner) before each request.
 
 type Body = Record<string, unknown>;
 type Method = 'post' | 'patch' | 'delete';

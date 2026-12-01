@@ -21,8 +21,10 @@ on top. See [Flow](docs/agents/flow.md) for the request/data flow and
 - Jest + `@swc/jest` + `supertest` + `@nestjs/testing` (tests and coverage)
 - ESLint (linting, flat config, `typescript-eslint`)
 
-Only the Auth and Mail modules exist so far — the domain data model is left to each project
-built from this template (see [Product Definitions](docs/agents/product.md)). See
+Auth (with optional organizations), Mail and the owner-scoped Todo example ship with the
+template — the domain data model is left to each project built from this template (see
+[Product Definitions](docs/agents/product.md) and
+[Owner Context](docs/agents/architecture/owner-context.md)). See
 [Backend Architecture](docs/agents/architecture/backend.md) for the module classification
 (Core/Always-on/Lazy) and inter-module communication guidelines. A new module must follow them
 unless its issue or plan explicitly documents why it deviates.

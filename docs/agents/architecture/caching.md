@@ -196,6 +196,45 @@ stale read after the 10 s window, then refreshes. If that refresh gets a non-`2x
 record was deleted), the stale entry stays until a write invalidates it, its token expires or the
 garbage collector removes it.
 
+## Owner-scoped and organization routes
+
+Rules specific to [owner-scoped](./owner-context.md) data and the
+[organization routes](../backend/routes/orgs.md):
+
+- **Never `public`.** What matters is whether the body depends on the caller, not whether the URL
+  carries an id. `GET /orgs/:orgId.json` returns the **caller's** `role`, so the same URL has a
+  different body per member; `GET /orgs.json` is the caller's own list, and a shared entry would
+  disclose other organizations' names and ids. Owner-scoped reads depend on the owner resolved from
+  the caller. All of them are `user-scoped`.
+- **`@OwnerScopedController()` bundles the cache decisions** with the mounting and scoping:
+  `@CachePolicy(CacheClass.UserScoped)` and `InvalidatesOwner()` (a write clears the owner's whole
+  `/<path>` or `/orgs/<id>/<path>` subtree). A route may narrow the class to `never`, never widen it
+  to `public` (`owner-scoped.coverage.spec.ts`). The organization controller is not owner-scoped,
+  so it declares its classes itself: `never` at controller level, `user-scoped` on the two GETs.
+- **Organization writes** invalidate explicit paths: create clears `/orgs.json`; rename clears
+  `/orgs.json` (it shows the name) and `/orgs/<id>.json`. Never `/orgs`.
+- **Role changes.** The backend re-reads the role on every request, but a cached `/orgs.json` or
+  `/orgs/<id>.json` keeps the role it was stored with. Any membership or role write must therefore
+  declare `organizationMembershipInvalidation`, which clears both for every caller (the coverage
+  spec enforces it under `orgs/:orgId/members`). On the frontend, a stale role is corrected by the
+  `403` itself: `ApiClient` emits `permission:forbidden` and the org list is refetched once per
+  burst. No such write exists yet: only `OrganizationService#create` writes memberships.
+- **Adding a route:**
+
+  | Route kind | Cache declaration |
+  |---|---|
+  | Owner-scoped read | inherited `user-scoped` from `@OwnerScopedController()` |
+  | Owner-scoped write | inherited (forced to `never` as a write) and inherited `InvalidatesOwner()` |
+  | Organization-surface read | `@CachePolicy(CacheClass.UserScoped)` |
+  | Organization-surface write | `never` + `InvalidatesPaths(...)` listing every cached read it changes |
+  | Membership or role write | `InvalidatesPaths(organizationMembershipInvalidation)` |
+  | Anything whose body differs between two logged-in callers at the same URL | `user-scoped` or `never`, never `public` |
+
+- **What caching does not protect.** Caching is a performance layer, not authorization, and a cache
+  hit skips every backend guard: it only replays a response computed for the **same token**. So a
+  role or membership change, or a revoked session, reaches already-cached entries only through
+  invalidation, the stale refresh or the token's expiry (see [Known limits](#known-limits)).
+
 ## Garbage collection
 
 Access tokens rotate (every 15 minutes by default), and each new token gets new keys, so old
