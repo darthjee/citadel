@@ -2,8 +2,8 @@ import type { INestApplication } from '@nestjs/common';
 import { ADMIN, ALICE, ALICE_ORG, BOB, BOB_ORG, createItem, createList, type TodoTestApp } from './build-todo-test-app.js';
 import { OrgRole } from '../../../core/org-role.js';
 
-// Fixtures and cases for the owner-context 404 matrix (ported from the organizations spec's
-// `code_sample/.../bank/tests/support/owner-matrix.ts`, accounts → lists, transactions → items).
+// Fixtures and cases for the owner-context 404 matrix over todo lists and their items (see
+// `docs/agents/architecture/owner-context.md`).
 
 /** The uniform owner-scoped 404 body, without its timestamp (compare with `withoutTimestamp`). */
 export const UNIFORM_404 = { error: { code: 'NOT_FOUND', message: 'Not Found' }, statusCode: 404 };
