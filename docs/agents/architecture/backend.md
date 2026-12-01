@@ -186,29 +186,23 @@ JWT itself. See `docs/agents/modules/auth.md`'s "Admin authorization" section fo
 
 Domain data may be owned by a user or by an organization. `core/owner-context.guard.ts`
 (`OwnerContextGuard`) is the one place that resolves a request's owner and enforces the caller's
-organization role. Full specification: [owner-context.md](../specs/orgs/owner-context.md),
-[roles.md](../specs/orgs/roles.md).
+organization role. The full mechanism (check order, decorators, owner filters, roles matrix,
+ownership model for modules, tests) is in [Owner context](./owner-context.md).
 
 - **Chain.** Global `APP_GUARD`s run in registration order: `OriginGuard` -> `JwtGuard` ->
   `OwnerContextGuard` -> `AdminGuard`. `OwnerContextGuard` needs `request.user`, so it stays right
   after `JwtGuard` (`core/tests/app.module.spec.ts` asserts the order). It is a no-op on routes
   without `@OwnerScoped()`.
-- **Check order** (the contract): no `request.user` -> uniform 404; no `:orgId` -> the personal
-  context `{ kind: 'user', userId }`, no lookup; `parseOrgId()` fails -> uniform 404, no lookup;
-  `findRole()` answers `null` -> uniform 404 (unknown, foreign or non-member organization, **global
-  admins included** - there is no admin bypass); role below `@MinOrgRole` -> uniform 403
-  (`orgRoleForbidden()`); then `request.ownerContext` is set and the handler runs. 404 always comes
-  before 403, so organizations cannot be enumerated.
-- **Role source.** The role is re-read through the port on every request: never cached, never taken
-  from a body, query or header. The personal context counts as `owner` (`ownerRole()`).
-- **Owner filters.** Owner-scoped queries filter only through `ownerWhere(scope)` (TypeORM) or
-  `ownerSqlWhere(scope, alias)` (raw SQL, `{ sql, params }`), which always constrain both
-  `userId` and `organizationId`.
+- **Contract.** Every resolution failure (no user, malformed `:orgId`, unknown, foreign or
+  non-member organization, **global admins included**) is the uniform 404; a role below
+  `@MinOrgRole` is the uniform 403, always checked after the 404, so organizations cannot be
+  enumerated. The role is re-read through the port on every request; the personal context counts
+  as `owner`.
 - **Decorators.** `@OwnerScopedController(path)` mounts the controller under `<path>` and
   `orgs/:orgId/<path>`, marks it `@OwnerScoped()`, sets `@CachePolicy(CacheClass.UserScoped)` and
-  declares `InvalidatesOwner()`. Handlers read the owner with `@CurrentOwner()` (a 500 if it is
-  missing - a programming error), declare `@MinOrgRole(role)` on every write, and take bodies only
-  through `@StrictBody()`.
+  declares `InvalidatesOwner()`. Handlers read the owner with `@CurrentOwner()`, declare
+  `@MinOrgRole(role)` on every write, take bodies only through `@StrictBody()` and filter only
+  through `ownerWhere()` / `ownerSqlWhere()`.
 - **Port.** `core/` never imports `auth/`: the guard depends on the `ORGANIZATION_MEMBERSHIP_LOOKUP`
   port (`core/organization-membership-lookup.ts`). `AuthModule` binds it to `OrganizationService`
   (`useExisting`, one shared instance) and exports it; `AppModule` imports `AuthModule`, so the
