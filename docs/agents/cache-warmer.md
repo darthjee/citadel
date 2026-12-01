@@ -16,24 +16,20 @@ if it's genuinely public and unauthenticated (e.g. a possible future public stat
 a GET route declared `@CachePolicy(CacheClass.Public)`. `user-scoped` and `never` routes are
 never warmed. See [API Caching](architecture/caching.md) for the cache classes.
 
-## Per-user cache (upcoming)
+## Per-caller cache
 
-Today, the rule for any user-scoped endpoint (see
-[Flow](flow.md#per-user-cache-upcoming)) is: declare it `@CachePolicy(CacheClass.UserScoped)`, which sets the `X-Skip-Cache` header so
-it bypasses Tent's shared HTTP cache entirely (see [API Caching](architecture/caching.md) and
-`.claude/agents/cache.md`'s cache-class review). That's a
-correctness requirement, not a performance story — user-scoped responses currently get no
-caching at all.
+`user-scoped` GET routes are cached by the Tent proxy **per caller**, keyed on the access token
+(see [Flow](flow.md#per-caller-cache)). They send `X-Cache-Allow`, which opts them into the
+cache.
 
-A **per-user cache** capability is in active development on Tent itself, meant to let
-user-scoped responses be cached safely (keyed per user, not shared across users the way Navi's
-warm-up is). It is not available yet. Once it lands:
+**Navi must never warm them.** `X-Cache-Allow` does not make a route warmable: `public` GETs
+carry it too, so go by the route's declared cache class. Navi sends no `access_token` cookie, so
+warming a `user-scoped` route would only request it under the shared, cookieless key and get a
+`401`, which is not stored. Warming under a real session would help no other caller, since each
+entry is readable only with the exact token that created it.
 
-- Update this section with the actual mechanism (cache key shape, invalidation, how a route
-  opts in) once it's implemented.
-- Update `.claude/agents/cache.md` and `.claude/agents/proxy.md` to describe when a route should
-  use it instead of `X-Skip-Cache`.
-- Update `docs/agents/flow.md`'s repo-selection step accordingly.
+The headers, [cache keys](architecture/caching.md#cache-keys), invalidation and known limits are
+defined in [API Caching](architecture/caching.md).
 
 ## Configuration
 

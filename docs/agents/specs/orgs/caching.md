@@ -35,7 +35,7 @@ The backend does not store responses. It **tells the proxy** what it may do.
 | `CachePolicyInterceptor` | `backend/src/core/cache-policy.interceptor.ts` | Emits the headers the proxy reads |
 | `@CacheInvalidation()` | `backend/src/core/cache-invalidation.decorator.ts` | Marks a write route as invalidating |
 | `CacheInvalidationInterceptor` | `backend/src/core/cache-invalidation.interceptor.ts` | Performs the invalidation |
-| `CacheTokenService` | `backend/src/core/cache-token.service.ts` | The per-caller token behind `user-scoped` |
+| `AccessTokenRequestHasher` | `proxy/extension/lib/cache/AccessTokenRequestHasher.php` | Derives the per-caller key behind `user-scoped` from the `access_token` cookie |
 
 The important consequence: **a wrong cache class is not a backend bug that a backend test catches.**
 The backend emits headers; the proxy obeys them. The failure appears as another user's data served
@@ -53,7 +53,8 @@ from cache.
 
 - The response may be stored, but **only per caller**.
 - Two callers requesting the same URL must not share the entry.
-- Requires a per-caller key - `CacheTokenService` provides it.
+- Requires a per-caller key - the proxy's `AccessTokenRequestHasher` derives it from the
+  `access_token` cookie. The backend supplies none.
 - Both organization `GET`s are `user-scoped`.
 
 ### `public`
@@ -152,11 +153,12 @@ signal.
 
 | Header | Emitted by | Meaning |
 |---|---|---|
-| `X-Skip-Cache` | `CachePolicyInterceptor` | Instructs the proxy not to store this response |
-| `Cache-Control` | `CachePolicyInterceptor` | The standard directive the proxy reads |
-| Per-caller token | `CacheTokenService` | Part of the key that makes `user-scoped` work |
+| `X-Cache-Allow` | `CachePolicyInterceptor` | Opts a `public`/`user-scoped` GET into the proxy cache |
+| `X-Skip-Cache` | `CachePolicyInterceptor` | The opt-out (`never`, HEAD, writes); wins over `X-Cache-Allow`. A client may also send it to bypass the cache |
+| `Cache-Control` | `CachePolicyInterceptor` | The browser-facing directive |
 
-The exact header values are not documented. See the final section.
+The per-caller key is not a header: the proxy derives it from the request's `access_token` cookie.
+The exact header values are in [API Caching](../../architecture/caching.md#response-headers).
 
 ## Rules when adding a route
 
@@ -190,9 +192,6 @@ The project documentation states the three cache classes, the proxy's role, the 
 decorator, the bundling inside `@OwnerScopedController()` and the rule that an owner-scoped route is
 never `public`. It does **not** contain:
 
-- the concrete `X-Skip-Cache` and `Cache-Control` header values for each class;
-- how the proxy builds the `user-scoped` key, and whether `CacheTokenService` supplies a hash, a
-  session id or the user id;
 - the TTL of a `user-scoped` entry;
 - the exact invalidation mechanism - pattern purge, tag-based, or per-URL;
 - the source of `organization-invalidation.ts`;

@@ -30,6 +30,8 @@ export interface RouteEntry {
   controller: string;
   method: string;
   path: string;
+  /** Every path the route is mounted at (each controller prefix × each handler path). */
+  mountedPaths: string[];
   cacheClass: unknown;
   ownerScoped: boolean;
   usesPlainBody: boolean;
@@ -67,16 +69,19 @@ function usesPlainBody(controller: ClassConstructor, method: string): boolean {
   return Object.keys(args).some((key) => key.split(':')[0] === String(RouteParamtypes.BODY));
 }
 
-function firstPath(value: unknown): string {
-  const first: unknown = Array.isArray(value) ? value[0] : value;
+function pathsIn(value: unknown): string[] {
+  const values: unknown[] = Array.isArray(value) ? value : [value];
 
-  return typeof first === 'string' ? first.replace(/^\/+|\/+$/g, '') : '';
+  return values.map((path) => (typeof path === 'string' ? path.replace(/^\/+|\/+$/g, '') : ''));
 }
 
-function pathOf(handler: object, controller: ClassConstructor): string {
-  return [firstPath(Reflect.getMetadata(PATH_METADATA, controller)), firstPath(Reflect.getMetadata(PATH_METADATA, handler))]
-    .filter((part) => part !== '')
-    .join('/');
+// The first entry is the route's primary path (first controller prefix, first handler path).
+function mountedPathsOf(handler: object, controller: ClassConstructor): string[] {
+  const handlerPaths = pathsIn(Reflect.getMetadata(PATH_METADATA, handler));
+
+  return pathsIn(Reflect.getMetadata(PATH_METADATA, controller)).flatMap((prefix) =>
+    handlerPaths.map((path) => [prefix, path].filter((part) => part !== '').join('/')),
+  );
 }
 
 export function routesOf(controller: ClassConstructor): RouteEntry[] {
@@ -87,11 +92,13 @@ export function routesOf(controller: ClassConstructor): RouteEntry[] {
     .filter((name) => Reflect.getMetadata(METHOD_METADATA, prototype[name] as object) !== undefined)
     .map((name) => {
       const handler = prototype[name] as object;
+      const mountedPaths = mountedPathsOf(handler, controller);
 
       return {
         controller: controller.name,
         method: name,
-        path: pathOf(handler, controller),
+        path: mountedPaths[0],
+        mountedPaths,
         cacheClass: metadataOf(CACHE_CLASS_KEY, handler, controller),
         ownerScoped: metadataOf(IS_OWNER_SCOPED_KEY, handler, controller) === true,
         usesPlainBody: usesPlainBody(controller, name),

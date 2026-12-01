@@ -4,7 +4,7 @@ namespace Tent\Cache\Tests;
 
 use PHPUnit\Framework\TestCase;
 use Tent\Cache\DomainHash;
-use Tent\Models\RequestInterface;
+use Tent\Models\Request;
 
 /**
  * Unit tests for DomainHash.
@@ -15,14 +15,11 @@ use Tent\Models\RequestInterface;
 class DomainHashTest extends TestCase
 {
     /**
-     * Builds a minimal RequestInterface double carrying only the given
-     * domain and query string, decoupled from Tent's own Request/
-     * ProcessingRequest implementations (whose `domain()` support varies
-     * across Tent versions).
+     * Builds a Tent request carrying the given domain and query string.
      */
-    private function makeRequest(string $domain, string $query = ''): RequestInterface
+    private function makeRequest(string $domain, string $query = ''): Request
     {
-        return new DomainHashTestRequest($domain, $query);
+        return new Request(['domain' => $domain, 'query' => $query]);
     }
 
     /**

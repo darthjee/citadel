@@ -9,6 +9,10 @@ workers:
 failure:
   threshold: 0.0
 
+# Only `public` routes (GETs declared `@CachePolicy(CacheClass.Public)`) may be
+# warmed. `user-scoped` routes are cached per caller by the proxy and are never
+# warmed, even though they also send `X-Cache-Allow`. `never` routes are never
+# warmed either. See docs/agents/cache-warmer.md.
 include:
   - resources/clients.yml
   # - resources/issues.yml   # TODO once the issues API exists, see docs/agents/cache-warmer.md

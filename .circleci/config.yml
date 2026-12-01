@@ -214,7 +214,7 @@ jobs:
 
   proxy_extension_tests:
     docker:
-      - image: darthjee/tent-test:0.10.4
+      - image: darthjee/tent-test:1.4.0
     working_directory: /home/app/app
     steps:
       - checkout:
@@ -222,6 +222,14 @@ jobs:
       - run:
           name: Copy extension into place
           command: cp -r /tmp/checkout/proxy/extension/. /var/www/html/extension/
+      # Rule files, so the PHPUnit suite can load them (mirrored in docker-compose proxy_tests).
+      - run:
+          name: Copy rule configurations into place
+          command: |
+            for configuration in dev_configuration prod_configuration; do
+              mkdir -p "/var/www/html/test_rules/$configuration"
+              cp -r "/tmp/checkout/proxy/$configuration/." "/var/www/html/test_rules/$configuration/"
+            done
       - run:
           name: Tests
           command: vendor/bin/phpunit --bootstrap /var/www/html/extension/tests/bootstrap.php /var/www/html/extension/tests
@@ -273,7 +281,7 @@ jobs:
   # temp dir — staged, not yet swapped live (see the `release` job below).
   upload_proxy_files:
     docker:
-      - image: darthjee/tent:0.10.4
+      - image: darthjee/tent:1.4.0
     working_directory: /home/app/app
     steps:
       - skip_release_if_disabled
@@ -290,7 +298,7 @@ jobs:
   # end) so the atomic swap doesn't wipe them.
   copy_proxy_configuration:
     docker:
-      - image: darthjee/tent:0.10.4
+      - image: darthjee/tent:1.4.0
     working_directory: /home/app/app
     steps:
       - skip_release_if_disabled
@@ -311,7 +319,7 @@ jobs:
   # Uploads the Tent proxy extension, stripped of its test suite (not needed at runtime).
   upload_extension:
     docker:
-      - image: darthjee/tent:0.10.4
+      - image: darthjee/tent:1.4.0
     working_directory: /home/app/app
     steps:
       - skip_release_if_disabled

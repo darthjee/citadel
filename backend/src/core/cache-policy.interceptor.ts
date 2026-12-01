@@ -2,10 +2,10 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nes
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import type { Observable } from 'rxjs';
-import { CacheClass, PUBLIC_MAX_AGE_SECONDS, SKIP_CACHE_HEADER } from './cache-class.js';
+import { CACHE_ALLOW_HEADER, CacheClass, PUBLIC_MAX_AGE_SECONDS, SKIP_CACHE_HEADER } from './cache-class.js';
 import { CACHE_CLASS_KEY } from './cache-policy.decorator.js';
 
-const CACHEABLE_METHODS = new Set(['GET', 'HEAD']);
+const READ_METHODS = new Set(['GET', 'HEAD']);
 
 const CACHE_CONTROL_BY_CLASS: Record<CacheClass, string> = {
   [CacheClass.Public]: `public, max-age=${PUBLIC_MAX_AGE_SECONDS}`,
@@ -15,10 +15,19 @@ const CACHE_CONTROL_BY_CLASS: Record<CacheClass, string> = {
 
 /**
  * Global interceptor applying the route's (or controller's) `@CachePolicy()` class as response
- * headers — `X-Skip-Cache` for Tent and `Cache-Control` for browsers — before the handler runs,
- * so error responses carry them too. Any method other than GET/HEAD is forced to the `never`
- * headers, since Tent's cache key ignores the HTTP method. Routes without a declared class are
- * left untouched (the cache-class coverage spec keeps that from shipping).
+ * headers before the handler runs, so errors thrown by pipes or the handler carry them too
+ * (Tent only stores 2xx responses, so those are never cached):
+ *
+ * - `public` GET: `X-Cache-Allow` (opt-in to Tent's cache);
+ * - `user-scoped` GET: `X-Cache-Allow` (opt-in to Tent's per-caller cache);
+ * - `never`, HEAD and every write: only `X-Skip-Cache`.
+ *
+ * `Cache-Control` (for browsers) follows the effective class. Any method other than GET/HEAD is
+ * forced to the `never` class, since only reads are cacheable. HEAD keeps its declared class's
+ * `Cache-Control` but is never opted in: Tent stores it under its own method folder, which
+ * `X-Cache-Invalidate`'s nested-path scan (GET folders only) would miss. Routes without a
+ * declared class are left untouched, so Tent does not store them (the cache-class coverage spec
+ * keeps that from shipping).
  */
 @Injectable()
 export class CachePolicyInterceptor implements NestInterceptor {
@@ -45,19 +54,24 @@ export class CachePolicyInterceptor implements NestInterceptor {
 
     if (declared) {
       const http = context.switchToHttp();
-      const cacheClass = this.#effectiveClass(declared, http.getRequest<Request>().method);
-      this.#applyHeaders(http.getResponse<Response>(), cacheClass);
+      const method = http.getRequest<Request>().method.toUpperCase();
+      this.#applyHeaders(http.getResponse<Response>(), this.#effectiveClass(declared, method), method);
     }
 
     return next.handle();
   }
 
   #effectiveClass(declared: CacheClass, method: string): CacheClass {
-    return CACHEABLE_METHODS.has(method.toUpperCase()) ? declared : CacheClass.Never;
+    return READ_METHODS.has(method) ? declared : CacheClass.Never;
   }
 
-  #applyHeaders(response: Response, cacheClass: CacheClass): void {
-    if (cacheClass !== CacheClass.Public) {
+  #applyHeaders(response: Response, cacheClass: CacheClass, method: string): void {
+    const allowed = method === 'GET' && cacheClass !== CacheClass.Never;
+
+    if (allowed) {
+      response.set(CACHE_ALLOW_HEADER, 'true');
+    }
+    if (!allowed) {
       response.set(SKIP_CACHE_HEADER, 'true');
     }
     response.set('Cache-Control', CACHE_CONTROL_BY_CLASS[cacheClass]);

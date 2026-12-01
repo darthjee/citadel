@@ -1,6 +1,6 @@
 ---
 name: cache
-description: Citadel Placeholder cache-warmer specialist. Owns `navi/navi_config.yaml` and `navi/resources/*.yml`, and keeps them in sync with the API surface. Also reviews, read-only, that every API endpoint declares a cache class (@CachePolicy) and that user-scoped and never-cached endpoints (including operational ones such as health) send the X-Skip-Cache header — reports violations rather than fixing them.
+description: Citadel Placeholder cache-warmer specialist. Owns `navi/navi_config.yaml` and `navi/resources/*.yml`, and keeps them in sync with the API surface. Also reviews, read-only, that every API endpoint declares a cache class (@CachePolicy), that public and user-scoped GETs send X-Cache-Allow without X-Skip-Cache, and that never-cached endpoints (including operational ones such as health), every HEAD and every write send X-Skip-Cache without X-Cache-Allow — reports violations rather than fixing them.
 tools: Read, Edit, Write, Bash
 ---
 
@@ -46,20 +46,23 @@ one is eventually warranted:
 
 The architect invokes you, after `backend` or `proxy` finishes touching an endpoint, to verify
 it follows the caching strategy in `docs/agents/architecture/caching.md`: every endpoint
-declares a cache class, and every `user-scoped` or `never` endpoint (including operational ones
-such as `health.json`) sends the `X-Skip-Cache` header. You never edit
+declares a cache class, and its responses carry the headers that class calls for. You never edit
 files. You never apply fixes. Your only output is a clear findings report (or a clean bill of
 health) that the architect then acts on.
 
 - **Backend**: every controller or route declares `@CachePolicy(CacheClass.X)` (controller or
   route level). Per-caller data must be `CacheClass.UserScoped`; auth, tokens, admin, and
   operational endpoints must be `CacheClass.Never`; only data identical for every caller may be
-  `CacheClass.Public`. `user-scoped`/`never` routes, and any non-GET/HEAD route, must end up
-  with `X-Skip-Cache: true` — flag any route that sets or strips the header by hand instead of
-  going through the `CachePolicyInterceptor`.
-- **Proxy**: `proxy/*/rules/backend.php` already sets `'skip_cache_header' => 'X-Skip-Cache'` on
-  the whole `*.json` rule — verify no new rule bypasses this convention by using a different
-  handler type without the same skip-cache wiring.
+  `CacheClass.Public`. `public`/`user-scoped` GETs must end up with `X-Cache-Allow: true` and
+  **no** `X-Skip-Cache`. `never` routes (operational ones such as `health.json` included), every
+  HEAD and every non-GET/HEAD route must end up with `X-Skip-Cache: true` and no
+  `X-Cache-Allow`. Flag any route that sets or strips either header by hand instead of going
+  through the `CachePolicyInterceptor`.
+- **Proxy**: `rules/backend.php`, in both `proxy/dev_configuration/` and
+  `proxy/prod_configuration/`, sets `require_cache_header: X-Cache-Allow`,
+  `'skip_cache_header' => 'X-Skip-Cache'` and the per-caller `request_hasher` on the whole
+  `*.json` rule — verify no new rule bypasses this convention by using a different handler type
+  without the same cache wiring.
 
 Use `Read` to read files and `Bash` only for `grep` searches to locate relevant code. Do not
 run servers, tests, migrations, or any command that modifies state.

@@ -8,7 +8,6 @@ import { AuthModule } from './auth/auth.module.js';
 import { AdminGuard } from './core/admin.guard.js';
 import { CacheInvalidationInterceptor } from './core/cache-invalidation.interceptor.js';
 import { CachePolicyInterceptor } from './core/cache-policy.interceptor.js';
-import { CacheTokenService } from './core/cache-token.service.js';
 import { HttpExceptionFilter } from './core/http-exception.filter.js';
 import { JwtGuard } from './core/jwt.guard.js';
 import { LazyModuleLoaderService } from './core/lazy-module-loader.service.js';
@@ -24,14 +23,19 @@ import { TodoModule } from './todo/todo.module.js';
 
 // Default access-token lifetime (15 minutes, in milliseconds) used when
 // `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS` is unset — must match
-// `auth/auth.controller.ts`'s default so the cookie's `maxAge` always
+// `auth/auth-response.ts`'s default so the cookie's `maxAge` always
 // tracks the signed JWT's actual expiry.
+//
+// Paired with the proxy: Tent's `PrivateCacheGcMiddleware` `maxAgeSeconds`
+// (`proxy/*_configuration/rules/backend.php`, 1200 s) deletes per-caller cache
+// entries by age, so it must stay >= this TTL (and >= the env var when it is
+// overridden). Change them together.
 export const DEFAULT_ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
 
 /**
  * Builds `JwtModule`'s `signOptions` from `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS`
  * (milliseconds; same env var and default as the access-token cookie's
- * `maxAge` in `auth/auth.controller.ts`). Exported standalone, separate
+ * `maxAge` in `auth/auth-response.ts`). Exported standalone, separate
  * from the `useFactory` inline below, so its millisecond-to-second
  * conversion is unit-testable without booting the full `AppModule` (which
  * would otherwise require a live database).
@@ -47,9 +51,9 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
 
 /**
  * Root application module. Wires global configuration, the database
- * connection, and the core JWT guard/cache-token service (per the issue's
- * "Core" module classification — always resident, at boot, independent of
- * any feature module); feature modules (Auth, Mail, the Todo example module,
+ * connection, and the core JWT guard (per the issue's "Core" module
+ * classification — always resident, at boot, independent of any feature
+ * module); feature modules (Auth, Mail, the Todo example module,
  * and later lazy modules) are imported here as they are introduced. `TodoModule`
  * is always on (not lazy). `JwtModule` signs with the current
  * secret key only (`buildSecretKeys(...).current`); retired keys are
@@ -116,7 +120,6 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
   ],
   controllers: [HealthController],
   providers: [
-    CacheTokenService,
     HealthService,
     LazyModuleLoaderService,
     {

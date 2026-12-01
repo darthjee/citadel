@@ -10,6 +10,7 @@ describe('AuthController (e2e)', () => {
       const response = await loginAs(ctx.app).expect(201);
 
       expect(response.headers['x-skip-cache']).toBe('true');
+      expect(response.headers['x-cache-allow']).toBeUndefined();
       expect(response.headers['cache-control']).toBe('no-store');
     });
 
@@ -21,6 +22,7 @@ describe('AuthController (e2e)', () => {
       }).expect(201);
 
       expect(response.headers['x-skip-cache']).toBe('true');
+      expect(response.headers['x-cache-allow']).toBeUndefined();
       expect(response.headers['cache-control']).toBe('no-store');
     });
 
@@ -33,6 +35,7 @@ describe('AuthController (e2e)', () => {
         .expect(201);
 
       expect(response.headers['x-skip-cache']).toBe('true');
+      expect(response.headers['x-cache-allow']).toBeUndefined();
       expect(response.headers['cache-control']).toBe('no-store');
     });
 
@@ -48,6 +51,7 @@ describe('AuthController (e2e)', () => {
           .expect(201);
 
         expect(response.headers['x-skip-cache']).toBe('true');
+        expect(response.headers['x-cache-allow']).toBeUndefined();
         expect(response.headers['cache-control']).toBe('no-store');
       },
     );
@@ -59,6 +63,7 @@ describe('AuthController (e2e)', () => {
         .expect(201);
 
       expect(response.headers['x-skip-cache']).toBe('true');
+      expect(response.headers['x-cache-allow']).toBeUndefined();
       expect(response.headers['cache-control']).toBe('no-store');
     });
 
@@ -71,6 +76,7 @@ describe('AuthController (e2e)', () => {
         .expect(204);
 
       expect(response.headers['x-skip-cache']).toBe('true');
+      expect(response.headers['x-cache-allow']).toBeUndefined();
       expect(response.headers['cache-control']).toBe('no-store');
     });
   });

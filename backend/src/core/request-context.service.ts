@@ -15,8 +15,7 @@ export interface RequestContext {
  * `AsyncLocalStorage` instance holding per-request correlation data. Keeping
  * the `AsyncLocalStorage` global encapsulated in an `@Injectable()` provider
  * lets the rest of the codebase stay DI-only and never import
- * `node:async_hooks` directly (mirrors the `node:crypto` encapsulation in
- * `cache-token.service.ts`).
+ * `node:async_hooks` directly.
  *
  * `RequestContextMiddleware` opens a context with `run()` for the lifetime of
  * each request; `LoggerService` reads `getRequestId()` to correlate every log

@@ -6,10 +6,15 @@
  * Loads the full Tent framework (all lib classes) via the main loader.php,
  * which in turn auto-loads extension/loader.php and registers all custom
  * handlers and middlewares defined under proxy/extension/.
+ *
+ * Also loads the shared test doubles under tests/support/.
  */
 
 require_once '/var/www/html/loader.php';
 
-// Shared test doubles (kept out of the *Test.php files so each file declares
-// a single class, per PSR-1).
-require_once __DIR__ . '/support/DomainHashTestRequest.php';
+require_once __DIR__ . '/support/JwtTestFactory.php';
+require_once __DIR__ . '/support/RecordingLoggerInstance.php';
+require_once __DIR__ . '/support/CacheFixtureBuilder.php';
+require_once __DIR__ . '/support/RecordingCacheDirCleaner.php';
+require_once __DIR__ . '/support/FakeHttpClient.php';
+require_once __DIR__ . '/support/BackendRuleLoader.php';

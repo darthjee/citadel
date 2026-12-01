@@ -259,12 +259,10 @@ its throw site:
 
 All the routes above are
 declared `@CachePolicy(CacheClass.Never)` at controller level, so they send
-`X-Skip-Cache: true` and `Cache-Control: no-store` on the response. Tent's
-`default_proxy` rule caches any 2xx `*.json` response keyed only by query
-string, regardless of HTTP method — since these POST routes carry no
-query string, an uncapped response could otherwise be cached after the
-first login/register/refresh/authorization-request call and served verbatim (credentials
-included) to a different caller.
+`X-Skip-Cache: true` and `Cache-Control: no-store` on the response, and never
+`X-Cache-Allow`: Tent never stores them. A stored login/register/refresh/
+authorization-request response could be served verbatim (credentials included)
+to another request sharing its cache key.
 
 See [API Caching](../../architecture/caching.md) for the general strategy.
 
