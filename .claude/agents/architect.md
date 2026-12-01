@@ -124,6 +124,9 @@ top. See `docs/agents/flow.md` for the end-to-end flow.
 
 ## Data model
 
-Only the login flow is decided — see `docs/agents/flow.md` and `docs/agents/product.md`. The
-domain data model — entity definitions, ownership chain, editing rules — is still open. Update this file's
+The login flow and **user-or-organization ownership** are decided — see `docs/agents/flow.md`,
+`docs/agents/product.md`, `docs/agents/architecture/owner-context.md` (owner context,
+organization roles) and `docs/agents/modules/auth/organizations.md`; the todo module is the
+worked owner-scoped example. Each derived project's own domain — entity definitions, the ownership
+kind of each module, per-action roles, editing rules — is still open. Update this file's
 "Data model"/"API endpoints" sections once it's decided.

@@ -22,6 +22,11 @@ full file before loading it. For a bare link-only table of contents instead, see
   - **[User approval](modules/auth/user-approval.md)** — Account statuses (`pending` /
     `approved` / `denied`), the optional `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` flag, admin
     approve/deny, per-endpoint behavior by status and lifecycle edge cases.
+  - **[Organizations](modules/auth/organizations.md)** — Optional organization ownership: the
+    `auth_organizations`/`auth_organization_memberships` tables and their invariants (exactly one
+    owner, held by `OrganizationService` as the only membership writer), the service and its port
+    binding, the response allowlist, the frontend context mechanism (routing, remembered context,
+    switcher, `can()`), current limitations, edge cases and tests.
   - **[Mail](modules/mail.md)** — Always-on, general-purpose transactional email sender. No HTTP
     surface; consumed via the exported `MailService`. `CITADEL_PLACEHOLDER_EMAIL_*` config read once at boot;
     disabled by default (log-and-skip). Templated sends via `sendEmailTemplate`, backed by
@@ -31,17 +36,26 @@ full file before loading it. For a bare link-only table of contents instead, see
     by a user or an organization, under `/todo/*.json` and `/orgs/:orgId/todo/*.json`. The worked
     example of the owner-context mechanism (uniform 404/403, `@MinOrgRole`, owner-subtree cache
     invalidation, 409 `LIST_HAS_ITEMS`), with a removal checklist for derived projects.
+- **[Owner Context](architecture/owner-context.md)** — The cross-cutting mechanism for data owned
+  by a user or an organization: `OwnerContextGuard` and its 404-before-403 check order, the
+  decorators (`@OwnerScopedController`, `@CurrentOwner`, `@MinOrgRole`) and owner filters, the
+  `user`/`admin`/`owner` roles and their three enforcement points, the owner-root ownership model,
+  a checklist for a new owner-scoped module, and the coverage specs and assertions that test it.
 - **[Routes](backend/routes.md)** — Per-endpoint backend route reference, one file per domain
   under `backend/routes/` ([auth.md](backend/routes/auth.md),
-  [admin.md](backend/routes/admin.md) and [todo.md](backend/routes/todo.md)), complementing the entity/event-focused `modules/` pages.
+  [admin.md](backend/routes/admin.md), [orgs.md](backend/routes/orgs.md) and
+  [todo.md](backend/routes/todo.md)), complementing the entity/event-focused `modules/` pages.
+  - **[Organization routes](backend/routes/orgs.md)** — `GET`/`POST /orgs.json` and
+    `GET`/`PATCH /orgs/:orgId.json`: the five-field organization item, the name rules, strict
+    `:orgId` parsing, the `400 → 404 → 403` rename order, uniform errors and cache classes.
 
 ## Conventions
 
 - **[Contributing](contributing.md)** — Commit guidelines (atomic, no unrelated changes,
   separate refactors) and PR standards (descriptive summary, description files when needed).
-- **[Product Definitions](product.md)** — Stub: template-level decisions (login/session, admin
-  tooling, mail, env-driven config) plus empty sections for the derived project's entities,
-  ownership, roles and editing rules. Read it before planning any issue that introduces new
+- **[Product Definitions](product.md)** — Template-level decisions (login/session, admin
+  tooling, mail, env-driven config, user-or-organization ownership) plus empty sections for the
+  derived project's entities, roles and editing rules. Read it before planning any issue that introduces new
   entities.
 - **[Issue Enhancement](issue-enhancement.md)** — Checklist of concerns (`/enhance-issue` uses
   this) for fleshing out a vague issue idea before it reaches the `Created` stage.

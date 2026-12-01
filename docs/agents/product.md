@@ -30,6 +30,15 @@ anything not listed here should be treated as undecided and flagged.
   rule in [Environment Variables](environment-variables.md)),
   `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` (new registrations start `pending` when exactly
   `true`), `NODE_ENV`/`DEBUG`.
+- **User-or-organization ownership**: domain data may be owned by a single user (personal) or by
+  an organization. Organizations are optional (registration creates none); any approved user may
+  create one and becomes its only `owner`; members have a role, `user` < `admin` < `owner`, that
+  is re-read on every request and never taken from input; the global admin grants no
+  organization access; a non-member gets the same uniform `404` as an unknown resource, a member
+  below the required role the uniform `403`. There is no member management, no deletion and no
+  creation cap yet. See [Organizations](modules/auth/organizations.md) and
+  [Owner context](architecture/owner-context.md); the [Todo](modules/todo.md) module is the
+  worked example.
 
 ## Product specifics
 
@@ -37,8 +46,10 @@ _To be defined by the project built from this template._
 
 - **What the app is** and its core value.
 - **Entities**: the domain entities and what each one represents.
-- **Ownership chain**: who owns what (e.g. user → resource).
-- **Roles**: which roles exist beyond regular user/admin and what each may do.
+- **Ownership kind per module**: whether each module is user-owned or user-or-organization-owned
+  (built on [Owner context](architecture/owner-context.md)), and its owner-root entity.
+- **Roles**: the minimum organization role (`user` / `admin`) of each action, and any role
+  beyond regular user/admin.
 - **Editing rules**: who may create, update, or delete each entity.
 
 ## Deferred (future, not current scope)
@@ -49,13 +60,14 @@ _To be defined by the project built from this template._
 
 ## What's still open
 
-- The domain data model and everything downstream of it: entity definitions, ownership chain,
-  role definitions, editing rules, and the API endpoint shape.
+- The project's domain data model and everything downstream of it: entity definitions, which
+  ownership kind each module uses (the user-or-organization mechanism itself ships with the
+  template), per-action roles, editing rules, and the API endpoint shape.
 
 ## Once the data model is decided
 
-- Fill in "Product specifics" above with entity definitions, ownership chain, roles, and editing
-  rules.
+- Fill in "Product specifics" above with entity definitions, the ownership kind of each module,
+  roles, and editing rules.
 - Update `docs/agents/index.md`/`summary.md` to describe this file's real content instead of a
   stub.
 - Write `docs/agents/access-control.md` (or fold access rules into this file).
