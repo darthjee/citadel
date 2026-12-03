@@ -63,15 +63,20 @@ backend/src/pidgey/
 
 ## Mapping of planned work areas to files
 
-The implementation issues are created by #55, which adds their numbers here.
+The implementation issues, all sub-issues of #53:
 
 | Work area | File | Issue |
 |---|---|---|
-| Dependency and Jest configuration | [tooling.md](tooling.md) | added by #55 |
-| `registerMethod`, bootstrap check, `MAIL_METHOD_NAMES`, SMTP requirements | [mail-changes.md](mail-changes.md) | added by #55 |
-| Config resolver, `EmailMethod`, failure mapping | [pidgey-module.md](pidgey-module.md) | added by #55 |
-| Redaction, `https`, timeouts and retries | [security.md](security.md) | added by #55 |
-| Environment variable docs, `.env.dev.sample`, module docs | [pidgey-module.md](pidgey-module.md) | added by #55 |
+| Dependency and Jest configuration | [tooling.md](tooling.md) | [#58](https://github.com/darthjee/citadel/issues/58) |
+| `registerMethod`, bootstrap check, SMTP requirements | [mail-changes.md](mail-changes.md) | [#59](https://github.com/darthjee/citadel/issues/59) |
+| `MAIL_METHOD_NAMES` widening | [mail-changes.md](mail-changes.md) | [#62](https://github.com/darthjee/citadel/issues/62) |
+| Config resolver | [pidgey-module.md](pidgey-module.md) | [#60](https://github.com/darthjee/citadel/issues/60) |
+| `EmailMethod`, failure mapping | [pidgey-module.md](pidgey-module.md) | [#61](https://github.com/darthjee/citadel/issues/61) |
+| `PidgeyModule` wiring, boot-state matrix | [pidgey-module.md](pidgey-module.md) | [#62](https://github.com/darthjee/citadel/issues/62) |
+| Redaction, `https`, timeouts and retries | [security.md](security.md) | [#60](https://github.com/darthjee/citadel/issues/60), [#61](https://github.com/darthjee/citadel/issues/61), [#62](https://github.com/darthjee/citadel/issues/62) |
+| Environment variable docs, `.env.dev.sample`, module docs | [pidgey-module.md](pidgey-module.md) | [#63](https://github.com/darthjee/citadel/issues/63) |
+
+Order: [#58](https://github.com/darthjee/citadel/issues/58) and [#59](https://github.com/darthjee/citadel/issues/59) have no blockers; [#60](https://github.com/darthjee/citadel/issues/60) and [#61](https://github.com/darthjee/citadel/issues/61) come after [#58](https://github.com/darthjee/citadel/issues/58); [#62](https://github.com/darthjee/citadel/issues/62) comes after [#59](https://github.com/darthjee/citadel/issues/59), [#60](https://github.com/darthjee/citadel/issues/60) and [#61](https://github.com/darthjee/citadel/issues/61); [#63](https://github.com/darthjee/citadel/issues/63) comes last. Only [#62](https://github.com/darthjee/citadel/issues/62) widens `MAIL_METHOD_NAMES`, so no release accepts `pidgey` without being able to register it. The wrap-up (#56) waits for all of them.
 
 ## Reference
 

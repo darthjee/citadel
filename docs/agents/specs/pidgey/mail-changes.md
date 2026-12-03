@@ -30,7 +30,7 @@ In `buildMailConfig`, `CITADEL_PLACEHOLDER_EMAIL_HOST`, `_FROM`, `_PORT` and `_T
 
 - no nodemailer transporter is built (`MAIL_TRANSPORT` is `null`);
 - `MailConfig` is `{ enabled: true, from: '', transport: null, method: 'pidgey' }`, the same shape as the disabled placeholder apart from `enabled`;
-- `NativeEmailMethod` is still registered, holding the `null` transporter. Its `send` throws `mail: native method is not configured` when the transporter is `null`, instead of failing on a null dereference.
+- `NativeEmailMethod` is still registered, holding the `null` transporter. Its `deliver` throws `mail: native method is not configured` when the transporter is `null`, instead of failing on a null dereference.
 
 `createMailTransport` must therefore treat `transport === null` as "no transporter" in the enabled state too, not only when disabled.
 
@@ -45,6 +45,8 @@ The "outbound email enabled" line carries the method, and the SMTP host only for
 - Epic: https://github.com/darthjee/citadel/issues/53
 
 ## Required tests
+
+Until `MAIL_METHOD_NAMES` is widened, specs that need a second method use a fake name or config (with a type cast where needed). The `pidgey` acceptance case below lands with the widening.
 
 Extensions of `mail.config.spec.ts`:
 
