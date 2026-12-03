@@ -54,7 +54,9 @@ this file changes.
 
 ## Active specs
 
-None.
+| Feature | Spec | Epic |
+|---|---|---|
+| Pidgey email provider (a second `EmailMethod` backed by `pidgey-client`) | [specs/pidgey/README.md](specs/pidgey/README.md) | [#53](https://github.com/darthjee/citadel/issues/53) |
 
 ## Completed specs
 
