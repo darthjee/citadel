@@ -33,14 +33,14 @@ function buildPidgeyConfig(configService: ConfigService, mailConfig: MailConfig)
 ```ts
 class PidgeyEmailMethod implements EmailMethod {
   constructor(client: Pick<PidgeyClient, 'send'> | null);
-  send(params: SendMethodParams): Promise<SendMethodResult>;
+  deliver(message: EmailMethodMessage): Promise<EmailMethodResult>;
 }
 ```
 
 - The client is injected so specs pass a fake. One `PidgeyClient` instance per process, built from `PidgeyConfig` (`allowInsecureHttp` and `retryAmbiguous` are never set).
 - Maps `to`, `subject`, `text` and `html` to `client.send`. `from` is dropped: the sender is decided by the Pidgey SMTP connection.
 - Resolves `{}`: no `messageId` is returned. A `replayed: true` result counts as sent.
-- When the client is `null` (config resolved to `null`), the method is still registered; `send` throws `mail: pidgey method is not configured`.
+- When the client is `null` (config resolved to `null`), the method is still registered; `deliver` throws `mail: pidgey method is not configured`.
 - `PidgeyModule.onModuleInit` calls `mailService.registerMethod('pidgey', method)`.
 
 ## Failure mapping
