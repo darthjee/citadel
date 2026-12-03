@@ -14,3 +14,6 @@ before making changes involving that tool.
 - [How to Use navi-hey-client](external/HOW_TO_USE_NAVI-CLIENT.md) — the CLI/library used by the
   `warm-up-cache` CircleCI job to push config into and trigger a warm-up run against a running
   Navi instance.
+- [Using the Pidgey Node.js Client](external/pidgey-nodejs/README.md) — `pidgey-client`, the
+  library for sending email through a Pidgey. Not used by Citadel Placeholder yet; consult it when
+  adding email sending.
