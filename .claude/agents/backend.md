@@ -56,8 +56,8 @@ docker-compose run --rm citadel_placeholder_tests /bin/bash
 > colocated `*.spec.ts`/`*.e2e-spec.ts` files and `src/**/tests/**` never end up compiled into
 > `dist/`. If you delete `dist/` and `*.tsbuildinfo` manually between builds, delete both
 > together — TypeScript's incremental cache can otherwise believe stale output is still current
-> and skip re-emitting entirely (this broke `nest start --watch` once; see the `tsconfig.json`
-> history around issue #24 for the fix, which was to drop `incremental: true`).
+> and skip re-emitting entirely (this can break `nest start --watch`, which is why `tsconfig.json`
+> does not set `incremental: true`).
 
 ## Module classification
 

@@ -360,8 +360,8 @@ against a real MySQL:
   every route; `min-org-role` requires a valid `@MinOrgRole` on every owner-scoped write;
   `owner-scoped` forbids a plain `@Body()` and the `public` class on owner-scoped routes;
   `cache-invalidation` requires an invalidation declaration on every owner-scoped write. Each has
-  fixture tests proving it flags violations. The "> 0 owner-scoped routes" assertions return with
-  the first owner-scoped controller (#31).
+  fixture tests proving it flags violations. Each coverage spec also asserts that its route
+  discovery is not empty, so it cannot pass vacuously.
 
 - **Integration specs** (`*.integration-spec.ts`): run by `yarn test:integration` (its own
   `jest.integration.config.mjs`, `--runInBand`, no coverage) against the throwaway

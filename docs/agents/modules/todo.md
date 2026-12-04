@@ -2,7 +2,7 @@
 
 A live example of a **user-or-organization-owned** module: todo lists and their items, owned
 either by the logged-in user (personal context) or by an organization they belong to. It
-exercises the owner-context mechanism (#26–#30) end to end — `@OwnerScopedController`,
+exercises the [owner-context](../architecture/owner-context.md) mechanism end to end — `@OwnerScopedController`,
 `OwnerContextGuard`, `@MinOrgRole`, `@StrictBody()`, `ownerWhere()`, the uniform 404/403 and
 owner-subtree cache invalidation.
 

@@ -282,14 +282,16 @@ after tagged releases only. See [cache-warmer.md](../cache-warmer.md).
 
 ## Upgrade and rollback
 
-A pre-#42 proxy in front of the #43 backend would store `user-scoped` responses under the shared,
-query-only key and serve them to other callers. Two rules prevent that pairing. Neither is enforced
-in code or CI:
+Two versions must never be paired: an **old proxy**, without per-caller caching (it stores
+responses under the shared, query-only key), and a **per-caller backend**, which sends
+`X-Cache-Allow` without `X-Skip-Cache` on `user-scoped` responses. That pairing would store
+`user-scoped` responses under the shared key and serve them to other callers. Two rules prevent it.
+Neither is enforced in code or CI:
 
-- **Upgrade:** a proxy at #42 or later must be live before the #43 backend: release #42 first, or
-  deploy the proxy first. CI releases the backend before the proxy (see
-  [Proxy](./proxy.md#rollout)), so a single release taking a pre-#42 deployment straight to #43
-  leaves the old proxy in front of the new backend until the proxy is swapped, or for as long as
-  that swap fails.
-- **Rollback:** once the #43 backend is live, never roll the proxy back past #42 without rolling the
-  backend back first.
+- **Upgrade:** a proxy with per-caller caching (opt-in, keyed by token) must be live before a
+  per-caller backend: upgrade the proxy in an earlier release, or deploy it first. CI releases the
+  backend before the proxy (see [Proxy](./proxy.md#rollout)), so a single release taking an old
+  deployment straight to both leaves the old proxy in front of the new backend until the proxy is
+  swapped, or for as long as that swap fails.
+- **Rollback:** while a per-caller backend is live, never roll the proxy back to a version without
+  per-caller caching without rolling the backend back first.
