@@ -22,7 +22,7 @@ registerMethod(name: MailMethodName, method: EmailMethod): void
 
 ## Both methods always registered
 
-`native` is built by `createMailMethods` and `pidgey` is registered by `pidgey/`, in every boot state. With email enabled, using the registered but unconfigured method (a per-call `method` override) throws `mail: <name> method is not configured`. With email disabled any override is skipped like any other send (`{ status: 'skipped', method }`), with no error.
+`native` is built by `createMailMethods` and `pidgey` is registered by `pidgey/`, in every boot state. With email enabled, a per-call `method` override to a registered method that has no client or transporter throws that method's own error, raised inside its `deliver`: `mail: pidgey method is not configured` or `mail: native method is not configured`. `MailService` itself only rejects a name that is not registered, with `mail: unknown method: <name>`. With email disabled any override is skipped like any other send (`{ status: 'skipped', method }`), with no error.
 
 ## Per-method SMTP requirements
 
@@ -59,5 +59,5 @@ Extensions of `mail.service.spec.ts`:
 - `registerMethod` adds a method that `sendEmail` can then use;
 - a duplicate registration throws;
 - the bootstrap check throws when the configured method is not registered and passes when it is;
-- a per-call override to the unconfigured method with email enabled throws `mail: <name> method is not configured`;
+- a per-call override to the unconfigured method with email enabled throws that method's own error (`mail: pidgey method is not configured` or `mail: native method is not configured`);
 - the same override with email disabled is skipped with no error.
