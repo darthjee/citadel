@@ -134,12 +134,12 @@ export function buildTransportOptions(input: TransportOptionsInput): TransportOp
 }
 
 /**
- * Reads a string env var and trims it.
+ * Reads a string env var and trims it. Also used by the Pidgey config resolver.
  * @param {ConfigService} configService - Source of the raw value.
  * @param {string} name - The env var name.
  * @returns {string} The trimmed value, or `''` when unset.
  */
-function readTrimmed(configService: ConfigService, name: string): string {
+export function readTrimmed(configService: ConfigService, name: string): string {
   return (configService.get<string>(name) ?? '').trim();
 }
 
@@ -175,13 +175,14 @@ function collectMethodInvalid(method: string): string[] {
 /**
  * Throws the shared "missing/invalid" error when `invalid` is non-empty.
  * Reuses the same message shape on both the enabled and disabled paths,
- * varying only the phrase naming why validation ran.
+ * varying only the phrase naming why validation ran. Also used by the Pidgey
+ * config resolver.
  * @param {boolean} enabled - Whether `CITADEL_PLACEHOLDER_EMAILS_ENABLED` resolved to `true`.
  * @param {string[]} invalid - The offending env var names, if any.
  * @returns {void} Returns normally when `invalid` is empty.
  * @throws {Error} Naming every entry in `invalid`, when non-empty.
  */
-function throwIfInvalid(enabled: boolean, invalid: string[]): void {
+export function throwIfInvalid(enabled: boolean, invalid: string[]): void {
   if (invalid.length === 0) {
     return;
   }
