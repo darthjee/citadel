@@ -2,8 +2,8 @@
 In `mail.service.ts`:
 
 - `MailService implements OnApplicationBootstrap` (`@nestjs/common`).
-- `registerMethod(name: MailMethodName, method: EmailMethod): void`: if `this.methods.has(name)` throw `new Error(\`mail: method already registered: ${name}\`)`, otherwise `this.methods.set(name, method)`. Its JSDoc says it is meant to be called from another module's `onModuleInit`. No lock after bootstrap.
-- `onApplicationBootstrap(): void`: if `!this.methods.has(this.config.method)` throw `new Error(\`mail: configured method is not registered: ${this.config.method}\`)`. Runs regardless of `config.enabled`.
+- `registerMethod(name: MailMethodName, method: EmailMethod): void`: if `this.methods.has(name)` throw ``new Error(`mail: method already registered: ${name}`)``, otherwise `this.methods.set(name, method)`. Its JSDoc says it is meant to be called from another module's `onModuleInit`. No lock after bootstrap.
+- `onApplicationBootstrap(): void`: if `!this.methods.has(this.config.method)` throw ``new Error(`mail: configured method is not registered: ${this.config.method}`)``. Runs regardless of `config.enabled`.
 - No change to send-time resolution or ordering. "Not configured" comes from the method's own `deliver` (step 02) and flows through the existing `#send` failure path (logged as `mail send failed`, rethrown).
 
 Tests in `mail.service.spec.ts` (fake names cast to `MailMethodName`):
