@@ -70,6 +70,29 @@ describe('buildMailConfig', () => {
       expect(() => buildMailConfig(config)).toThrow('CITADEL_PLACEHOLDER_EMAIL_METHOD');
     });
 
+    it('still requires the SMTP variables for the native method', () => {
+      const config = fakeConfigService({
+        CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
+        CITADEL_PLACEHOLDER_EMAIL_METHOD: 'native',
+      });
+
+      expect(() => buildMailConfig(config)).toThrow(
+        'mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: '
+          + 'CITADEL_PLACEHOLDER_EMAIL_HOST, CITADEL_PLACEHOLDER_EMAIL_FROM',
+      );
+    });
+
+    it('names the method alongside the missing SMTP variables when the method is unknown', () => {
+      const config = fakeConfigService({
+        CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
+        CITADEL_PLACEHOLDER_EMAIL_METHOD: 'carrier-pigeon',
+      });
+
+      expect(() => buildMailConfig(config)).toThrow(
+        'CITADEL_PLACEHOLDER_EMAIL_HOST, CITADEL_PLACEHOLDER_EMAIL_FROM, CITADEL_PLACEHOLDER_EMAIL_METHOD',
+      );
+    });
+
     it('throws naming CITADEL_PLACEHOLDER_EMAIL_HOST when the host is missing', () => {
       const config = fakeConfigService({ ...base, CITADEL_PLACEHOLDER_EMAIL_HOST: undefined });
 
