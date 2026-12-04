@@ -23,15 +23,19 @@ Three boot states:
 - **Disabled** — `CITADEL_PLACEHOLDER_EMAILS_ENABLED` is anything other than `'true'` (the default). No
   transporter is created; `MailService.sendEmail` logs and skips. `CITADEL_PLACEHOLDER_EMAIL_METHOD` is still
   resolved and validated on this path (see **Send methods**).
-- **Enabled** — `CITADEL_PLACEHOLDER_EMAILS_ENABLED='true'` with a valid `CITADEL_PLACEHOLDER_EMAIL_HOST` and
-  `CITADEL_PLACEHOLDER_EMAIL_FROM`. The transporter is built: `465` ⇒ implicit TLS (`secure`), other ports ⇒
+- **Enabled** — `CITADEL_PLACEHOLDER_EMAILS_ENABLED='true'`. The SMTP variables
+  (`CITADEL_PLACEHOLDER_EMAIL_HOST`, `_FROM`, `_PORT`, `_TIMEOUT_MS`) are required and validated
+  **only when the configured method is `native`**; for any other known method the config is
+  `{ enabled: true, from: '', transport: null, method }` and no transporter is built. For `native`,
+  a valid `CITADEL_PLACEHOLDER_EMAIL_HOST` and `CITADEL_PLACEHOLDER_EMAIL_FROM` are required and
+  the transporter is built: `465` ⇒ implicit TLS (`secure`), other ports ⇒
   STARTTLS forced when `CITADEL_PLACEHOLDER_EMAIL_USE_TLS` (default `true`); `auth` is sent only when both
   `CITADEL_PLACEHOLDER_EMAIL_USER` and `CITADEL_PLACEHOLDER_EMAIL_PASSWORD` are set; connection/greeting/socket timeouts
   are bounded by `CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS` (default `10000`). When SMTP credentials are
   configured, `CITADEL_PLACEHOLDER_EMAIL_USE_TLS=false` is ignored on non-465 ports — STARTTLS stays
   required so the credentials are never offered over a plaintext fallback.
-- **Enabled but misconfigured** — enabled with a missing/invalid required var, or an unknown
-  `CITADEL_PLACEHOLDER_EMAIL_METHOD`. `buildMailConfig` throws at boot, naming every offending var.
+- **Enabled but misconfigured** — enabled with `native` and a missing/invalid required var, or an
+  unknown `CITADEL_PLACEHOLDER_EMAIL_METHOD`. `buildMailConfig` throws at boot, naming every offending var.
 
 ## API
 
@@ -69,9 +73,11 @@ Delivery is abstracted behind the `EmailMethod` interface (`mail.method.ts`): on
 `mail.module.ts` builds a registry — a plain object keyed by method name — from the boot-time
 transporter, and injects it into `MailService` as `MAIL_METHODS`.
 
-- **`native`** (`NativeEmailMethod`) — the only registered method today. Delivers through the
-  injected nodemailer `Transporter`; a `sendMail` result with an empty `accepted` and a non-empty
-  `rejected` throws `mail: recipient rejected: <addrs>`.
+- **`native`** (`NativeEmailMethod`) — always registered, and the only known method name today.
+  Delivers through the injected nodemailer `Transporter`; a `sendMail` result with an empty
+  `accepted` and a non-empty `rejected` throws `mail: recipient rejected: <addrs>`. It holds a
+  `null` transporter when email is disabled or the configured method is not `native`; `deliver`
+  then throws `mail: native method is not configured` without touching the transporter.
 - **`CITADEL_PLACEHOLDER_EMAIL_METHOD`** selects the default method (`native` when unset/blank); `mail.config.ts`
   validates it against the same known-method-names list the registry is built from
   (`MAIL_METHOD_NAMES` in `mail.tokens.ts`), so the two can't drift. An unknown configured value
@@ -80,7 +86,22 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   resolves `method = params.method ?? config.method` and validates it against the registry
   **before** the disabled short-circuit and before any transport work — an unknown method always
   throws `mail: unknown method: <name>`, disabled or not.
-- No other method is registered yet — no real provider beyond `native`.
+- **`registerMethod(name: MailMethodName, method: EmailMethod)`** adds a method to the registry.
+  It is meant to be called from another module's `onModuleInit` (`mail/` never imports that
+  module). Registering a name that is already registered throws
+  `mail: method already registered: <name>`. The registry is not locked after bootstrap.
+- **Bootstrap check** — `MailService.onApplicationBootstrap()` throws
+  `mail: configured method is not registered: <name>` when the configured method is not in the
+  registry. It runs in every boot state, enabled or disabled.
+- **"Not configured"** is owned by each method, not by `MailService`: a method that is registered
+  but has no configuration throws `mail: <name> method is not configured` from its own `deliver`
+  (for `native`, a `null` transporter). With email enabled, a per-call override to such a method
+  goes through the normal failure path (logged as `mail send failed`, then rethrown); with email
+  disabled the send is skipped (`{ status: 'skipped', method }`) with no error. The order of
+  checks is unchanged: unknown method, disabled short-circuit, header guards, `deliver`.
+- `MAIL_METHOD_NAMES` is still `['native']`, so no other `CITADEL_PLACEHOLDER_EMAIL_METHOD` value
+  is accepted until the Pidgey wiring issue widens it together with the module that registers the
+  second method.
 
 ## Templates
 
@@ -111,8 +132,9 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 
 ## Logging
 
-- Boot: one `log` line stating `enabled` (with the host) or `disabled` — never the whole config
-  object, which holds the SMTP password.
+- Boot: one `log` line stating `enabled` or `disabled`. "Enabled" is decided by `config.enabled`
+  alone and carries the `method`, plus the SMTP `host` only for `native` (the only case that builds
+  a transporter). Never the whole config object, which holds the SMTP password.
 - Per call, when disabled: one `debug` line with the recipient, resolved `method`, and either the
   `subject` (`sendEmail`) or the `template` name (`sendEmailTemplate`, which skips before
   rendering).
@@ -122,15 +144,25 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 ## Testing
 
 - `mail/tests/mail.config.spec.ts` — unit specs for `buildMailConfig`: disabled/enabled
-  resolution, required-var validation (including `CITADEL_PLACEHOLDER_EMAIL_METHOD`), and the
-  port/TLS/auth/timeout mapping, with a fake `ConfigService`.
+  resolution, required-var validation (including `CITADEL_PLACEHOLDER_EMAIL_METHOD`; `native` still
+  requires the SMTP variables, and an unknown method is fatal on both the enabled and disabled
+  paths), and the port/TLS/auth/timeout mapping, with a fake `ConfigService`.
 - `mail/tests/mail.method.spec.ts` — unit specs for `NativeEmailMethod.deliver`: the `sendMail`
-  call shape, the resolved `messageId`, and the recipient-rejection throw.
+  call shape, the resolved `messageId`, the recipient-rejection throw, and the `null`-transporter
+  case (`mail: native method is not configured`, `sendMail` untouched).
+- `mail/tests/mail.module.spec.ts` — unit specs for the exported `createMailTransport` with a fake
+  logger, covering the three boot states (disabled; enabled `native` logging `method` and `host`
+  and returning a transporter; enabled with another method via a cast fake config logging `method`
+  with no `host` and returning `null`), and that neither the config object nor the SMTP password
+  is ever logged.
 - `mail/tests/mail.service.spec.ts` — unit specs that `new MailService(config, fakeMethods,
   fakeTemplates, logger)`: successful `sendEmail` (default and per-call `method`), `from`
   fallback/override, the disabled skip path, delivery-failure logging (asserting the bodies are
   not leaked), recipient rejection, the `to`/header-injection guards, and the unknown-method
-  throw (both enabled and disabled). Also the `sendEmailTemplate` cases: render + delegate,
+  throw (both enabled and disabled), `registerMethod` (a registered method is usable; a duplicate
+  throws), the bootstrap check (throws for an unregistered configured method, passes otherwise),
+  and a per-call override to the unconfigured method (throws `not configured` when enabled, skipped
+  when disabled). Also the `sendEmailTemplate` cases: render + delegate,
   `from`/`method` passthrough, disabled-skips-before-rendering, unknown template, missing
   variable, unknown method, the header-injection guard on the rendered subject, and non-leaking
   failure logs.

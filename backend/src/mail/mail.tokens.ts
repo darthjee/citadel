@@ -10,7 +10,7 @@ export const MAIL_CONFIG = 'MAIL_CONFIG';
 
 /**
  * Injection token for the nodemailer `Transporter` (or `null` when email
- * is disabled).
+ * is disabled or the configured method is not `native`).
  */
 export const MAIL_TRANSPORT = 'MAIL_TRANSPORT';
 

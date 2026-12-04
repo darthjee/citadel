@@ -1,4 +1,5 @@
 import type { MailConfig } from '../mail.config.js';
+import { NativeEmailMethod } from '../mail.method.js';
 import { MailService } from '../mail.service.js';
 import type { SendEmailResult } from '../mail.service.js';
 
@@ -341,6 +342,76 @@ describe('MailService', () => {
         expect(result).toEqual({ status: 'skipped', method: 'native' });
         expect(deliver).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('registerMethod', () => {
+    it('adds a method that sendEmail can then use', async () => {
+      const fakeDeliver = jest.fn().mockResolvedValue({ messageId: 'fake-id' });
+      const service = makeService(enabledConfig);
+
+      service.registerMethod('fake' as never, { deliver: fakeDeliver });
+      const result = await service.sendEmail({ ...validParams, method: 'fake' });
+
+      expect(fakeDeliver).toHaveBeenCalledTimes(1);
+      expect(result).toEqual({ status: 'sent', method: 'fake', messageId: 'fake-id' });
+    });
+
+    it('throws when the name is already registered', () => {
+      const service = makeService(enabledConfig);
+
+      expect(() => service.registerMethod('native', { deliver: jest.fn() }))
+        .toThrow('mail: method already registered: native');
+    });
+
+    it('throws on a duplicate registration of an added method', () => {
+      const service = makeService(enabledConfig);
+
+      service.registerMethod('fake' as never, { deliver: jest.fn() });
+
+      expect(() => service.registerMethod('fake' as never, { deliver: jest.fn() }))
+        .toThrow('mail: method already registered: fake');
+    });
+  });
+
+  describe('onApplicationBootstrap', () => {
+    it.each([
+      ['enabled', enabledConfig],
+      ['disabled', disabledConfig],
+    ])('passes when the configured method is registered (%s)', (_label, config) => {
+      expect(() => makeService(config).onApplicationBootstrap()).not.toThrow();
+    });
+
+    it.each([
+      ['enabled', enabledConfig],
+      ['disabled', disabledConfig],
+    ])('throws when the configured method is not registered (%s)', (_label, config) => {
+      const service = makeService({ ...config, method: 'fake' });
+
+      expect(() => service.onApplicationBootstrap())
+        .toThrow('mail: configured method is not registered: fake');
+    });
+  });
+
+  describe('overriding to a registered but unconfigured method', () => {
+    const unconfiguredMethods = { native: new NativeEmailMethod(null) };
+
+    it('rejects with "mail: native method is not configured" when email is enabled', async () => {
+      const service = makeService({ ...enabledConfig, method: 'fake' }, unconfiguredMethods);
+
+      await expect(service.sendEmail({ ...validParams, method: 'native' }))
+        .rejects.toThrow('mail: native method is not configured');
+      expect(logger.error).toHaveBeenCalledWith('mail send failed', expect.objectContaining({
+        method: 'native',
+        reason: 'mail: native method is not configured',
+      }));
+    });
+
+    it('is skipped with no error when email is disabled', async () => {
+      const service = makeService({ ...disabledConfig, method: 'fake' }, unconfiguredMethods);
+
+      await expect(service.sendEmail({ ...validParams, method: 'native' }))
+        .resolves.toEqual({ status: 'skipped', method: 'native' });
     });
   });
 });
