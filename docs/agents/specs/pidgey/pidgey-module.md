@@ -56,7 +56,7 @@ Any failure from the client throws:
 mail: pidgey send failed: <code> (status <statusCode>, possiblySent <bool>)
 ```
 
-- `<code>` is `PidgeyError.code`, or `UNKNOWN` for any other error.
+- `<code>` is `PidgeyError.code` when it matches `^[A-Z][A-Z0-9_]{0,63}$`, or `UNKNOWN` for any other error or for a missing or malformed code.
 - Without an HTTP response the status part is omitted: `mail: pidgey send failed: <code> (possiblySent <bool>)`.
 - No message, details, body, `smtp` reply or `cause` of the original error is carried over. See [security.md](security.md).
 
@@ -88,6 +88,8 @@ The four variables go into `docs/agents/environment-variables.md` and `.env.dev.
 - resolves with no `messageId`; a replayed result resolves normally;
 - a `PidgeyError` maps to the documented message with and without `statusCode`;
 - a non-`PidgeyError` maps to `UNKNOWN`;
+- a missing or non-code-shaped `code` maps to `UNKNOWN`;
+- a `null` client throws `mail: pidgey method is not configured` without sending;
 - the thrown message contains none of the original message, details, body or cause.
 
 Module wiring spec: the method is registered under `pidgey`, a second registration throws, and `AppModule` boots in each state of the matrix in [README.md](README.md).
