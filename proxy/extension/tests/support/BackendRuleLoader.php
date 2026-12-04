@@ -7,8 +7,10 @@ use RuntimeException;
 use Tent\Configuration;
 use Tent\Http\HttpClientInterface;
 use Tent\Http\UpstreamFailureNormalizer;
+use Tent\Middlewares\PrivateCacheGcMiddleware;
 use Tent\Models\Rule;
 use Tent\RequestHandlers\ProxyRequestHandler;
+use Tent\RequestHandlers\RequestHandler;
 
 /**
  * Loads a real backend rule file, from the configurations mounted into the test
@@ -45,13 +47,17 @@ class BackendRuleLoader
      * @param string                   $configuration One of {@see self::DEV} or {@see self::PROD}.
      * @param string                   $cacheFolder   Value given to `$cacheFolder`.
      * @param HttpClientInterface|null $client        Replaces the upstream HTTP client of the handler.
+     * @param float|null               $gcProbability Replaces the probability of the built
+     *                                                garbage collection.
      * @return Rule The only rule built by the file.
-     * @throws RuntimeException If the file is missing or does not build exactly one rule.
+     * @throws RuntimeException If the file is missing or does not build exactly one rule, or if a
+     *                          probability is given and the rule has no garbage collection.
      */
     public static function load(
         string $configuration,
         string $cacheFolder,
-        ?HttpClientInterface $client = null
+        ?HttpClientInterface $client = null,
+        ?float $gcProbability = null
     ): Rule {
         $file = self::ROOT . '/' . $configuration . '/rules/backend.php';
 
@@ -77,6 +83,10 @@ class BackendRuleLoader
                 'httpClient',
                 new UpstreamFailureNormalizer($client)
             );
+        }
+
+        if ($gcProbability !== null) {
+            self::overrideGcProbability($rules[0], $gcProbability);
         }
 
         return $rules[0];
@@ -125,6 +135,26 @@ class BackendRuleLoader
     public static function write(object $object, string $class, string $property, mixed $value): void
     {
         (new ReflectionProperty($class, $property))->setValue($object, $value);
+    }
+
+    /**
+     * The rule file builds the middleware as soon as it is required, so the
+     * override happens afterwards.
+     */
+    private static function overrideGcProbability(Rule $rule, float $probability): void
+    {
+        $found = false;
+
+        foreach (self::read($rule->handler(), RequestHandler::class, 'middlewares') as $middleware) {
+            if ($middleware instanceof PrivateCacheGcMiddleware) {
+                self::write($middleware, PrivateCacheGcMiddleware::class, 'probability', $probability);
+                $found = true;
+            }
+        }
+
+        if (!$found) {
+            throw new RuntimeException('The rule has no PrivateCacheGcMiddleware');
+        }
     }
 
     /**

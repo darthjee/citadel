@@ -33,7 +33,7 @@ differ in where hosts/paths come from:
 `$cacheFolder` is required in both: the backend rule passes it to the handler and to every cache
 middleware, and without it every `*.json` request fails. The two `rules/backend.php` files must
 stay identical apart from the backend host (and the prod file's extra `use` lines). The PHPUnit
-suite loads both and checks it (`proxy/extension/tests/rules/BackendRuleWiringTest.php`).
+suite loads both and checks it (`proxy/extension/tests/rules/backend_rule_wiring/`).
 
 ## Custom extension code
 
@@ -65,6 +65,18 @@ every request).
 Proxy PHP follows **PSR-12**. The root `phpcs.xml` enforces it for `proxy/extension/lib`,
 `proxy/extension/tests`, `proxy/dev_configuration` and `proxy/prod_configuration`. Codacy reads
 the same ruleset, and you can check locally with `docker-compose run --rm proxy_lint`.
+
+## Extension testing
+
+The PHPUnit suite lives in `proxy/extension/tests/` and runs with
+`docker-compose run --rm proxy_tests`. Test classes are grouped in one directory per subject, one
+class per behaviour. Shared setup (traits, abstract test cases, data provider classes and test
+doubles) lives in `tests/support/`, which has no autoloader: every new file there needs its own
+`require_once` in `tests/bootstrap.php`, traits before their users and parents before children.
+
+**Size ceiling:** 300 lines per file under `proxy/extension/tests` (support files included), and
+400 per integration-test file. It is a review criterion, with no automated check: a file that
+exceeds it is split by behaviour, with the shared scaffolding moved to `tests/support/`.
 
 ## Backend rule: opt-in, per-caller cache
 

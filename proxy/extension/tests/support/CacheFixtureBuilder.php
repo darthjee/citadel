@@ -62,6 +62,19 @@ class CacheFixtureBuilder
     }
 
     /**
+     * The per-caller key, computed independently of the production hasher, so
+     * that a change of the scheme fails the tests.
+     *
+     * @param string $token The caller's access token.
+     * @param string $query The query string.
+     * @return string The key.
+     */
+    public static function callerKey(string $token, string $query = ''): string
+    {
+        return 'private_' . hash('sha256', $token . '|' . $query);
+    }
+
+    /**
      * Writes the body and metadata files of a cache entry.
      *
      * @param string       $path   Request path of the entry.
@@ -78,6 +91,40 @@ class CacheFixtureBuilder
             $this->addFile($folder . '/' . $hash . '.body.dat', '{}', $mtime),
             $this->addFile($folder . '/' . $hash . '.meta.json', '{"httpCode":200}', $mtime),
         ];
+    }
+
+    /**
+     * Writes an entry whose files were last modified a while ago.
+     *
+     * @param string       $path Request path of the entry.
+     * @param string       $hash Cache key of the entry.
+     * @param integer      $age  Age of both files, in seconds.
+     * @param integer|null $now  Time the age counts back from; defaults to now.
+     * @return string[] The body and metadata file paths.
+     */
+    public function addExpiredEntry(string $path, string $hash, int $age, ?int $now = null): array
+    {
+        return $this->addEntry($path, $hash, ($now ?? time()) - $age);
+    }
+
+    /**
+     * Writes per-caller bodies without metadata, each a single file.
+     *
+     * @param string       $folder Request path holding the bodies.
+     * @param integer      $count  Number of bodies.
+     * @param integer|null $mtime  Modification time; defaults to now.
+     * @return string[] The files.
+     */
+    public function addOrphanBodies(string $folder, int $count, ?int $mtime = null): array
+    {
+        $files = [];
+
+        for ($index = 0; $index < $count; $index++) {
+            $hash = self::privateHash($folder . $index);
+            $files[] = $this->addFile("$folder/GET/$hash.body.dat", '{}', $mtime);
+        }
+
+        return $files;
     }
 
     /**
