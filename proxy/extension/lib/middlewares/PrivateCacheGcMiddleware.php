@@ -4,12 +4,12 @@ namespace Tent\Middlewares;
 
 use InvalidArgumentException;
 use Iterator;
-use SplFileInfo;
 use Tent\Cache\AccessTokenRequestHasher;
 use Tent\Cache\CacheFolderWalker;
+use Tent\Cache\GcRunBudget;
+use Tent\Cache\PrivateEntryRemover;
 use Tent\Log\Logger;
 use Tent\Models\Response;
-use Tent\Utils\RemovalResult;
 use Tent\Utils\SafeRemover;
 use Throwable;
 use UnexpectedValueException;
@@ -270,22 +270,20 @@ class PrivateCacheGcMiddleware extends Middleware
      */
     private function collect(string $root): void
     {
-        $startedAt = ($this->clock)();
-        $deadline = $startedAt + $this->maxMilliseconds / 1000;
-        $cutoff = $startedAt - $this->maxAgeSeconds;
-        $visited = 0;
+        $budget = new GcRunBudget($this->clock, $this->maxFiles, $this->maxMilliseconds, $this->maxAgeSeconds);
+        $entries = new PrivateEntryRemover($this->remover, self::FILE_PATTERN, $budget->cutoff());
         $deleted = 0;
 
         foreach ($this->topFolders($root) as $folder) {
             try {
                 foreach ($this->createIterator($folder) as $entry) {
-                    if ($visited >= $this->maxFiles || ($this->clock)() >= $deadline) {
+                    if ($budget->isExhausted()) {
                         break 2;
                     }
 
                     if ($entry->isFile()) {
-                        $visited++;
-                        $deleted += $this->deleteExpired($entry, $cutoff);
+                        $budget->countVisit();
+                        $deleted += $entries->removeExpired($entry);
                     }
                 }
             } catch (UnexpectedValueException) {
@@ -296,9 +294,9 @@ class PrivateCacheGcMiddleware extends Middleware
 
         Logger::debug(sprintf(
             'private cache GC done — visited: %d, deleted: %d, duration: %.1f ms',
-            $visited,
+            $budget->visited(),
             $deleted,
-            (($this->clock)() - $startedAt) * 1000
+            $budget->elapsedMilliseconds()
         ));
     }
 
@@ -312,53 +310,5 @@ class PrivateCacheGcMiddleware extends Middleware
         $offset = (int) (($this->random)() * count($folders));
 
         return array_merge(array_slice($folders, $offset), array_slice($folders, 0, $offset));
-    }
-
-    /**
-     * Deletes the expired files of the private entry a file belongs to, if any.
-     * The metadata goes first, and the body only once the metadata is gone, so a
-     * live entry is never broken.
-     *
-     * @return integer The number of files removed.
-     */
-    private function deleteExpired(SplFileInfo $file, float $cutoff): int
-    {
-        if (preg_match(self::FILE_PATTERN, $file->getFilename(), $matches) !== 1) {
-            return 0;
-        }
-
-        $entry = $file->getPath() . '/' . $matches[1];
-        $meta = $entry . '.meta.json';
-        $body = $entry . '.body.dat';
-        $deleted = $this->deleteIfExpired($meta, $cutoff);
-
-        clearstatcache(true, $meta);
-
-        if (!file_exists($meta) && !is_link($meta)) {
-            $deleted += $this->deleteIfExpired($body, $cutoff);
-        }
-
-        return $deleted;
-    }
-
-    /**
-     * @return integer 1 when the file was expired and this call removed it, 0 otherwise.
-     */
-    private function deleteIfExpired(string $path, float $cutoff): int
-    {
-        clearstatcache(true, $path);
-
-        if (is_link($path) || !is_file($path)) {
-            return 0;
-        }
-
-        // Silenced: a vanished file must not log a warning naming it.
-        $modified = @filemtime($path);
-
-        if ($modified === false || $modified >= $cutoff) {
-            return 0;
-        }
-
-        return $this->remover->removeFile($path) === RemovalResult::Removed ? 1 : 0;
     }
 }
