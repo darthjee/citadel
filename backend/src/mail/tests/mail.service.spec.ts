@@ -50,6 +50,7 @@ type EntryPoint = {
   name: string;
   call: (service: MailService, overrides?: Record<string, unknown>) => Promise<SendEmailResult>;
   sentSubject: string;
+  sendLogAttr: Record<string, string>;
   skipLogAttr: Record<string, string>;
 };
 
@@ -58,12 +59,14 @@ const entryPoints: EntryPoint[] = [
     name: 'sendEmail',
     call: (service, overrides = {}) => service.sendEmail({ ...validParams, ...overrides }),
     sentSubject: 'Subject line',
-    skipLogAttr: { subject: 'Subject line' },
+    sendLogAttr: {},
+    skipLogAttr: {},
   },
   {
     name: 'sendEmailTemplate',
     call: (service, overrides = {}) => service.sendEmailTemplate({ ...templateParams, ...overrides }),
     sentSubject: 'Hi Sam',
+    sendLogAttr: { template: 'welcome' },
     skipLogAttr: { template: 'welcome' },
   },
 ];
@@ -90,7 +93,7 @@ describe('MailService', () => {
     jest.restoreAllMocks();
   });
 
-  describe.each(entryPoints)('$name', ({ call, sentSubject, skipLogAttr }) => {
+  describe.each(entryPoints)('$name', ({ call, sentSubject, sendLogAttr, skipLogAttr }) => {
     describe('when enabled and the delivery succeeds', () => {
       beforeEach(() => {
         deliver.mockResolvedValue({ messageId: 'abc' });
@@ -127,11 +130,15 @@ describe('MailService', () => {
           'email enabled; sending',
           expect.objectContaining({
             context: 'MailService',
-            to: 'user@example.com',
-            subject: sentSubject,
+            to: 'u***@example.com',
+            ...sendLogAttr,
             method: 'native',
           }),
         );
+        const [, attrs] = logger.debug.mock.calls[0] as [string, Record<string, unknown>];
+        expect(attrs).not.toHaveProperty('subject');
+        expect(JSON.stringify(attrs)).not.toContain('user@example.com');
+        expect(JSON.stringify(attrs)).not.toContain(sentSubject);
         expect(logger.info).not.toHaveBeenCalled();
         expect(logger.warn).not.toHaveBeenCalled();
       });
@@ -149,11 +156,15 @@ describe('MailService', () => {
           'email disabled; skipping send',
           expect.objectContaining({
             context: 'MailService',
-            to: 'user@example.com',
+            to: 'u***@example.com',
             ...skipLogAttr,
             method: 'native',
           }),
         );
+        const [, attrs] = logger.debug.mock.calls[0] as [string, Record<string, unknown>];
+        expect(attrs).not.toHaveProperty('subject');
+        expect(JSON.stringify(attrs)).not.toContain('user@example.com');
+        expect(JSON.stringify(attrs)).not.toContain(sentSubject);
       });
 
       it('still throws for an unknown method even though nothing else would happen', async () => {
@@ -187,6 +198,27 @@ describe('MailService', () => {
         const [, attrs] = logger.error.mock.calls[0] as [string, Record<string, unknown>];
         expect(JSON.stringify(attrs)).not.toContain('PLAIN_BODY_SECRET');
         expect(JSON.stringify(attrs)).not.toContain('HTML_BODY_SECRET');
+      });
+
+      it('logs the masked recipient and correlation without the subject or raw address', async () => {
+        const error = new Error('boom');
+        deliver.mockRejectedValue(error);
+        const service = makeService(enabledConfig);
+
+        await expect(call(service)).rejects.toBe(error);
+
+        const [message, attrs] = logger.error.mock.calls[0] as [string, Record<string, unknown>];
+        expect(message).toBe('mail send failed');
+        expect(attrs).toEqual({
+          context: 'MailService',
+          to: 'u***@example.com',
+          ...sendLogAttr,
+          method: 'native',
+          reason: 'boom',
+        });
+        expect(attrs).not.toHaveProperty('subject');
+        expect(JSON.stringify(attrs)).not.toContain('user@example.com');
+        expect(JSON.stringify(attrs)).not.toContain(sentSubject);
       });
 
       it('stringifies a non-Error rejection for the failure log', async () => {
@@ -252,10 +284,12 @@ describe('MailService', () => {
 
     describe('when the recipient is rejected', () => {
       it('propagates the rejection naming the rejected recipient', async () => {
-        deliver.mockRejectedValue(new Error('mail: recipient rejected: user@example.com'));
+        deliver.mockRejectedValue(new Error('mail: recipient rejected: u***@example.com'));
         const service = makeService(enabledConfig);
 
-        await expect(service.sendEmail({ ...validParams })).rejects.toThrow('user@example.com');
+        await expect(service.sendEmail({ ...validParams })).rejects.toThrow(
+          'mail: recipient rejected: u***@example.com',
+        );
       });
     });
 
@@ -265,6 +299,29 @@ describe('MailService', () => {
 
         await expect(service.sendEmail({ ...validParams, to })).rejects.toThrow("mail: 'to' is required");
         expect(deliver).not.toHaveBeenCalled();
+        expect(logger.debug).toHaveBeenCalledWith(
+          'email enabled; sending',
+          expect.objectContaining({ to: '***' }),
+        );
+      });
+    });
+
+    describe('when there are several recipients', () => {
+      it('logs one masked entry per recipient on the debug and failure lines', async () => {
+        deliver.mockRejectedValue(new Error('boom'));
+        const service = makeService(enabledConfig);
+
+        await expect(service.sendEmail({ ...validParams, to: 'a@x.com, b@y.com' })).rejects.toThrow('boom');
+
+        expect(logger.debug).toHaveBeenCalledWith(
+          'email enabled; sending',
+          expect.objectContaining({ to: 'a***@x.com, b***@y.com' }),
+        );
+        expect(logger.error).toHaveBeenCalledWith(
+          'mail send failed',
+          expect.objectContaining({ to: 'a***@x.com, b***@y.com' }),
+        );
+        expect(deliver).toHaveBeenCalledWith(expect.objectContaining({ to: 'a@x.com, b@y.com' }));
       });
     });
 

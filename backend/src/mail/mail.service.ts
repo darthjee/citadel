@@ -1,5 +1,6 @@
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import type { MailConfig } from './mail.config.js';
+import { maskRecipients } from './mask-address.js';
 import type { EmailMethod } from './mail.method.js';
 import { MAIL_CONFIG, MAIL_METHODS, MAIL_TEMPLATES, type MailMethodName } from './mail.tokens.js';
 import { renderTemplate } from './render-template.js';
@@ -44,6 +45,9 @@ export interface SendEmailResult {
   method: string;
   messageId?: string;
 }
+
+/** Where a send came from, when the caller can name it (logged instead of the subject). */
+type SendOrigin = { template?: string };
 
 /** Outcome of the shared send prologue: proceed with `method`, or the already-skipped result. */
 type SendPlan = { method: string } | { skipped: SendEmailResult };
@@ -133,7 +137,7 @@ export class MailService implements OnApplicationBootstrap {
    *   rejected, or the method throws.
    */
   async sendEmail(params: SendEmailParams): Promise<SendEmailResult> {
-    const plan = this.#resolveSendPlan(params.method, { to: params.to, subject: params.subject });
+    const plan = this.#resolveSendPlan(params.method, { to: maskRecipients(params.to) });
 
     if ('skipped' in plan) {
       return plan.skipped;
@@ -161,7 +165,10 @@ export class MailService implements OnApplicationBootstrap {
    *   rejected, or the method throws.
    */
   async sendEmailTemplate(params: SendEmailTemplateParams): Promise<SendEmailResult> {
-    const plan = this.#resolveSendPlan(params.method, { to: params.to, template: params.template });
+    const plan = this.#resolveSendPlan(params.method, {
+      to: maskRecipients(params.to),
+      template: params.template,
+    });
 
     if ('skipped' in plan) {
       return plan.skipped;
@@ -176,6 +183,7 @@ export class MailService implements OnApplicationBootstrap {
     return this.#send(
       { to: params.to, subject, body: text, html, from: params.from, method: params.method },
       plan.method,
+      { template: params.template },
     );
   }
 
@@ -201,13 +209,20 @@ export class MailService implements OnApplicationBootstrap {
     return { status: 'skipped', method };
   }
 
-  async #send(params: SendEmailParams, method: string): Promise<SendEmailResult> {
+  // Logs only the masked recipient and, on a template send, the template name; never the subject.
+  async #send(
+    params: SendEmailParams,
+    method: string,
+    origin: SendOrigin = {},
+  ): Promise<SendEmailResult> {
     const from = params.from ?? this.config.from;
+    const to = maskRecipients(params.to);
+    const correlation = origin.template === undefined ? {} : { template: origin.template };
 
     this.logger.debug('email enabled; sending', {
       context: 'MailService',
-      to: params.to,
-      subject: params.subject,
+      to,
+      ...correlation,
       method,
     });
 
@@ -219,8 +234,8 @@ export class MailService implements OnApplicationBootstrap {
       const reason = err instanceof Error ? err.message : String(err);
       this.logger.error('mail send failed', {
         context: 'MailService',
-        to: params.to,
-        subject: params.subject,
+        to,
+        ...correlation,
         method,
         reason,
       });
