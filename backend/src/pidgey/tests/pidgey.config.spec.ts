@@ -83,6 +83,12 @@ describe('buildPidgeyConfig', () => {
         'https://user@pidgey.example.com',
         'https://pidgey.example.com?x=1',
         'https://pidgey.example.com#f',
+        'https://host/?',
+        'https://host/#',
+        'https://@host',
+        'https://:@host',
+        'https:host',
+        'https://pidgey.example.com/\tx',
       ])('rejects %s', (value) => {
         expect(() => build({ ...valid, [BASE_URL]: value })).toThrow(BASE_URL);
       });
@@ -102,8 +108,15 @@ describe('buildPidgeyConfig', () => {
     });
 
     describe('timeout', () => {
-      it.each(['0', '-1', '1.5', '10.0', '1e4', '0x10', 'abc'])('rejects %s', (value) => {
-        expect(() => build({ ...valid, [TIMEOUT]: value })).toThrow(TIMEOUT);
+      it.each(['0', '-1', '1.5', '10.0', '1e4', '0x10', 'abc', '9'.repeat(400), '2147483648'])(
+        'rejects %s',
+        (value) => {
+          expect(() => build({ ...valid, [TIMEOUT]: value })).toThrow(TIMEOUT);
+        },
+      );
+
+      it('accepts the maximum 2147483647', () => {
+        expect(build({ ...valid, [TIMEOUT]: '2147483647' })?.timeoutMs).toBe(2147483647);
       });
     });
 
@@ -142,6 +155,33 @@ describe('buildPidgeyConfig', () => {
       expect(message).not.toContain(sentinel);
       expect(message).not.toContain(badUrl);
       expect(message).not.toContain('bad-timeout');
+    });
+
+    it('does not leak a valid token when other variables are invalid', () => {
+      const token = 'valid-token-xyz';
+      let message = '';
+
+      try {
+        build({ [BASE_URL]: 'http://x.example.com', [TOKEN]: token, [TIMEOUT]: '0', [RETRIES]: '9' });
+      } catch (error) {
+        message = (error as Error).message;
+      }
+
+      expect(message).toContain(BASE_URL);
+      expect(message).not.toContain(token);
+    });
+
+    it('does not leak credentials embedded in the base URL', () => {
+      let message = '';
+
+      try {
+        build({ ...valid, [BASE_URL]: 'https://user:hunter2@host' });
+      } catch (error) {
+        message = (error as Error).message;
+      }
+
+      expect(message).toContain(BASE_URL);
+      expect(message).not.toContain('hunter2');
     });
   });
 });
