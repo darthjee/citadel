@@ -29,6 +29,12 @@ describe('buildMailConfig', () => {
       expect(config.method).toBe('native');
     });
 
+    it('resolves pidgey as a known method', () => {
+      const config = buildMailConfig(fakeConfigService({ CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey' }));
+
+      expect(config.method).toBe('pidgey');
+    });
+
     it('throws naming CITADEL_PLACEHOLDER_EMAIL_METHOD when it is set to an unknown value', () => {
       const config = fakeConfigService({ CITADEL_PLACEHOLDER_EMAIL_METHOD: 'carrier-pigeon' });
 
@@ -80,6 +86,17 @@ describe('buildMailConfig', () => {
         'mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: '
           + 'CITADEL_PLACEHOLDER_EMAIL_HOST, CITADEL_PLACEHOLDER_EMAIL_FROM',
       );
+    });
+
+    it('accepts pidgey without any SMTP variable', () => {
+      const config = buildMailConfig(
+        fakeConfigService({
+          CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
+          CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey',
+        }),
+      );
+
+      expect(config).toEqual({ enabled: true, from: '', transport: null, method: 'pidgey' });
     });
 
     it('names the method alongside the missing SMTP variables when the method is unknown', () => {

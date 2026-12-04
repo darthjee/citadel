@@ -24,6 +24,8 @@ registerMethod(name: MailMethodName, method: EmailMethod): void
 
 `native` is built by `createMailMethods` and `pidgey` is registered by `pidgey/`, in every boot state. With email enabled, a per-call `method` override to a registered method that has no client or transporter throws that method's own error, raised inside its `deliver`: `mail: pidgey method is not configured` or `mail: native method is not configured`. `MailService` itself only rejects a name that is not registered, with `mail: unknown method: <name>`. With email disabled any override is skipped like any other send (`{ status: 'skipped', method }`), with no error.
 
+`MailService.registerMethod` itself still throws on a duplicate name. `PidgeyModule.onModuleInit` catches that throw, logs one `error` line (`pidgey method registration failed`, with the reason) and boot continues; `MailService.onApplicationBootstrap()` remains the authority on whether the configured method is registered.
+
 ## Per-method SMTP requirements
 
 In `buildMailConfig`, `CITADEL_PLACEHOLDER_EMAIL_HOST`, `_FROM`, `_PORT` and `_TIMEOUT_MS` are required and validated only when email is enabled **and** the configured method is `native`. With `pidgey`:

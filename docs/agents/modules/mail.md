@@ -73,7 +73,7 @@ Delivery is abstracted behind the `EmailMethod` interface (`mail.method.ts`): on
 `mail.module.ts` builds a registry — a plain object keyed by method name — from the boot-time
 transporter, and injects it into `MailService` as `MAIL_METHODS`.
 
-- **`native`** (`NativeEmailMethod`) — always registered, and the only known method name today.
+- **`native`** (`NativeEmailMethod`) — always registered. One of the two known method names (`native`, `pidgey`).
   Delivers through the injected nodemailer `Transporter`; a `sendMail` result with an empty
   `accepted` and a non-empty `rejected` throws `mail: recipient rejected: <addrs>`. It holds a
   `null` transporter when email is disabled or the configured method is not `native`; `deliver`
@@ -99,9 +99,12 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   goes through the normal failure path (logged as `mail send failed`, then rethrown); with email
   disabled the send is skipped (`{ status: 'skipped', method }`) with no error. The order of
   checks is unchanged: unknown method, disabled short-circuit, header guards, `deliver`.
-- `MAIL_METHOD_NAMES` is still `['native']`, so no other `CITADEL_PLACEHOLDER_EMAIL_METHOD` value
-  is accepted until the Pidgey wiring issue widens it together with the module that registers the
-  second method.
+- `MAIL_METHOD_NAMES` is `['native', 'pidgey']` (`native` first, so it stays the default); any other
+  `CITADEL_PLACEHOLDER_EMAIL_METHOD` value is rejected at boot. `pidgey` is registered by
+  `PidgeyModule` (outside `mail/`) through `registerMethod`.
+- `MailModule` exports `MAIL_CONFIG` alongside `MailService`, so a module outside `mail/` (currently
+  `pidgey/`) can resolve the frozen config. `MAIL_CONFIG` holds the SMTP credentials
+  (`transport.auth.user` / `transport.auth.pass`): it must never be logged or serialised.
 
 ## Templates
 
