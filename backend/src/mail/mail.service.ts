@@ -1,8 +1,8 @@
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import type { MailConfig } from './mail.config.js';
-import { maskRecipients } from './mask-address.js';
 import type { EmailMethod } from './mail.method.js';
 import { MAIL_CONFIG, MAIL_METHODS, MAIL_TEMPLATES, type MailMethodName } from './mail.tokens.js';
+import { maskRecipients } from './mask-address.js';
 import { renderTemplate } from './render-template.js';
 import type { TemplateRegistry } from './template-registry.js';
 import { LoggerService } from '../core/logger.service.js';
