@@ -29,9 +29,11 @@ export const MAIL_TEMPLATES = 'MAIL_TEMPLATES';
 /**
  * The known `EmailMethod` names, shared between the registry built in
  * `mail.module.ts` and the `CITADEL_PLACEHOLDER_EMAIL_METHOD` validation in
- * `mail.config.ts`, so the two lists never drift apart.
+ * `mail.config.ts`, so the two lists never drift apart. `native` is first and
+ * therefore the default; `pidgey` is registered from outside `mail/` (by
+ * `PidgeyModule`) via `MailService#registerMethod`.
  */
-export const MAIL_METHOD_NAMES = ['native'] as const;
+export const MAIL_METHOD_NAMES = ['native', 'pidgey'] as const;
 
 /**
  * Union of the values in {@link MAIL_METHOD_NAMES}.
