@@ -25,10 +25,11 @@ A spec folder is not a plan and not an issue file:
 2. The implementation sub-issues build against the specs. A sub-issue that changes a decision
    updates the spec **in the same PR**.
 3. The feature's **last** sub-issue folds the lasting content into the permanent docs
-   (`product.md`, `modules/`, `backend/routes/`, `environment-variables.md`, …).
+   (`product.md`, `modules/`, `backend/routes/`, `environment-variables.md`, …). The fold drops the
+   spec's issue and commit references: permanent docs describe behavior, not history.
 4. That last sub-issue then deletes `docs/agents/specs/<feature>/` and moves its entry from
    [Active specs](#active-specs) to [Completed specs](#completed-specs), pointing at the permanent
-   docs that now hold it.
+   docs that now hold it. That entry records only the feature and where it was folded into.
 
 This hub itself is **permanent**: it is never deleted, even when no spec is active. When no
 feature is in progress, [Active specs](#active-specs) reads "none".
@@ -47,7 +48,8 @@ this file changes.
 - **Every file ends with**:
   - a **Reference** section — external sources linked by their GitHub web URL
     (`https://github.com/<owner>/<repo>/blob/main/<path>`, commits and issues by URL), **never** a
-    local file-system path;
+    local file-system path. These citations last only as long as the spec and are not carried into
+    the permanent docs (see [Lifecycle](#lifecycle));
   - a **Required tests** section, next to the rules it verifies.
 - Specs describe **decisions**, not code. They name existing code only to point at the file or
   convention to change.
@@ -60,8 +62,8 @@ none
 
 Features whose specs were folded into the permanent docs, and where their definition lives now.
 
-| Feature | Folded into | Epic |
-|---|---|---|
-| User approval (optional admin approval of new registrations, plus the session-lookup gate it needs); specs were `specs/user-approval/`, removed by #7 | [modules/auth/user-approval.md](modules/auth/user-approval.md) | [#1](https://github.com/darthjee/citadel/issues/1) |
-| Organizations (domain data owned by a group of users instead of one user); specs were the `orgs` spec folder, removed by #32 | [modules/auth/organizations.md](modules/auth/organizations.md), [architecture/owner-context.md](architecture/owner-context.md), [architecture/security.md](architecture/security.md), [architecture/caching.md](architecture/caching.md) and [backend/routes/orgs.md](backend/routes/orgs.md) | [#25](https://github.com/darthjee/citadel/issues/25) |
-| Pidgey email provider (a second `EmailMethod` backed by `pidgey-client`); specs were `specs/pidgey/`, removed by #56 | [modules/pidgey.md](modules/pidgey.md), [modules/mail.md](modules/mail.md), [environment-variables.md](environment-variables.md) and [architecture/modular-pattern.md](architecture/modular-pattern.md) | [#53](https://github.com/darthjee/citadel/issues/53) |
+| Feature | Folded into |
+|---|---|
+| User approval (optional admin approval of new registrations, plus the session-lookup gate it needs) | [modules/auth/user-approval.md](modules/auth/user-approval.md) |
+| Organizations (domain data owned by a group of users instead of one user) | [modules/auth/organizations.md](modules/auth/organizations.md), [architecture/owner-context.md](architecture/owner-context.md), [architecture/security.md](architecture/security.md), [architecture/caching.md](architecture/caching.md) and [backend/routes/orgs.md](backend/routes/orgs.md) |
+| Pidgey email provider (a second `EmailMethod` backed by `pidgey-client`) | [modules/pidgey.md](modules/pidgey.md), [modules/mail.md](modules/mail.md), [environment-variables.md](environment-variables.md) and [architecture/modular-pattern.md](architecture/modular-pattern.md) |

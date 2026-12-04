@@ -139,18 +139,8 @@ is not locked out when it pulls the change. Seed migrations running after it mus
 
 ## Reference
 
-Ported from Kerghan's user-approval flow:
-
-- Kerghan feature page:
-  [modules/auth/user-approval.md](https://github.com/darthjee/kerghan/blob/main/docs/agents/modules/auth/user-approval.md)
-- Kerghan epic [#389](https://github.com/darthjee/kerghan/issues/389) and docs fold
-  [#394](https://github.com/darthjee/kerghan/issues/394)
-- Kerghan commits:
-  [`3f3c691`](https://github.com/darthjee/kerghan/commit/3f3c691) (session-lookup gate),
-  [`b29312e`](https://github.com/darthjee/kerghan/commit/b29312e) (user side),
-  [`a4b0c3e`](https://github.com/darthjee/kerghan/commit/a4b0c3e) (admin side),
-  [`0314aa9`](https://github.com/darthjee/kerghan/commit/0314aa9) (docs folded)
-- Citadel epic [#1](https://github.com/darthjee/citadel/issues/1)
+Ported from Kerghan's user-approval flow
+([feature page](https://github.com/darthjee/kerghan/blob/main/docs/agents/modules/auth/user-approval.md)).
 
 Citadel adaptations: the refresh token travels in the request body and lives in `localStorage`
 (no cookie), there is no default user, and env vars use the `CITADEL_PLACEHOLDER_` prefix.

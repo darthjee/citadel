@@ -117,6 +117,12 @@ All project documentation lives under [`docs/agents/`](docs/agents/):
 | [Issues](docs/agents/issues/) | Detailed specs for open issues. |
 | [Issue Enhancement](docs/agents/issue-enhancement.md) | Checklist of concerns used by `/enhance-issue` to flesh out vague issue ideas. |
 
+Permanent docs (everything under `docs/agents/` except `issues/`, `plans/` and active spec folders,
+plus `.claude/agents/` and the root instruction files) describe current or planned behavior. They
+never cite the issue, PR or commit that introduced something. Upstream issues that track a pending
+external change are the exception. See the [Specs lifecycle](docs/agents/specs.md#lifecycle) for
+how this applies when folding a spec.
+
 ### Issues (`docs/agents/issues/`)
 
 Each file documents an issue in detail. Naming convention:

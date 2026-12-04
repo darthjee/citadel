@@ -138,15 +138,18 @@ request that wins the draw (about 1%) waits for the run, up to 200 ms.
 CI releases the backend before the proxy: the CircleCI `release` job (proxy) requires
 `build-and-release`, which blocks until Render reports the backend live.
 
-A pre-#42 proxy in front of the #43 backend would store `user-scoped` responses under the shared,
-query-only key and serve them to other callers. Two rules prevent that pairing, and neither is
-enforced in code or CI (see [API Caching](./caching.md#upgrade-and-rollback)):
+Two versions must never be paired: an **old proxy**, without per-caller caching (it stores
+responses under the shared, query-only key), and a **per-caller backend**, which sends
+`X-Cache-Allow` without `X-Skip-Cache` on `user-scoped` responses. That pairing would store
+`user-scoped` responses under the shared key and serve them to other callers. Two rules prevent it,
+and neither is enforced in code or CI (see [API Caching](./caching.md#upgrade-and-rollback)):
 
-- **Upgrade rule:** a proxy at #42 or later must be live before the #43 backend: release #42 first,
-  or deploy the proxy first. A single release taking a pre-#42 deployment straight to #43 does not
-  meet this, because of the backend-first order above.
-- **Rollback rule:** once the #43 backend is live, never roll the proxy back past #42 without
-  rolling the backend back first.
+- **Upgrade rule:** a proxy with per-caller caching (opt-in, keyed by token) must be live before a
+  per-caller backend: upgrade the proxy in an earlier release, or deploy it first. A single release
+  taking an old deployment straight to both does not meet this, because of the backend-first order
+  above.
+- **Rollback rule:** while a per-caller backend is live, never roll the proxy back to a version
+  without per-caller caching without rolling the backend back first.
 
 ### Cache reset on deploy
 
