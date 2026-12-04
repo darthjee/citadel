@@ -18,6 +18,8 @@ require_once __DIR__ . '/lib/cache/AccessTokenRequestHasher.php';
 require_once __DIR__ . '/lib/cache/CacheFolderWalker.php';
 require_once __DIR__ . '/lib/cache/GcRunBudget.php';
 require_once __DIR__ . '/lib/cache/PrivateEntryRemover.php';
+require_once __DIR__ . '/lib/cache/InvalidationPath.php';
+require_once __DIR__ . '/lib/cache/InvalidationTargets.php';
 require_once __DIR__ . '/lib/middlewares/AccessTokenCacheGuardMiddleware.php';
 require_once __DIR__ . '/lib/middlewares/CacheInvalidateHeaderMiddleware.php';
 require_once __DIR__ . '/lib/middlewares/PrivateCacheGcMiddleware.php';
