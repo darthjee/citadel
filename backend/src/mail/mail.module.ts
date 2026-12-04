@@ -39,18 +39,19 @@ function createMailTransport(config: MailConfig, logger: LoggerService): MailTra
 
 /**
  * Builds the `EmailMethod` registry keyed by method name. Constructed once
- * at boot regardless of whether mail is enabled — `NativeEmailMethod` holds
- * onto the transporter (`null` when disabled) but is never invoked in that
- * case, since `MailService.sendEmail` short-circuits before resolving a
- * method.
+ * at boot regardless of whether mail is enabled — `native` is always
+ * registered, holding `null` when email is disabled or the configured method
+ * is not `native`. In the disabled case it is never invoked, since
+ * `MailService.sendEmail` short-circuits before resolving a method; otherwise
+ * its `deliver` throws `mail: native method is not configured`.
  * @param {MailTransporter | null} transport - The boot-time transporter, or
- *   `null` when outbound email is disabled.
+ *   `null` when email is disabled or the configured method is not `native`.
  * @returns {Record<string, EmailMethod>} The registry, currently holding
  *   only the `native` method.
  */
 function createMailMethods(transport: MailTransporter | null): Record<string, EmailMethod> {
   return {
-    native: new NativeEmailMethod(transport as MailTransporter),
+    native: new NativeEmailMethod(transport),
   };
 }
 
