@@ -80,6 +80,9 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   never carries a raw address on any shipped method. It holds a
   `null` transporter when email is disabled or the configured method is not `native`; `deliver`
   then throws `mail: native method is not configured` without touching the transporter.
+- **`pidgey`** — registered by the `pidgey` module (outside `mail/`) and selected with
+  `CITADEL_PLACEHOLDER_EMAIL_METHOD=pidgey`. It delivers through the Pidgey HTTP service instead of
+  SMTP; see [`pidgey.md`](pidgey.md).
 - **`CITADEL_PLACEHOLDER_EMAIL_METHOD`** selects the default method (`native` when unset/blank); `mail.config.ts`
   validates it against the same known-method-names list the registry is built from
   (`MAIL_METHOD_NAMES` in `mail.tokens.ts`), so the two can't drift. An unknown configured value

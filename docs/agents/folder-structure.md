@@ -4,7 +4,7 @@
 
 | Path | Purpose |
 |---|---|
-| `backend/` | Node.js/NestJS app, TypeScript + TypeORM/MySQL (the Auth and Mail modules exist — the domain data model is left to each project, see `docs/agents/product.md`) |
+| `backend/` | Node.js/NestJS app, TypeScript + TypeORM/MySQL (the Auth, Mail, Pidgey and Todo modules exist — the domain data model is left to each project, see `docs/agents/product.md`) |
 | `frontend/` | React 19 + Vite app — the login modal, device-authorization flow, hash routing, and `client/` HTTP layer already exist; application views are added per project |
 | `proxy/` | PHP Tent proxy config (`dev_configuration/`, `prod_configuration/`, `extension/`) |
 | `dockerfiles/` | `base/` (one shared Dockerfile for all four `*-base` images) plus one directory per leaf image |
@@ -34,6 +34,7 @@
 | `src/auth/` | Auth module — see `docs/agents/modules/auth.md` |
 | `src/todo/` | Todo module — the owner-scoped (user-or-organization) example module, meant to be copied or removed — see `docs/agents/modules/todo.md` |
 | `src/mail/` | Mail module — always-on, no routes/entities; filesystem email templates live under `mail/templates/` — see `docs/agents/modules/mail.md` |
+| `src/pidgey/` | Pidgey module — registers the `pidgey` email method with the mail module; no routes/entities — see `docs/agents/modules/pidgey.md` |
 | `dist/` | Compiled build output (gitignored) |
 | `nest-cli.json`, `tsconfig.json`, `tsconfig.build.json`, `jest.config.mjs`, `jest.integration.config.mjs`, `package.json`, `eslint.config.mjs` | Tooling config |
 
@@ -83,7 +84,7 @@
 | Subdirectory / File | Description |
 |---|---|
 | `architecture/` | Per-area architecture pages (`proxy.md`, `frontend.md`, `backend.md`, `modular-pattern.md`, `infra.md`) |
-| `modules/` | Per-backend-module documentation (routes, entities, events) — `auth.md` today |
+| `modules/` | Per-backend-module documentation (routes, entities, events) — `auth.md`, `mail.md`, `pidgey.md`, `todo.md` and the `auth/` sub-pages |
 | `specs/` | Temporary per-feature spec folders (`specs/<feature>/`), listed in and governed by `specs.md`; each is deleted once its feature is folded into the permanent docs |
 | `plans/` | Implementation plans, one directory per issue |
 | `issues/` | Detailed specs for open issues, one file per issue |

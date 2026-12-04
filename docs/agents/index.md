@@ -15,6 +15,7 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
   - [User approval](modules/auth/user-approval.md)
   - [Organizations](modules/auth/organizations.md)
   - [Mail](modules/mail.md)
+  - [Pidgey](modules/pidgey.md)
   - [Todo](modules/todo.md)
 - [Routes](backend/routes.md)
   - [Auth routes](backend/routes/auth.md)
