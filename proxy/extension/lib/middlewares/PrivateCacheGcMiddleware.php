@@ -19,26 +19,14 @@ use UnexpectedValueException;
  * with {@see AccessTokenRequestHasher}.
  *
  * On a fraction (`probability`) of the responses, a run is registered as a
- * shutdown function. It deletes the `private_*` body and metadata files whose
- * modification time is older than `maxAgeSeconds`, the metadata first. Shared
- * entries, young files and folders are never touched. Symbolic links are never
- * followed, and dot entries (Tent's `.tent-trash` among them) are never visited.
+ * shutdown function. A run holds a non-blocking lock, starts from a random
+ * top-level folder and wraps around, saving no progress. See
+ * {@see CacheFolderWalker} (walk), {@see GcRunBudget} (limits) and
+ * {@see PrivateEntryRemover} (what is deleted). It never prints, and logs counts
+ * and durations only (Tent's {@see SafeRemover} warns when a removal fails).
  *
- * Each run holds a non-blocking lock, so only one runs at a time, and stops
- * after `maxFiles` files or `maxMilliseconds`. No progress is saved: a run
- * starts from a random top-level folder of the cache and wraps around.
- *
- * Deletion goes through Tent's {@see SafeRemover} (Tent 1.4.0 or later). A run
- * never prints anything, as output from a shutdown function would be appended to
- * the response, and logs counts and durations only (`SafeRemover` itself warns,
- * with the path, when a removal really fails).
- *
- * ## When the run happens
- *
- * On mod_php (the shipped `darthjee/tent` image) there is no
- * `fastcgi_finish_request()`: the client of a request that wins the draw waits
- * for the run, up to `maxMilliseconds`. Under PHP-FPM it runs after the response
- * is flushed.
+ * On mod_php (the shipped image) there is no `fastcgi_finish_request()`: the
+ * client of a request winning the draw waits for the run. PHP-FPM flushes first.
  *
  * ## Configuration
  *
@@ -85,19 +73,13 @@ class PrivateCacheGcMiddleware extends Middleware
 
     private int $maxMilliseconds;
 
-    /**
-     * @var callable Returns a random float in [0, 1).
-     */
+    /** @var callable Returns a random float in [0, 1). */
     private $random;
 
-    /**
-     * @var callable Returns the current Unix time in seconds, with a fraction.
-     */
+    /** @var callable Returns the current Unix time in seconds, with a fraction. */
     private $clock;
 
-    /**
-     * @var callable Receives the run, to be executed later.
-     */
+    /** @var callable Receives the run, to be executed later. */
     private $scheduler;
 
     private SafeRemover $remover;
@@ -194,10 +176,7 @@ class PrivateCacheGcMiddleware extends Middleware
     }
 
     /**
-     * Builds the walk over the entries below a folder. Symbolic links and dot
-     * entries are neither listed nor entered, and a folder which cannot be
-     * opened any more is skipped.
-     *
+     * The walk of {@see CacheFolderWalker::entries()}, used by every run.
      * Protected as a test seam, to simulate concurrent deletions.
      *
      * @param string $folder Folder to walk.
@@ -233,9 +212,7 @@ class PrivateCacheGcMiddleware extends Middleware
         }
     }
 
-    /**
-     * Collects, unless another run holds the lock.
-     */
+    /** Collects, unless another run holds the lock. */
     private function collectUnderLock(string $root): void
     {
         $path = $root . '/' . self::LOCK_FILE;
@@ -265,9 +242,7 @@ class PrivateCacheGcMiddleware extends Middleware
         }
     }
 
-    /**
-     * Walks the cache within the budgets, deleting the expired private files.
-     */
+    /** Walks the cache within the budgets, deleting the expired private files. */
     private function collect(string $root): void
     {
         $budget = new GcRunBudget($this->clock, $this->maxFiles, $this->maxMilliseconds, $this->maxAgeSeconds);
@@ -300,13 +275,10 @@ class PrivateCacheGcMiddleware extends Middleware
         ));
     }
 
-    /**
-     * @return string[] The top-level cache folders, rotated to start at a random one.
-     */
+    /** @return string[] The top-level cache folders, rotated to start at a random one. */
     private function topFolders(string $root): array
     {
         $folders = CacheFolderWalker::topFolders($root);
-
         $offset = (int) (($this->random)() * count($folders));
 
         return array_merge(array_slice($folders, $offset), array_slice($folders, 0, $offset));
