@@ -103,7 +103,8 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   `CITADEL_PLACEHOLDER_EMAIL_METHOD` value is rejected at boot. `pidgey` is registered by
   `PidgeyModule` (outside `mail/`) through `registerMethod`.
 - `MailModule` exports `MAIL_CONFIG` alongside `MailService`, so a module outside `mail/` (currently
-  `pidgey/`) can resolve the frozen config.
+  `pidgey/`) can resolve the frozen config. `MAIL_CONFIG` holds the SMTP credentials
+  (`transport.auth.user` / `transport.auth.pass`): it must never be logged or serialised.
 
 ## Templates
 
