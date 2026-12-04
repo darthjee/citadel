@@ -15,5 +15,5 @@ before making changes involving that tool.
   `warm-up-cache` CircleCI job to push config into and trigger a warm-up run against a running
   Navi instance.
 - [Using the Pidgey Node.js Client](external/pidgey-nodejs/README.md) — `pidgey-client`, the
-  library for sending email through a Pidgey. Not used by Citadel Placeholder yet; consult it when
-  adding email sending.
+  library for sending email through a Pidgey. Used by the backend's `pidgey` email method
+  (`backend/src/pidgey/`, see [Pidgey](modules/pidgey.md)); consult it before changing that module.

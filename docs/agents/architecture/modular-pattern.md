@@ -9,7 +9,7 @@ follow. See `docs/agents/architecture/backend.md` for the stack/layout this patt
 | Type | Loading | Examples |
 |---|---|---|
 | Core | Always resident, at boot | `src/core/` — JWT Guard, DB connection, `LazyModuleLoader` wrapper |
-| Always-on | Always resident, at boot | Auth module, Mail module — imported directly into `AppModule` |
+| Always-on | Always resident, at boot | Auth module, Mail module, Pidgey module — imported directly into `AppModule` |
 | Lazy | On demand, first request | Future domain modules — none exist yet |
 
 A **lazy** module is *not* imported into `AppModule` directly. Instead, its controller's first
@@ -63,6 +63,14 @@ Every feature module (`src/<name>/`) follows the same shape:
 Use direct DI when the consumer needs an answer synchronously (e.g. "does this user exist");
 use an event when the producer just needs to announce something happened and doesn't need (or
 want to block on) any reaction.
+
+### Self-registering provider modules
+
+An always-on provider module can plug an implementation into a service owned by another module:
+it imports that module and registers itself in `onModuleInit`, and the service that owns the
+registry never imports the provider. The owning service checks in `onApplicationBootstrap`, which
+runs after every `onModuleInit`, that what its configuration needs was registered. Example:
+`PidgeyModule` calls `MailService.registerMethod` (see [Pidgey](../modules/pidgey.md)).
 
 ## Database strategy
 
