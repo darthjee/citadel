@@ -16,22 +16,32 @@ const TEMPLATES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'templates')
 
 /**
  * Builds the boot-time transporter from the resolved config. Returns
- * `null` when outbound email is disabled; otherwise builds the transporter.
- * Uses the injected Core logger to emit one line about the resulting state,
- * carrying the host only — never the whole config, which holds the SMTP
- * password.
+ * `null` when outbound email is disabled, and also when it is enabled but the
+ * configured method is not `native` (the config then carries no transport
+ * options); otherwise builds the transporter. Uses the injected Core logger to
+ * emit one line about the resulting state. "Enabled" is decided by
+ * `config.enabled` alone. The line carries the method, plus the SMTP host
+ * only when a transport is built — never the whole config, which holds the
+ * SMTP password.
  * @param {MailConfig} config - The frozen config from `buildMailConfig`.
  * @param {LoggerService} logger - The injected Core logger.
- * @returns {MailTransporter | null} The transporter, or `null` when disabled.
+ * @returns {MailTransporter | null} The transporter, or `null` when disabled
+ *   or when the configured method is not `native`.
  */
-function createMailTransport(config: MailConfig, logger: LoggerService): MailTransporter | null {
-  if (!config.enabled || !config.transport) {
+export function createMailTransport(config: MailConfig, logger: LoggerService): MailTransporter | null {
+  if (!config.enabled) {
     logger.info('outbound email disabled', { context: 'MailModule' });
+    return null;
+  }
+
+  if (config.transport === null) {
+    logger.info('outbound email enabled', { context: 'MailModule', method: config.method });
     return null;
   }
 
   logger.info('outbound email enabled', {
     context: 'MailModule',
+    method: config.method,
     host: config.transport.host,
   });
   return nodemailer.createTransport(config.transport);
