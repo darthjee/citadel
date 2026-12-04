@@ -1,5 +1,5 @@
-import { createMailTransport } from '../mail.module.js';
 import type { MailConfig } from '../mail.config.js';
+import { createMailTransport } from '../mail.module.js';
 
 const PASSWORD = 'test-placeholder-password';
 
