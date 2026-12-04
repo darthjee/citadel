@@ -2,20 +2,16 @@
 
 namespace Tent\Middlewares;
 
-use FilesystemIterator;
 use InvalidArgumentException;
 use Iterator;
-use RecursiveCallbackFilterIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
+use Tent\Cache\CacheFolderWalker;
+use Tent\Cache\InvalidationPath;
+use Tent\Cache\InvalidationTargets;
 use Tent\Content\CacheDirCleaner;
-use Tent\Content\CacheTrash;
 use Tent\Log\Logger;
 use Tent\Models\FolderLocation;
 use Tent\Models\ProcessingRequest;
 use Tent\Models\Response;
-use Tent\Utils\FileUtils;
 use UnexpectedValueException;
 
 /**
@@ -175,18 +171,7 @@ class CacheInvalidateHeaderMiddleware extends Middleware
      */
     protected function createIterator(string $root): Iterator
     {
-        $folders = new RecursiveCallbackFilterIterator(
-            new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
-            static fn(SplFileInfo $entry): bool => !$entry->isLink()
-                && $entry->isDir()
-                && !str_starts_with($entry->getFilename(), '.')
-        );
-
-        return new RecursiveIteratorIterator(
-            $folders,
-            RecursiveIteratorIterator::SELF_FIRST,
-            RecursiveIteratorIterator::CATCH_GET_CHILD
-        );
+        return CacheFolderWalker::folders($root);
     }
 
     private function isInvalidationHeader(string $name): bool
@@ -210,16 +195,21 @@ class CacheInvalidateHeaderMiddleware extends Middleware
     {
         $startedAt = hrtime(true);
         $cleared = 0;
+        $targets = new InvalidationTargets(
+            $this->location,
+            self::CACHE_FOLDER,
+            fn(string $root): Iterator => $this->createIterator($root)
+        );
 
         foreach ($paths as $path) {
-            if (!$this->isValidPath($path)) {
+            if (!InvalidationPath::isValid($path, self::PATH_PATTERN)) {
                 Logger::warn(
                     'cache invalidation refused — path: ' . json_encode($path, JSON_INVALID_UTF8_SUBSTITUTE)
                 );
                 continue;
             }
 
-            $this->clear($path);
+            $this->clear($targets, $path);
             $cleared++;
         }
 
@@ -232,77 +222,13 @@ class CacheInvalidateHeaderMiddleware extends Middleware
         }
     }
 
-    private function isValidPath(string $path): bool
-    {
-        return preg_match(self::PATH_PATTERN, $path) === 1
-            && !str_contains($path, '//')
-            && !str_ends_with($path, '/')
-            && FileUtils::hasSafeSegments($path);
-    }
-
     /**
-     * Clears the cache folders covered by a valid path. The trash folder is left
-     * to Tent.
+     * Clears the cache folders covered by a valid path.
      */
-    private function clear(string $path): void
+    private function clear(InvalidationTargets $targets, string $path): void
     {
-        if (strcasecmp(explode('/', $path)[1], CacheTrash::NAME) === 0) {
-            return;
-        }
-
-        $targets = [$path];
-
-        if (pathinfo($path, PATHINFO_EXTENSION) === '') {
-            // Collected before clearing, so no folder is moved away while being walked.
-            $targets = array_unique([$path . '.json', $path, ...$this->nestedCachedPaths($path)]);
-        }
-
-        foreach ($targets as $target) {
+        foreach ($targets->forPath($path) as $target) {
             $this->cleaner->cleanPath($target);
         }
-    }
-
-    /**
-     * @param string $path A valid request path.
-     * @return string[] The request paths having a `GET` cache folder under the path's folder.
-     */
-    private function nestedCachedPaths(string $path): array
-    {
-        if (!$this->isWalkable($path)) {
-            return [];
-        }
-
-        $paths = [];
-
-        try {
-            foreach ($this->createIterator($this->location . $path) as $folder) {
-                if ($folder->getFilename() === self::CACHE_FOLDER) {
-                    $paths[] = substr($folder->getPath(), strlen($this->location));
-                }
-            }
-        } catch (UnexpectedValueException) {
-            // The folder vanished before it could be opened: nothing left to find.
-        }
-
-        return $paths;
-    }
-
-    /**
-     * Whether each segment of the path is, below the cache location, a real
-     * folder which is neither a symbolic link nor a dot-folder.
-     */
-    private function isWalkable(string $path): bool
-    {
-        $folder = $this->location;
-
-        foreach (explode('/', ltrim($path, '/')) as $segment) {
-            $folder .= '/' . $segment;
-
-            if (str_starts_with($segment, '.') || is_link($folder) || !is_dir($folder)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

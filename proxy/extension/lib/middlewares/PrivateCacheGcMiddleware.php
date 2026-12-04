@@ -2,17 +2,14 @@
 
 namespace Tent\Middlewares;
 
-use FilesystemIterator;
 use InvalidArgumentException;
 use Iterator;
-use RecursiveCallbackFilterIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
 use Tent\Cache\AccessTokenRequestHasher;
+use Tent\Cache\CacheFolderWalker;
+use Tent\Cache\GcRunBudget;
+use Tent\Cache\PrivateEntryRemover;
 use Tent\Log\Logger;
 use Tent\Models\Response;
-use Tent\Utils\RemovalResult;
 use Tent\Utils\SafeRemover;
 use Throwable;
 use UnexpectedValueException;
@@ -22,26 +19,14 @@ use UnexpectedValueException;
  * with {@see AccessTokenRequestHasher}.
  *
  * On a fraction (`probability`) of the responses, a run is registered as a
- * shutdown function. It deletes the `private_*` body and metadata files whose
- * modification time is older than `maxAgeSeconds`, the metadata first. Shared
- * entries, young files and folders are never touched. Symbolic links are never
- * followed, and dot entries (Tent's `.tent-trash` among them) are never visited.
+ * shutdown function. A run holds a non-blocking lock, starts from a random
+ * top-level folder and wraps around, saving no progress. See
+ * {@see CacheFolderWalker} (walk), {@see GcRunBudget} (limits) and
+ * {@see PrivateEntryRemover} (what is deleted). It never prints, and logs counts
+ * and durations only (Tent's {@see SafeRemover} warns when a removal fails).
  *
- * Each run holds a non-blocking lock, so only one runs at a time, and stops
- * after `maxFiles` files or `maxMilliseconds`. No progress is saved: a run
- * starts from a random top-level folder of the cache and wraps around.
- *
- * Deletion goes through Tent's {@see SafeRemover} (Tent 1.4.0 or later). A run
- * never prints anything, as output from a shutdown function would be appended to
- * the response, and logs counts and durations only (`SafeRemover` itself warns,
- * with the path, when a removal really fails).
- *
- * ## When the run happens
- *
- * On mod_php (the shipped `darthjee/tent` image) there is no
- * `fastcgi_finish_request()`: the client of a request that wins the draw waits
- * for the run, up to `maxMilliseconds`. Under PHP-FPM it runs after the response
- * is flushed.
+ * On mod_php (the shipped image) there is no `fastcgi_finish_request()`: the
+ * client of a request winning the draw waits for the run. PHP-FPM flushes first.
  *
  * ## Configuration
  *
@@ -88,19 +73,13 @@ class PrivateCacheGcMiddleware extends Middleware
 
     private int $maxMilliseconds;
 
-    /**
-     * @var callable Returns a random float in [0, 1).
-     */
+    /** @var callable Returns a random float in [0, 1). */
     private $random;
 
-    /**
-     * @var callable Returns the current Unix time in seconds, with a fraction.
-     */
+    /** @var callable Returns the current Unix time in seconds, with a fraction. */
     private $clock;
 
-    /**
-     * @var callable Receives the run, to be executed later.
-     */
+    /** @var callable Receives the run, to be executed later. */
     private $scheduler;
 
     private SafeRemover $remover;
@@ -197,10 +176,7 @@ class PrivateCacheGcMiddleware extends Middleware
     }
 
     /**
-     * Builds the walk over the entries below a folder. Symbolic links and dot
-     * entries are neither listed nor entered, and a folder which cannot be
-     * opened any more is skipped.
-     *
+     * The walk of {@see CacheFolderWalker::entries()}, used by every run.
      * Protected as a test seam, to simulate concurrent deletions.
      *
      * @param string $folder Folder to walk.
@@ -209,17 +185,7 @@ class PrivateCacheGcMiddleware extends Middleware
      */
     protected function createIterator(string $folder): Iterator
     {
-        $entries = new RecursiveCallbackFilterIterator(
-            new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS),
-            static fn(SplFileInfo $entry): bool => !str_starts_with($entry->getFilename(), '.')
-                && !$entry->isLink()
-        );
-
-        return new RecursiveIteratorIterator(
-            $entries,
-            RecursiveIteratorIterator::SELF_FIRST,
-            RecursiveIteratorIterator::CATCH_GET_CHILD
-        );
+        return CacheFolderWalker::entries($folder);
     }
 
     /**
@@ -246,9 +212,7 @@ class PrivateCacheGcMiddleware extends Middleware
         }
     }
 
-    /**
-     * Collects, unless another run holds the lock.
-     */
+    /** Collects, unless another run holds the lock. */
     private function collectUnderLock(string $root): void
     {
         $path = $root . '/' . self::LOCK_FILE;
@@ -278,27 +242,23 @@ class PrivateCacheGcMiddleware extends Middleware
         }
     }
 
-    /**
-     * Walks the cache within the budgets, deleting the expired private files.
-     */
+    /** Walks the cache within the budgets, deleting the expired private files. */
     private function collect(string $root): void
     {
-        $startedAt = ($this->clock)();
-        $deadline = $startedAt + $this->maxMilliseconds / 1000;
-        $cutoff = $startedAt - $this->maxAgeSeconds;
-        $visited = 0;
+        $budget = new GcRunBudget($this->clock, $this->maxFiles, $this->maxMilliseconds, $this->maxAgeSeconds);
+        $entries = new PrivateEntryRemover($this->remover, self::FILE_PATTERN, $budget->cutoff());
         $deleted = 0;
 
         foreach ($this->topFolders($root) as $folder) {
             try {
                 foreach ($this->createIterator($folder) as $entry) {
-                    if ($visited >= $this->maxFiles || ($this->clock)() >= $deadline) {
+                    if ($budget->isExhausted()) {
                         break 2;
                     }
 
                     if ($entry->isFile()) {
-                        $visited++;
-                        $deleted += $this->deleteExpired($entry, $cutoff);
+                        $budget->countVisit();
+                        $deleted += $entries->removeExpired($entry);
                     }
                 }
             } catch (UnexpectedValueException) {
@@ -309,77 +269,18 @@ class PrivateCacheGcMiddleware extends Middleware
 
         Logger::debug(sprintf(
             'private cache GC done — visited: %d, deleted: %d, duration: %.1f ms',
-            $visited,
+            $budget->visited(),
             $deleted,
-            (($this->clock)() - $startedAt) * 1000
+            $budget->elapsedMilliseconds()
         ));
     }
 
-    /**
-     * @return string[] The top-level cache folders, rotated to start at a random one.
-     */
+    /** @return string[] The top-level cache folders, rotated to start at a random one. */
     private function topFolders(string $root): array
     {
-        $folders = [];
-
-        foreach (@scandir($root) ?: [] as $name) {
-            $folder = $root . '/' . $name;
-
-            if (!str_starts_with($name, '.') && !is_link($folder) && is_dir($folder)) {
-                $folders[] = $folder;
-            }
-        }
-
+        $folders = CacheFolderWalker::topFolders($root);
         $offset = (int) (($this->random)() * count($folders));
 
         return array_merge(array_slice($folders, $offset), array_slice($folders, 0, $offset));
-    }
-
-    /**
-     * Deletes the expired files of the private entry a file belongs to, if any.
-     * The metadata goes first, and the body only once the metadata is gone, so a
-     * live entry is never broken.
-     *
-     * @return integer The number of files removed.
-     */
-    private function deleteExpired(SplFileInfo $file, float $cutoff): int
-    {
-        if (preg_match(self::FILE_PATTERN, $file->getFilename(), $matches) !== 1) {
-            return 0;
-        }
-
-        $entry = $file->getPath() . '/' . $matches[1];
-        $meta = $entry . '.meta.json';
-        $body = $entry . '.body.dat';
-        $deleted = $this->deleteIfExpired($meta, $cutoff);
-
-        clearstatcache(true, $meta);
-
-        if (!file_exists($meta) && !is_link($meta)) {
-            $deleted += $this->deleteIfExpired($body, $cutoff);
-        }
-
-        return $deleted;
-    }
-
-    /**
-     * @return integer 1 when the file was expired and this call removed it, 0 otherwise.
-     */
-    private function deleteIfExpired(string $path, float $cutoff): int
-    {
-        clearstatcache(true, $path);
-
-        if (is_link($path) || !is_file($path)) {
-            return 0;
-        }
-
-        // Silenced: a vanished file must not log a warning naming it.
-        $modified = @filemtime($path);
-
-        if ($modified === false || $modified >= $cutoff) {
-            return 0;
-        }
-
-        return $this->remover->removeFile($path) === RemovalResult::Removed ? 1 : 0;
     }
 }

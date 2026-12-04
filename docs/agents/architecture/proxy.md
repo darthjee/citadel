@@ -48,6 +48,12 @@ suite loads both and checks it (`proxy/extension/tests/rules/backend_rule_wiring
 - `DomainHash` — derives a per-domain cache folder name (used internally by Tent's own caching).
 - `AccessTokenRequestHasher` — per-caller cache key, from the `access_token` cookie as parsed by
   `AccessTokenCookie`.
+- `CacheFolderWalker` — the shared cache-folder walk (no dot entries, no symbolic links) used by
+  the invalidation and GC middlewares.
+- `GcRunBudget` / `PrivateEntryRemover` — run budget and expiry rule of
+  `PrivateCacheGcMiddleware`.
+- `InvalidationPath` / `InvalidationTargets` — path validation and target expansion of
+  `CacheInvalidateHeaderMiddleware`.
 - `AccessTokenCacheGuardMiddleware` — keeps requests with an unusable token out of the cache.
 - `CacheInvalidateHeaderMiddleware` — applies and strips the backend's `X-Cache-Invalidate`.
 - `PrivateCacheGcMiddleware` — deletes old per-caller cache entries.
@@ -65,6 +71,10 @@ every request).
 Proxy PHP follows **PSR-12**. The root `phpcs.xml` enforces it for `proxy/extension/lib`,
 `proxy/extension/tests`, `proxy/dev_configuration` and `proxy/prod_configuration`. Codacy reads
 the same ruleset, and you can check locally with `docker-compose run --rm proxy_lint`.
+
+**Size ceiling:** 300 lines per file under `proxy/extension/lib`. It is a review criterion, as
+PHPCS checks style only (an automated check is tracked in #80): a class that exceeds it is split by
+responsibility.
 
 ## Extension testing
 
