@@ -4,6 +4,10 @@ import { JwtService } from '@nestjs/jwt';
 import { AppModule, buildJwtSignOptions, DEFAULT_ACCESS_TOKEN_TTL_MS } from '../../app.module.js';
 import { AuthModule } from '../../auth/auth.module.js';
 import { OrganizationService } from '../../auth/organization.service.js';
+import { buildMailConfig } from '../../mail/mail.config.js';
+import { MailModule } from '../../mail/mail.module.js';
+import { buildPidgeyConfig } from '../../pidgey/pidgey.config.js';
+import { PidgeyModule } from '../../pidgey/pidgey.module.js';
 import { AdminGuard } from '../admin.guard.js';
 import { CacheInvalidationInterceptor } from '../cache-invalidation.interceptor.js';
 import { JwtGuard } from '../jwt.guard.js';
@@ -93,5 +97,63 @@ describe('AuthModule membership lookup port', () => {
     const exported = Reflect.getMetadata('exports', AuthModule) as unknown[];
 
     expect(exported).toEqual(expect.arrayContaining([OrganizationService, ORGANIZATION_MEMBERSHIP_LOOKUP]));
+  });
+});
+
+describe('AppModule mail and Pidgey wiring', () => {
+  const smtp = {
+    CITADEL_PLACEHOLDER_EMAIL_HOST: 'smtp.example.com',
+    CITADEL_PLACEHOLDER_EMAIL_FROM: 'no-reply@citadel-placeholder.local',
+  };
+  const pidgey = {
+    CITADEL_PLACEHOLDER_PIDGEY_BASE_URL: 'https://pidgey.example.com',
+    CITADEL_PLACEHOLDER_PIDGEY_TOKEN: 'secret-token',
+  };
+  const fake = (values: Record<string, string | undefined>) =>
+    ({ get: jest.fn((key: string) => values[key]) }) as unknown as ConfigService;
+  const resolve = (values: Record<string, string | undefined>) => {
+    const configService = fake(values);
+
+    return { mail: buildMailConfig(configService), pidgey: buildPidgeyConfig(configService, buildMailConfig(configService)) };
+  };
+
+  it('imports PidgeyModule right after MailModule', () => {
+    const imports = Reflect.getMetadata('imports', AppModule) as unknown[];
+
+    expect(imports.indexOf(PidgeyModule)).toBe(imports.indexOf(MailModule) + 1);
+  });
+
+  it.each([
+    ['disabled/native', {}, 'native'],
+    ['disabled/pidgey', { CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey', ...pidgey }, 'pidgey'],
+    ['enabled/native', { CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true', ...smtp, ...pidgey }, 'native'],
+  ])('resolves %s without a Pidgey config', (_label, values, method) => {
+    const resolved = resolve(values);
+
+    expect(resolved.mail.method).toBe(method);
+    expect(resolved.pidgey).toBeNull();
+  });
+
+  it('resolves enabled/pidgey with a Pidgey config and no SMTP variables', () => {
+    const resolved = resolve({
+      CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
+      CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey',
+      ...pidgey,
+    });
+
+    expect(resolved.mail.method).toBe('pidgey');
+    expect(resolved.pidgey).toMatchObject({ baseUrl: 'https://pidgey.example.com', token: 'secret-token' });
+  });
+
+  it('fails when enabled/pidgey lacks its own variables', () => {
+    expect(() =>
+      resolve({ CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true', CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey' }),
+    ).toThrow('CITADEL_PLACEHOLDER_PIDGEY_BASE_URL, CITADEL_PLACEHOLDER_PIDGEY_TOKEN');
+  });
+
+  it('fails on an unknown method name', () => {
+    expect(() => resolve({ CITADEL_PLACEHOLDER_EMAIL_METHOD: 'carrier-pigeon' })).toThrow(
+      'CITADEL_PLACEHOLDER_EMAIL_METHOD',
+    );
   });
 });

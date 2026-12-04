@@ -39,6 +39,13 @@ describe('buildPidgeyConfig', () => {
   });
 
   describe('when Pidgey is enabled', () => {
+    it('requires only PIDGEY_BASE_URL and PIDGEY_TOKEN', () => {
+      expect(() => build({})).toThrow(
+        'mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: '
+          + `${BASE_URL}, ${TOKEN}`,
+      );
+    });
+
     it('returns the frozen config for valid input', () => {
       const config = build({ ...valid, [TIMEOUT]: '5000', [RETRIES]: '3' });
 

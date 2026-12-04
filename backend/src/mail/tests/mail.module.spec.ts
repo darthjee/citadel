@@ -1,5 +1,7 @@
 import type { MailConfig } from '../mail.config.js';
-import { createMailTransport } from '../mail.module.js';
+import { createMailTransport, MailModule } from '../mail.module.js';
+import { MailService } from '../mail.service.js';
+import { MAIL_CONFIG } from '../mail.tokens.js';
 
 const PASSWORD = 'test-placeholder-password';
 
@@ -88,5 +90,13 @@ describe('createMailTransport', () => {
       });
       expect(logger.info.mock.calls[0][1]).not.toHaveProperty('host');
     });
+  });
+});
+
+describe('MailModule exports', () => {
+  it('exports MailService and MAIL_CONFIG', () => {
+    const exported = Reflect.getMetadata('exports', MailModule) as unknown[];
+
+    expect(exported).toEqual([MailService, MAIL_CONFIG]);
   });
 });

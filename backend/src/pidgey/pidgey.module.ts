@@ -1,14 +1,14 @@
 import { Inject, Module, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PidgeyClient } from 'pidgey-client';
-import { LoggerService } from '../core/logger.service.js';
-import { MailModule } from '../mail/mail.module.js';
-import type { MailConfig } from '../mail/mail.config.js';
-import { MailService } from '../mail/mail.service.js';
-import { MAIL_CONFIG } from '../mail/mail.tokens.js';
 import { PidgeyEmailMethod } from './pidgey-email.method.js';
 import { buildPidgeyConfig, type PidgeyConfig } from './pidgey.config.js';
 import { PIDGEY_CLIENT, PIDGEY_CONFIG, PIDGEY_EMAIL_METHOD } from './pidgey.tokens.js';
+import { LoggerService } from '../core/logger.service.js';
+import type { MailConfig } from '../mail/mail.config.js';
+import { MailModule } from '../mail/mail.module.js';
+import { MailService } from '../mail/mail.service.js';
+import { MAIL_CONFIG } from '../mail/mail.tokens.js';
 
 export { PIDGEY_CLIENT, PIDGEY_CONFIG, PIDGEY_EMAIL_METHOD } from './pidgey.tokens.js';
 
