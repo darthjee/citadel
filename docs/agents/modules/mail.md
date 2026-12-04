@@ -24,8 +24,8 @@ Three boot states:
   transporter is created; `MailService.sendEmail` logs and skips. `CITADEL_PLACEHOLDER_EMAIL_METHOD` is still
   resolved and validated on this path (see **Send methods**).
 - **Enabled** — `CITADEL_PLACEHOLDER_EMAILS_ENABLED='true'`. The SMTP variables
-  (`CITADEL_PLACEHOLDER_EMAIL_HOST`, `_FROM`, `_PORT`, `_TIMEOUT_MS`) are required and validated
-  **only when the configured method is `native`**; for any other known method the config is
+  (`CITADEL_PLACEHOLDER_EMAIL_HOST` and `_FROM`, required; `_PORT` and `_TIMEOUT_MS`, optional) are
+  read and validated **only when the configured method is `native`**; for any other known method the config is
   `{ enabled: true, from: '', transport: null, method }` and no transporter is built. For `native`,
   a valid `CITADEL_PLACEHOLDER_EMAIL_HOST` and `CITADEL_PLACEHOLDER_EMAIL_FROM` are required and
   the transporter is built: `465` ⇒ implicit TLS (`secure`), other ports ⇒
@@ -140,11 +140,12 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 
 ## Logging
 
-- Boot: one `log` line stating `enabled` or `disabled`. "Enabled" is decided by `config.enabled`
+- Boot: one `info` line stating `enabled` or `disabled`. "Enabled" is decided by `config.enabled`
   alone and carries the `method`, plus the SMTP `host` only for `native` (the only case that builds
   a transporter). Never the whole config object, which holds the SMTP password.
 - Per call, when enabled: one `debug` line (`email enabled; sending`) before the send guards run,
-  with the masked recipient and the resolved `method`.
+  with the masked recipient, the resolved `method` and, for `sendEmailTemplate` only, the
+  `template` name.
 - Per call, when disabled: one `debug` line (`email disabled; skipping send`) with the masked
   recipient, resolved `method`, and, for `sendEmailTemplate` only, the `template` name (it skips
   before rendering).

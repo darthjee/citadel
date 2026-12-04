@@ -54,9 +54,7 @@ this file changes.
 
 ## Active specs
 
-| Feature | Spec | Epic |
-|---|---|---|
-| Pidgey email provider (a second `EmailMethod` backed by `pidgey-client`) | [specs/pidgey/README.md](specs/pidgey/README.md) | [#53](https://github.com/darthjee/citadel/issues/53) |
+none
 
 ## Completed specs
 
@@ -66,3 +64,4 @@ Features whose specs were folded into the permanent docs, and where their defini
 |---|---|---|
 | User approval (optional admin approval of new registrations, plus the session-lookup gate it needs); specs were `specs/user-approval/`, removed by #7 | [modules/auth/user-approval.md](modules/auth/user-approval.md) | [#1](https://github.com/darthjee/citadel/issues/1) |
 | Organizations (domain data owned by a group of users instead of one user); specs were the `orgs` spec folder, removed by #32 | [modules/auth/organizations.md](modules/auth/organizations.md), [architecture/owner-context.md](architecture/owner-context.md), [architecture/security.md](architecture/security.md), [architecture/caching.md](architecture/caching.md) and [backend/routes/orgs.md](backend/routes/orgs.md) | [#25](https://github.com/darthjee/citadel/issues/25) |
+| Pidgey email provider (a second `EmailMethod` backed by `pidgey-client`); specs were `specs/pidgey/`, removed by #56 | [modules/pidgey.md](modules/pidgey.md), [modules/mail.md](modules/mail.md), [environment-variables.md](environment-variables.md) and [architecture/modular-pattern.md](architecture/modular-pattern.md) | [#53](https://github.com/darthjee/citadel/issues/53) |
