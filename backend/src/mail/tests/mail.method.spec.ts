@@ -40,11 +40,23 @@ describe('NativeEmailMethod', () => {
   });
 
   describe('when the recipient is rejected', () => {
-    it('rejects with an error naming the rejected recipient', async () => {
+    it('rejects with an error naming the rejected recipient in masked form', async () => {
       sendMail.mockResolvedValue({ accepted: [], rejected: ['user@example.com'] });
       const method = new NativeEmailMethod(transporter as never);
 
-      await expect(method.deliver({ ...validMessage })).rejects.toThrow('user@example.com');
+      const error = await method.deliver({ ...validMessage }).catch((err: Error) => err);
+
+      expect((error as Error).message).toBe('mail: recipient rejected: u***@example.com');
+      expect((error as Error).message).not.toContain('user@example.com');
+    });
+
+    it('masks every rejected recipient, preserving order', async () => {
+      sendMail.mockResolvedValue({ accepted: [], rejected: ['a@x.com', 'b@y.com'] });
+      const method = new NativeEmailMethod(transporter as never);
+
+      await expect(method.deliver({ ...validMessage })).rejects.toThrow(
+        'mail: recipient rejected: a***@x.com, b***@y.com',
+      );
     });
   });
 
