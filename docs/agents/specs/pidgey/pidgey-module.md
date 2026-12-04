@@ -21,12 +21,17 @@ function buildPidgeyConfig(configService: ConfigService, mailConfig: MailConfig)
 
 | Variable | Rule |
 |---|---|
-| `CITADEL_PLACEHOLDER_PIDGEY_BASE_URL` | required; absolute `https://` URL |
+| `CITADEL_PLACEHOLDER_PIDGEY_BASE_URL` | required; absolute `https://` URL (any `http://` URL is rejected, loopback included) |
 | `CITADEL_PLACEHOLDER_PIDGEY_TOKEN` | required; non-blank |
 | `CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS` | positive integer; default `10000` |
 | `CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES` | integer `0` to `5`; default `1` |
 
-- Errors name the offending variables (never their values) in the `mail:` shape: `mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: <names>`.
+- Every variable is trimmed before validation. An unset or blank optional variable takes its default, like `CITADEL_PLACEHOLDER_EMAIL_TIMEOUT_MS`.
+- Base URL: parsed with `new URL(...)`. Accepted only when the protocol is `https:` (the scheme is case-insensitive, so `HTTPS://` is accepted), the host is non-empty, there are no credentials (`username`/`password`) and there is no query string or fragment (the client appends `/v1/messages`). A path prefix is allowed and a trailing slash is left alone. The stored `baseUrl` is the trimmed value as given.
+- Integers: strict digits only (`^\d+$`, then `Number(...)`). `1e4`, `0x10`, `10.0`, `-1` and `+5` are rejected. The core `getNumberConfig` helper is not used, because it silently falls back on bad input.
+- `TIMEOUT_MS` has no upper bound: the value is the operator's choice, as with the SMTP timeout (`security.md` documents the worst-case duration).
+- Errors name the offending variables (never their values) in the `mail:` shape: `mail: CITADEL_PLACEHOLDER_EMAILS_ENABLED is true but the following are missing/invalid: <names>`. Every invalid variable is collected and reported in one error, in table order (base URL, token, timeout, retries).
+- `readTrimmed` and `throwIfInvalid` are exported from `backend/src/mail/mail.config.ts` and shared with `pidgey.config.ts`, so both methods produce the same error message shape.
 
 ## Email method
 
