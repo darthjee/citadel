@@ -15,6 +15,7 @@ require_once __DIR__ . '/lib/middlewares/SetClientIpMiddleware.php';
 require_once __DIR__ . '/lib/cache/DomainHash.php';
 require_once __DIR__ . '/lib/cache/AccessTokenCookie.php';
 require_once __DIR__ . '/lib/cache/AccessTokenRequestHasher.php';
+require_once __DIR__ . '/lib/cache/CacheFolderWalker.php';
 require_once __DIR__ . '/lib/middlewares/AccessTokenCacheGuardMiddleware.php';
 require_once __DIR__ . '/lib/middlewares/CacheInvalidateHeaderMiddleware.php';
 require_once __DIR__ . '/lib/middlewares/PrivateCacheGcMiddleware.php';

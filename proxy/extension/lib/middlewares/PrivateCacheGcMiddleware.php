@@ -2,14 +2,11 @@
 
 namespace Tent\Middlewares;
 
-use FilesystemIterator;
 use InvalidArgumentException;
 use Iterator;
-use RecursiveCallbackFilterIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use SplFileInfo;
 use Tent\Cache\AccessTokenRequestHasher;
+use Tent\Cache\CacheFolderWalker;
 use Tent\Log\Logger;
 use Tent\Models\Response;
 use Tent\Utils\RemovalResult;
@@ -209,17 +206,7 @@ class PrivateCacheGcMiddleware extends Middleware
      */
     protected function createIterator(string $folder): Iterator
     {
-        $entries = new RecursiveCallbackFilterIterator(
-            new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS),
-            static fn(SplFileInfo $entry): bool => !str_starts_with($entry->getFilename(), '.')
-                && !$entry->isLink()
-        );
-
-        return new RecursiveIteratorIterator(
-            $entries,
-            RecursiveIteratorIterator::SELF_FIRST,
-            RecursiveIteratorIterator::CATCH_GET_CHILD
-        );
+        return CacheFolderWalker::entries($folder);
     }
 
     /**
@@ -320,15 +307,7 @@ class PrivateCacheGcMiddleware extends Middleware
      */
     private function topFolders(string $root): array
     {
-        $folders = [];
-
-        foreach (@scandir($root) ?: [] as $name) {
-            $folder = $root . '/' . $name;
-
-            if (!str_starts_with($name, '.') && !is_link($folder) && is_dir($folder)) {
-                $folders[] = $folder;
-            }
-        }
+        $folders = CacheFolderWalker::topFolders($root);
 
         $offset = (int) (($this->random)() * count($folders));
 

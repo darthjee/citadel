@@ -2,13 +2,9 @@
 
 namespace Tent\Middlewares;
 
-use FilesystemIterator;
 use InvalidArgumentException;
 use Iterator;
-use RecursiveCallbackFilterIterator;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
+use Tent\Cache\CacheFolderWalker;
 use Tent\Content\CacheDirCleaner;
 use Tent\Content\CacheTrash;
 use Tent\Log\Logger;
@@ -175,18 +171,7 @@ class CacheInvalidateHeaderMiddleware extends Middleware
      */
     protected function createIterator(string $root): Iterator
     {
-        $folders = new RecursiveCallbackFilterIterator(
-            new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
-            static fn(SplFileInfo $entry): bool => !$entry->isLink()
-                && $entry->isDir()
-                && !str_starts_with($entry->getFilename(), '.')
-        );
-
-        return new RecursiveIteratorIterator(
-            $folders,
-            RecursiveIteratorIterator::SELF_FIRST,
-            RecursiveIteratorIterator::CATCH_GET_CHILD
-        );
+        return CacheFolderWalker::folders($root);
     }
 
     private function isInvalidationHeader(string $name): bool
