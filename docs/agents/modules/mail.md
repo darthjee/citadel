@@ -75,7 +75,9 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 
 - **`native`** (`NativeEmailMethod`) — always registered. One of the two known method names (`native`, `pidgey`).
   Delivers through the injected nodemailer `Transporter`; a `sendMail` result with an empty
-  `accepted` and a non-empty `rejected` throws `mail: recipient rejected: <addrs>`. It holds a
+  `accepted` and a non-empty `rejected` throws `mail: recipient rejected: <masked addrs>`: the rejected
+  recipients appear in masked form only (`u***@example.com`, via `mail/mask-address.ts`), so `reason`
+  never carries a raw address on any shipped method. It holds a
   `null` transporter when email is disabled or the configured method is not `native`; `deliver`
   then throws `mail: native method is not configured` without touching the transporter.
 - **`CITADEL_PLACEHOLDER_EMAIL_METHOD`** selects the default method (`native` when unset/blank); `mail.config.ts`
@@ -138,11 +140,20 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 - Boot: one `log` line stating `enabled` or `disabled`. "Enabled" is decided by `config.enabled`
   alone and carries the `method`, plus the SMTP `host` only for `native` (the only case that builds
   a transporter). Never the whole config object, which holds the SMTP password.
-- Per call, when disabled: one `debug` line with the recipient, resolved `method`, and either the
-  `subject` (`sendEmail`) or the `template` name (`sendEmailTemplate`, which skips before
-  rendering).
-- On send failure: one `error` line with the recipient, subject, and resolved `method`. Message
-  `body`/`html` and credentials are never logged.
+- Per call, when enabled: one `debug` line (`email enabled; sending`) before the send guards run,
+  with the masked recipient and the resolved `method`.
+- Per call, when disabled: one `debug` line (`email disabled; skipping send`) with the masked
+  recipient, resolved `method`, and, for `sendEmailTemplate` only, the `template` name (it skips
+  before rendering).
+- On send failure: one `error` line (`mail send failed`) with the masked recipient, resolved
+  `method`, `reason`, and, for `sendEmailTemplate` only, the `template` name.
+- The recipient is always logged masked, one entry per recipient of a comma-separated list, in order:
+  `u***@example.com` (first character of the local part, `***`, the domain verbatim). A display name
+  is dropped, and a malformed or blank value becomes `***`. The helper is `mail/mask-address.ts`
+  (`maskAddress` / `maskRecipients`); new log sites in `mail/` must reuse it.
+- The subject is never logged: a template send logs `template: '<name>'` instead, and a direct
+  `sendEmail` logs neither.
+- Message `body`/`html` and credentials are never logged.
 
 ## Testing
 
@@ -151,17 +162,19 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   requires the SMTP variables, and an unknown method is fatal on both the enabled and disabled
   paths), and the port/TLS/auth/timeout mapping, with a fake `ConfigService`.
 - `mail/tests/mail.method.spec.ts` — unit specs for `NativeEmailMethod.deliver`: the `sendMail`
-  call shape, the resolved `messageId`, the recipient-rejection throw, and the `null`-transporter
+  call shape, the resolved `messageId`, the masked recipient-rejection throw, and the `null`-transporter
   case (`mail: native method is not configured`, `sendMail` untouched).
 - `mail/tests/mail.module.spec.ts` — unit specs for the exported `createMailTransport` with a fake
   logger, covering the three boot states (disabled; enabled `native` logging `method` and `host`
   and returning a transporter; enabled with another method via a cast fake config logging `method`
   with no `host` and returning `null`), and that neither the config object nor the SMTP password
   is ever logged.
+- `mail/tests/mask-address.spec.ts` — unit specs for `maskAddress` / `maskRecipients`: the mask
+  format, display names, malformed input, multiple recipients and the pinned edge cases.
 - `mail/tests/mail.service.spec.ts` — unit specs that `new MailService(config, fakeMethods,
   fakeTemplates, logger)`: successful `sendEmail` (default and per-call `method`), `from`
-  fallback/override, the disabled skip path, delivery-failure logging (asserting the bodies are
-  not leaked), recipient rejection, the `to`/header-injection guards, and the unknown-method
+  fallback/override, the disabled skip path, delivery-failure logging (asserting the bodies, the raw
+  recipient and the subject are not leaked, and the masked `to` / `template` correlation), recipient rejection, the `to`/header-injection guards, and the unknown-method
   throw (both enabled and disabled), `registerMethod` (a registered method is usable; a duplicate
   throws), the bootstrap check (throws for an unregistered configured method, passes otherwise),
   and a per-call override to the unconfigured method (throws `not configured` when enabled, skipped

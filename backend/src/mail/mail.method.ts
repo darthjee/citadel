@@ -1,5 +1,6 @@
 import type { Transporter } from 'nodemailer';
 import type SMTPTransport from 'nodemailer/lib/smtp-transport/index.js';
+import { maskAddress } from './mask-address.js';
 
 /**
  * The concrete nodemailer transporter `nodemailer.createTransport` returns
@@ -69,7 +70,8 @@ export class NativeEmailMethod implements EmailMethod {
    * @returns {Promise<EmailMethodResult>} `{ messageId }` from the transport.
    * @throws {Error} `mail: native method is not configured` when the
    *   transporter is `null`; when `info.rejected` is non-empty and
-   *   `info.accepted` is empty (`mail: recipient rejected: <addrs>`); or when
+   *   `info.accepted` is empty (`mail: recipient rejected: <masked addrs>`, each
+   *   address masked with `maskAddress`); or when
    *   the transport throws.
    */
   async deliver(message: EmailMethodMessage): Promise<EmailMethodResult> {
@@ -86,7 +88,7 @@ export class NativeEmailMethod implements EmailMethod {
     });
 
     if (info.rejected?.length && !info.accepted?.length) {
-      throw new Error(`mail: recipient rejected: ${info.rejected.join(', ')}`);
+      throw new Error(`mail: recipient rejected: ${info.rejected.map((rejected) => maskAddress(String(rejected))).join(', ')}`);
     }
 
     return { messageId: info.messageId };
