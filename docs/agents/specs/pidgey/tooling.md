@@ -34,5 +34,6 @@ No `infra` issue is needed for the Node.js version.
 
 ## Required tests
 
+- A smoke spec, `backend/src/pidgey/tests/pidgey-client.spec.ts`, imports `pidgey-client` and passes: it loads the package under Jest, builds a client with an `https` base URL and rejects an `http` one with `PidgeyError`.
 - The full unit suite, including `core/tests/app.module.spec.ts`, passes with the dependency installed.
 - The integration suite still starts with the inherited Jest transform.
