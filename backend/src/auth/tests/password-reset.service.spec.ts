@@ -3,8 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import bcrypt from 'bcryptjs';
 import { PasswordResetToken } from '../entities/password-reset-token.entity.js';
-import { User, UserStatus } from '../entities/user.entity.js';
+import { User } from '../entities/user.entity.js';
 import { PasswordResetService } from '../password-reset.service.js';
+import { deniedUserRow, pendingUserRow, userRow } from './support/auth-fixtures.js';
 import { repoMock, RepoMock } from './support/repo.js';
 
 describe('PasswordResetService', () => {
@@ -40,7 +41,7 @@ describe('PasswordResetService', () => {
   });
 
   describe('recover', () => {
-    const user = { id: 1, username: 'darthjee', email: 'darthjee@example.com', status: UserStatus.APPROVED } as User;
+    const user = userRow();
 
     it('logs that a password recovery was requested', async () => {
       userRepository.findOneBy.mockResolvedValue(null);
@@ -132,7 +133,7 @@ describe('PasswordResetService', () => {
 
     describe('when the email matches a pending account', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue({ ...user, status: UserStatus.PENDING });
+        userRepository.findOneBy.mockResolvedValue(pendingUserRow());
       });
 
       it('creates a token and emits the event, like for an approved account', async () => {
@@ -145,7 +146,7 @@ describe('PasswordResetService', () => {
 
     describe('when the email matches a denied account', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue({ ...user, status: UserStatus.DENIED });
+        userRepository.findOneBy.mockResolvedValue(deniedUserRow());
       });
 
       it('resolves without throwing', async () => {
@@ -171,7 +172,7 @@ describe('PasswordResetService', () => {
   });
 
   describe('issueToken', () => {
-    const user = { id: 1, username: 'darthjee', email: 'darthjee@example.com' } as User;
+    const user = userRow();
 
     it('creates a password-reset token hashed for that user', async () => {
       await service.issueToken(user);
@@ -210,7 +211,7 @@ describe('PasswordResetService', () => {
       expiresAt: new Date(Date.now() + 60_000),
     };
 
-    const owner = { id: 1, username: 'darthjee', status: UserStatus.APPROVED } as User;
+    const owner = userRow();
 
     describe('when the token is active', () => {
       beforeEach(() => {
@@ -252,7 +253,7 @@ describe('PasswordResetService', () => {
     describe('when the token is active and its owner pending', () => {
       beforeEach(() => {
         passwordResetTokenRepository.findOneBy.mockResolvedValue(activeToken);
-        userRepository.findOneBy.mockResolvedValue({ ...owner, status: UserStatus.PENDING });
+        userRepository.findOneBy.mockResolvedValue(pendingUserRow());
       });
 
       it('resets the password without touching the status', async () => {
@@ -265,7 +266,7 @@ describe('PasswordResetService', () => {
     });
 
     describe.each([
-      ['denied', { ...owner, status: UserStatus.DENIED }],
+      ['denied', deniedUserRow()],
       ['missing', null],
     ])('when the token is active but its owner is %s', (_label, tokenOwner) => {
       let hashSpy: jest.SpyInstance;
