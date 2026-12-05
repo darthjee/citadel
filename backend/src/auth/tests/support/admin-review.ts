@@ -21,6 +21,23 @@ export async function adminCookie(ctx: TestAppContext): Promise<string> {
 }
 
 /**
+ * Registers `darthjee` (the target user) first, then registers, promotes and logs in the admin
+ * via `adminCookie`. The order matters: the search assertions expect `darthjee` before `obi-wan`.
+ *
+ * @param {TestAppContext} ctx - The e2e context, read at call time.
+ * @returns {Promise<{ adminCookie: string; targetUserId: number }>} The admin's `access_token`
+ * cookie and the id of the `darthjee` user.
+ */
+export async function adminWithTarget(
+  ctx: TestAppContext,
+): Promise<{ adminCookie: string; targetUserId: number }> {
+  await registerUser(ctx.app, { username: 'darthjee', email: 'darthjee@example.com' });
+  const targetUserId = ctx.userRepo.rows.find((row) => row.username === 'darthjee')!.id as number;
+
+  return { adminCookie: await adminCookie(ctx), targetUserId };
+}
+
+/**
  * Seeds a user straight into the in-memory repo (no session), reusing the admin's password
  * digest (`my-password`) so the user can still log in, without one bcrypt hash per user.
  * Requires `adminCookie` to have registered the admin.
