@@ -14,23 +14,10 @@ import { User, UserStatus } from '../entities/user.entity.js';
 import { PasswordResetService } from '../password-reset.service.js';
 import { TokenService } from '../token.service.js';
 import { UserUpdateService } from '../user-update.service.js';
-
-type UserRepoMock = {
-  find: jest.Mock;
-  findOneBy: jest.Mock;
-  update: jest.Mock;
-};
-
-function userRepoMock(): UserRepoMock {
-  return {
-    find: jest.fn(),
-    findOneBy: jest.fn(),
-    update: jest.fn(),
-  };
-}
+import { repoMock, RepoMock } from './support/repo.js';
 
 describe('AdminService', () => {
-  let userRepository: UserRepoMock;
+  let userRepository: RepoMock<User>;
   let authService: { assertAvailableForUpdate: jest.Mock };
   let passwordResetService: { issueToken: jest.Mock };
   let mailService: { sendEmailTemplate: jest.Mock };
@@ -39,7 +26,7 @@ describe('AdminService', () => {
   let service: AdminService;
 
   beforeEach(() => {
-    userRepository = userRepoMock();
+    userRepository = repoMock<User>();
     authService = { assertAvailableForUpdate: jest.fn().mockResolvedValue(undefined) };
     passwordResetService = { issueToken: jest.fn() };
     mailService = { sendEmailTemplate: jest.fn() };

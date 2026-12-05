@@ -15,7 +15,7 @@ import { User, UserStatus } from '../entities/user.entity.js';
 import { PasswordResetService } from '../password-reset.service.js';
 import { TokenService } from '../token.service.js';
 import { UserApprovalConfig } from '../user-approval.config.js';
-import { repoMock, RepoMock } from './repo-mock.test-support.js';
+import { repoMock, RepoMock } from './support/repo.js';
 
 describe('AuthService', () => {
   let userRepository: RepoMock<User>;

@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 import { PasswordResetToken } from '../entities/password-reset-token.entity.js';
 import { User, UserStatus } from '../entities/user.entity.js';
 import { PasswordResetService } from '../password-reset.service.js';
-import { repoMock, RepoMock } from './repo-mock.test-support.js';
+import { repoMock, RepoMock } from './support/repo.js';
 
 describe('PasswordResetService', () => {
   let userRepository: RepoMock<User>;
