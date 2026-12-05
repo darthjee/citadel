@@ -351,6 +351,17 @@ against a real MySQL:
   insert); the auth e2e specs get it wired up via `auth/tests/auth.controller.e2e-test-support.ts`'s
   `buildTestApp()`. This exercises real controller/service/DTO-validation/guard behavior without a
   real database.
+- **Shared auth test modules** (`auth/tests/support/`): none registers jest hooks at import time,
+  and helpers taking the e2e context read its getters at call time.
+  - `repo.ts`: `repoMock<T>()`/`RepoMock<T>`, the `jest.fn()` repository double of the unit specs.
+  - `auth-service.ts`: `buildAuthService()`, an `AuthService` over fresh, overridable doubles.
+  - `admin-service.ts`: `buildAdminService()`, the same for `AdminService`.
+  - `auth-fixtures.ts`: user rows, refresh-token rows and the registration payload.
+  - `expectations.ts`: assertions on service-level exceptions (HTTP bodies stay in
+    `error-body.ts`).
+  - `token-rows.ts`: refresh-token row lookups over the e2e in-memory repos.
+  - `session-requests.ts`: the refresh, logout and status requests of the e2e specs.
+  - `admin-review.ts`: admin login, user seeding and revocation checks of the admin review e2e.
 - **`LazyModuleLoader`-dependent specs**: need a real Nest application context
   (`NestFactory.createApplicationContext`), not a bare `Test.createTestingModule` — the loader's
   internals (module scanning) aren't fully wired by the lightweight testing container.
