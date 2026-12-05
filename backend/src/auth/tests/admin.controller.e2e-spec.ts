@@ -2,6 +2,7 @@ import request from 'supertest';
 import { loginCookie, registerUser, useTestApp } from './auth.controller.e2e-test-support.js';
 import { expectErrorBody } from './support/error-body.js';
 import { ErrorCodes } from '../../core/error-codes.js';
+import { UserStatus } from '../entities/user.entity.js';
 
 describe('AdminController (e2e)', () => {
   const ctx = useTestApp({ adminGuard: true, registerDefaultUser: false });
@@ -30,6 +31,14 @@ describe('AdminController (e2e)', () => {
         .post('/admin/users/1/edit.json')
         .send({ username: 'new-username' })
         .expect(401);
+    });
+
+    it('rejects approve.json with 401', async () => {
+      await request(ctx.app.getHttpServer()).post('/admin/users/1/approve.json').expect(401);
+    });
+
+    it('rejects deny.json with 401', async () => {
+      await request(ctx.app.getHttpServer()).post('/admin/users/1/deny.json').expect(401);
     });
   });
 
@@ -69,6 +78,27 @@ describe('AdminController (e2e)', () => {
         .set('Cookie', [cookie])
         .send({ username: 'new-username' })
         .expect(403);
+    });
+
+    async function expectForbiddenForPendingTarget(route: string): Promise<void> {
+      await registerUser(ctx.app, { username: 'darth-pending', email: 'pending@example.com' });
+      const target = ctx.userRepo.rows.find((row) => row.username === 'darth-pending')!;
+      target.status = UserStatus.PENDING;
+
+      await request(ctx.app.getHttpServer())
+        .post(`/admin/users/${target.id}/${route}`)
+        .set('Cookie', [cookie])
+        .expect(403);
+
+      expect(target.status).toBe(UserStatus.PENDING);
+    }
+
+    it('rejects approve.json with 403, changing nothing', async () => {
+      await expectForbiddenForPendingTarget('approve.json');
+    });
+
+    it('rejects deny.json with 403, changing nothing', async () => {
+      await expectForbiddenForPendingTarget('deny.json');
     });
   });
 

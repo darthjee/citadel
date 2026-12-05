@@ -289,20 +289,4 @@ describe('AdminController review (e2e)', () => {
       expectRevokedForDeny(ctx, 'leia');
     });
   });
-
-  describe('access control', () => {
-    const routes = ['approve.json', 'deny.json'];
-
-    it.each(routes)('rejects an anonymous %s with 401', async (route) => {
-      await request(ctx.app.getHttpServer()).post(`/admin/users/${userId('darth-pending')}/${route}`).expect(401);
-    });
-
-    it.each(routes)('rejects a non-admin %s with 403, changing nothing', async (route) => {
-      await seedUser(ctx, 'han', 'han@example.com', UserStatus.APPROVED);
-      const cookie = await loginCookie(ctx.app, 'han');
-
-      await post(`/admin/users/${userId('darth-pending')}/${route}`, {}, cookie).expect(403);
-      expect(userRow('darth-pending').status).toBe(UserStatus.PENDING);
-    });
-  });
 });
