@@ -55,7 +55,7 @@ export async function buildTestApp({
   return { app, userRepo, refreshTokenRepo, passwordResetTokenRepo };
 }
 
-type TestAppContext = Awaited<ReturnType<typeof buildTestApp>>;
+export type TestAppContext = Awaited<ReturnType<typeof buildTestApp>>;
 
 // Registers the `beforeEach`/`afterEach` scaffold shared by the auth e2e specs: builds a fresh app per
 // test (forwarding `options` to `buildTestApp`) and closes it afterwards. Must be called synchronously
