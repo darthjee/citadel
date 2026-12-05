@@ -1,68 +1,42 @@
-import {
-  BadRequestException,
-  ConflictException,
-  NotFoundException,
-  UnprocessableEntityException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { ILike } from 'typeorm';
 import { ErrorCodes } from '../../core/error-codes.js';
-import { MailService } from '../../mail/mail.service.js';
 import { AdminService, CANNOT_DENY_SELF_MESSAGE, USER_NOT_PENDING_MESSAGE } from '../admin.service.js';
-import { AuthService } from '../auth.service.js';
 import { RevokedReason } from '../entities/refresh-token.entity.js';
 import { User, UserStatus } from '../entities/user.entity.js';
-import { PasswordResetService } from '../password-reset.service.js';
-import { TokenService } from '../token.service.js';
 import { UserUpdateService } from '../user-update.service.js';
-import { repoMock, RepoMock } from './support/repo.js';
+import { AdminServiceHarness, buildAdminService } from './support/admin-service.js';
+import { userRow } from './support/auth-fixtures.js';
+import { expectHttpError } from './support/expectations.js';
 
 describe('AdminService', () => {
-  let userRepository: RepoMock<User>;
-  let authService: { assertAvailableForUpdate: jest.Mock };
-  let passwordResetService: { issueToken: jest.Mock };
-  let mailService: { sendEmailTemplate: jest.Mock };
-  let userUpdateService: { applyUserUpdate: jest.Mock };
-  let tokenService: { revokeUserTokens: jest.Mock };
   let service: AdminService;
+  let mocks: AdminServiceHarness;
 
   beforeEach(() => {
-    userRepository = repoMock<User>();
-    authService = { assertAvailableForUpdate: jest.fn().mockResolvedValue(undefined) };
-    passwordResetService = { issueToken: jest.fn() };
-    mailService = { sendEmailTemplate: jest.fn() };
-    userUpdateService = { applyUserUpdate: jest.fn().mockResolvedValue(undefined) };
-    tokenService = { revokeUserTokens: jest.fn().mockResolvedValue(undefined) };
-
-    service = new AdminService(
-      userRepository as never,
-      authService as unknown as AuthService,
-      passwordResetService as unknown as PasswordResetService,
-      mailService as unknown as MailService,
-      userUpdateService as unknown as UserUpdateService,
-      tokenService as unknown as TokenService,
-    );
+    ({ service, mocks } = buildAdminService());
   });
 
   describe('searchUsers', () => {
     describe('when no query is given', () => {
       it('returns every user', async () => {
         const users = [{ id: 1 } as User, { id: 2 } as User];
-        userRepository.find.mockResolvedValue(users);
+        mocks.userRepository.find.mockResolvedValue(users);
 
         await expect(service.searchUsers()).resolves.toBe(users);
-        expect(userRepository.find).toHaveBeenCalledWith();
+        expect(mocks.userRepository.find).toHaveBeenCalledWith();
       });
     });
 
     describe('when a query is given', () => {
       it('matches case-insensitively against username or email', async () => {
         const users = [{ id: 1, username: 'darthjee' } as User];
-        userRepository.find.mockResolvedValue(users);
+        mocks.userRepository.find.mockResolvedValue(users);
 
         const result = await service.searchUsers('darth');
 
         expect(result).toBe(users);
-        expect(userRepository.find).toHaveBeenCalledWith({
+        expect(mocks.userRepository.find).toHaveBeenCalledWith({
           where: [{ username: ILike('%darth%') }, { email: ILike('%darth%') }],
         });
       });
@@ -71,20 +45,20 @@ describe('AdminService', () => {
     describe.each(Object.values(UserStatus))('when only status %s is given', (status) => {
       it('filters by that status alone', async () => {
         const users = [{ id: 1, status } as User];
-        userRepository.find.mockResolvedValue(users);
+        mocks.userRepository.find.mockResolvedValue(users);
 
         await expect(service.searchUsers(undefined, status)).resolves.toBe(users);
-        expect(userRepository.find).toHaveBeenCalledWith({ where: { status } });
+        expect(mocks.userRepository.find).toHaveBeenCalledWith({ where: { status } });
       });
     });
 
     describe('when both a query and a status are given', () => {
       it('ANDs the status into both ILike branches', async () => {
-        userRepository.find.mockResolvedValue([]);
+        mocks.userRepository.find.mockResolvedValue([]);
 
         await service.searchUsers('darth', UserStatus.PENDING);
 
-        expect(userRepository.find).toHaveBeenCalledWith({
+        expect(mocks.userRepository.find).toHaveBeenCalledWith({
           where: [
             { username: ILike('%darth%'), status: UserStatus.PENDING },
             { email: ILike('%darth%'), status: UserStatus.PENDING },
@@ -100,25 +74,25 @@ describe('AdminService', () => {
 
     describe('when the user does not exist', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(null);
+        mocks.userRepository.findOneBy.mockResolvedValue(null);
       });
 
       it('rejects with NotFoundException without updating anything', async () => {
         await expect(service.approveUser(404)).rejects.toThrow(new NotFoundException('User not found'));
-        expect(userRepository.update).not.toHaveBeenCalled();
+        expect(mocks.userRepository.update).not.toHaveBeenCalled();
       });
     });
 
     describe('when the user is pending', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValueOnce(pending).mockResolvedValueOnce(approved);
-        userRepository.update.mockResolvedValue({ affected: 1 });
+        mocks.userRepository.findOneBy.mockResolvedValueOnce(pending).mockResolvedValueOnce(approved);
+        mocks.userRepository.update.mockResolvedValue({ affected: 1 });
       });
 
       it('approves through a conditional update on the pending status', async () => {
         await service.approveUser(3);
 
-        expect(userRepository.update).toHaveBeenCalledWith(
+        expect(mocks.userRepository.update).toHaveBeenCalledWith(
           { id: 3, status: UserStatus.PENDING },
           { status: UserStatus.APPROVED },
         );
@@ -126,7 +100,7 @@ describe('AdminService', () => {
 
       it('returns the re-read row', async () => {
         await expect(service.approveUser(3)).resolves.toBe(approved);
-        expect(userRepository.findOneBy).toHaveBeenCalledTimes(2);
+        expect(mocks.userRepository.findOneBy).toHaveBeenCalledTimes(2);
       });
     });
 
@@ -136,18 +110,12 @@ describe('AdminService', () => {
       ['pending but concurrently denied', UserStatus.PENDING],
     ])('when the user is %s (the conditional update affects no row)', (_label, status) => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue({ ...pending, status });
-        userRepository.update.mockResolvedValue({ affected: 0 });
+        mocks.userRepository.findOneBy.mockResolvedValue({ ...pending, status });
+        mocks.userRepository.update.mockResolvedValue({ affected: 0 });
       });
 
       it('rejects with 422 USER_NOT_PENDING', async () => {
-        const error = await service.approveUser(3).catch((caught: unknown) => caught);
-
-        expect(error).toBeInstanceOf(UnprocessableEntityException);
-        expect((error as UnprocessableEntityException).getResponse()).toEqual({
-          code: ErrorCodes.USER_NOT_PENDING,
-          message: USER_NOT_PENDING_MESSAGE,
-        });
+        await expectHttpError(service.approveUser(3), 422, ErrorCodes.USER_NOT_PENDING, USER_NOT_PENDING_MESSAGE);
       });
     });
   });
@@ -158,31 +126,30 @@ describe('AdminService', () => {
 
     describe('when the user does not exist', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(null);
+        mocks.userRepository.findOneBy.mockResolvedValue(null);
       });
 
       it('rejects with NotFoundException without writing anything', async () => {
         await expect(service.denyUser(404, callerId)).rejects.toThrow(new NotFoundException('User not found'));
-        expect(userRepository.update).not.toHaveBeenCalled();
-        expect(tokenService.revokeUserTokens).not.toHaveBeenCalled();
+        expect(mocks.userRepository.update).not.toHaveBeenCalled();
+        expect(mocks.tokenService.revokeUserTokens).not.toHaveBeenCalled();
       });
     });
 
     describe('when the user is the caller', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue({ ...target, id: callerId, isAdmin: true });
+        mocks.userRepository.findOneBy.mockResolvedValue({ ...target, id: callerId, isAdmin: true });
       });
 
       it('rejects with 422 CANNOT_DENY_SELF without writing anything', async () => {
-        const error = await service.denyUser(callerId, callerId).catch((caught: unknown) => caught);
-
-        expect(error).toBeInstanceOf(UnprocessableEntityException);
-        expect((error as UnprocessableEntityException).getResponse()).toEqual({
-          code: ErrorCodes.CANNOT_DENY_SELF,
-          message: CANNOT_DENY_SELF_MESSAGE,
-        });
-        expect(userRepository.update).not.toHaveBeenCalled();
-        expect(tokenService.revokeUserTokens).not.toHaveBeenCalled();
+        await expectHttpError(
+          service.denyUser(callerId, callerId),
+          422,
+          ErrorCodes.CANNOT_DENY_SELF,
+          CANNOT_DENY_SELF_MESSAGE,
+        );
+        expect(mocks.userRepository.update).not.toHaveBeenCalled();
+        expect(mocks.tokenService.revokeUserTokens).not.toHaveBeenCalled();
       });
     });
 
@@ -195,17 +162,17 @@ describe('AdminService', () => {
       const denied = { ...target, ...attrs, status: UserStatus.DENIED } as User;
 
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValueOnce({ ...target, ...attrs }).mockResolvedValueOnce(denied);
-        userRepository.update.mockResolvedValue({ affected: 1 });
+        mocks.userRepository.findOneBy.mockResolvedValueOnce({ ...target, ...attrs }).mockResolvedValueOnce(denied);
+        mocks.userRepository.update.mockResolvedValue({ affected: 1 });
       });
 
       it('sets the status to denied, then revokes every active token with admin_denied', async () => {
         await service.denyUser(3, callerId);
 
-        expect(userRepository.update).toHaveBeenCalledWith({ id: 3 }, { status: UserStatus.DENIED });
-        expect(tokenService.revokeUserTokens).toHaveBeenCalledWith(3, RevokedReason.ADMIN_DENIED);
-        expect(userRepository.update.mock.invocationCallOrder[0]).toBeLessThan(
-          tokenService.revokeUserTokens.mock.invocationCallOrder[0],
+        expect(mocks.userRepository.update).toHaveBeenCalledWith({ id: 3 }, { status: UserStatus.DENIED });
+        expect(mocks.tokenService.revokeUserTokens).toHaveBeenCalledWith(3, RevokedReason.ADMIN_DENIED);
+        expect(mocks.userRepository.update.mock.invocationCallOrder[0]).toBeLessThan(
+          mocks.tokenService.revokeUserTokens.mock.invocationCallOrder[0],
         );
       });
 
@@ -216,25 +183,25 @@ describe('AdminService', () => {
 
     describe('when the bulk revoke fails', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(target);
-        userRepository.update.mockResolvedValue({ affected: 1 });
-        tokenService.revokeUserTokens.mockRejectedValue(new Error('revoke failed'));
+        mocks.userRepository.findOneBy.mockResolvedValue(target);
+        mocks.userRepository.update.mockResolvedValue({ affected: 1 });
+        mocks.tokenService.revokeUserTokens.mockRejectedValue(new Error('revoke failed'));
       });
 
       it('rejects after the status update has been written', async () => {
         await expect(service.denyUser(3, callerId)).rejects.toThrow('revoke failed');
-        expect(userRepository.update).toHaveBeenCalledWith({ id: 3 }, { status: UserStatus.DENIED });
+        expect(mocks.userRepository.update).toHaveBeenCalledWith({ id: 3 }, { status: UserStatus.DENIED });
       });
     });
   });
 
   describe('generateRecoveryLink', () => {
-    const user = { id: 1, username: 'darthjee', email: 'darthjee@example.com' } as User;
+    const user = userRow();
 
     describe('when the user exists', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(user);
-        passwordResetService.issueToken.mockResolvedValue({
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
+        mocks.passwordResetService.issueToken.mockResolvedValue({
           token: 'plaintext-token',
           resetUrl: 'http://localhost:3000/#/recover-password?token=plaintext-token',
         });
@@ -244,40 +211,40 @@ describe('AdminService', () => {
         await expect(service.generateRecoveryLink(1)).resolves.toEqual({
           resetUrl: 'http://localhost:3000/#/recover-password?token=plaintext-token',
         });
-        expect(passwordResetService.issueToken).toHaveBeenCalledWith(user);
+        expect(mocks.passwordResetService.issueToken).toHaveBeenCalledWith(user);
       });
     });
 
     describe('when the user does not exist', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(null);
+        mocks.userRepository.findOneBy.mockResolvedValue(null);
       });
 
       it('rejects with NotFoundException', async () => {
         await expect(service.generateRecoveryLink(404)).rejects.toThrow(NotFoundException);
-        expect(passwordResetService.issueToken).not.toHaveBeenCalled();
+        expect(mocks.passwordResetService.issueToken).not.toHaveBeenCalled();
       });
     });
   });
 
   describe('sendRecoveryEmail', () => {
-    const user = { id: 1, username: 'darthjee', email: 'darthjee@example.com' } as User;
+    const user = userRow();
 
     describe('when the user does not exist', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(null);
+        mocks.userRepository.findOneBy.mockResolvedValue(null);
       });
 
       it('rejects with NotFoundException without minting a token', async () => {
         await expect(service.sendRecoveryEmail(404)).rejects.toThrow(NotFoundException);
-        expect(passwordResetService.issueToken).not.toHaveBeenCalled();
+        expect(mocks.passwordResetService.issueToken).not.toHaveBeenCalled();
       });
     });
 
     describe('when the user exists', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(user);
-        passwordResetService.issueToken.mockResolvedValue({
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
+        mocks.passwordResetService.issueToken.mockResolvedValue({
           token: 'plaintext-token',
           resetUrl: 'http://localhost:3000/#/recover-password?token=plaintext-token',
         });
@@ -285,7 +252,7 @@ describe('AdminService', () => {
 
       describe('and the mail transport accepts the message', () => {
         beforeEach(() => {
-          mailService.sendEmailTemplate.mockResolvedValue({ status: 'sent', messageId: 'abc' });
+          mocks.mailService.sendEmailTemplate.mockResolvedValue({ status: 'sent', messageId: 'abc' });
         });
 
         it('resolves with sent: true', async () => {
@@ -295,7 +262,7 @@ describe('AdminService', () => {
         it('sends to the user email with the recovery email content', async () => {
           await service.sendRecoveryEmail(1);
 
-          expect(mailService.sendEmailTemplate).toHaveBeenCalledWith({
+          expect(mocks.mailService.sendEmailTemplate).toHaveBeenCalledWith({
             to: 'darthjee@example.com',
             template: 'password-recovery',
             variables: {
@@ -309,7 +276,7 @@ describe('AdminService', () => {
 
       describe('and email is disabled (skipped)', () => {
         beforeEach(() => {
-          mailService.sendEmailTemplate.mockResolvedValue({ status: 'skipped' });
+          mocks.mailService.sendEmailTemplate.mockResolvedValue({ status: 'skipped' });
         });
 
         it('resolves with sent: false', async () => {
@@ -319,7 +286,7 @@ describe('AdminService', () => {
 
       describe('and the mail transport throws', () => {
         beforeEach(() => {
-          mailService.sendEmailTemplate.mockRejectedValue(new Error('smtp exploded'));
+          mocks.mailService.sendEmailTemplate.mockRejectedValue(new Error('smtp exploded'));
         });
 
         it('resolves with sent: false rather than propagating the error', async () => {
@@ -330,18 +297,18 @@ describe('AdminService', () => {
   });
 
   describe('editUser', () => {
-    const user = { id: 1, username: 'darthjee', email: 'darthjee@example.com' } as User;
+    const user = userRow();
 
     describe('when the user exists', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(user);
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
       });
 
       it('applies a username change', async () => {
         const result = await service.editUser(1, { username: 'new-username' });
 
         expect(result).toBe(user);
-        expect(userUpdateService.applyUserUpdate).toHaveBeenCalledWith(user, {
+        expect(mocks.userUpdateService.applyUserUpdate).toHaveBeenCalledWith(user, {
           username: 'new-username',
         });
       });
@@ -349,7 +316,7 @@ describe('AdminService', () => {
       it('applies an email change', async () => {
         await service.editUser(1, { email: 'new-email@example.com' });
 
-        expect(userUpdateService.applyUserUpdate).toHaveBeenCalledWith(user, {
+        expect(mocks.userUpdateService.applyUserUpdate).toHaveBeenCalledWith(user, {
           email: 'new-email@example.com',
         });
       });
@@ -357,7 +324,7 @@ describe('AdminService', () => {
       it('applies a password change', async () => {
         await service.editUser(1, { newPassword: 'brand-new-password' });
 
-        expect(userUpdateService.applyUserUpdate).toHaveBeenCalledWith(user, {
+        expect(mocks.userUpdateService.applyUserUpdate).toHaveBeenCalledWith(user, {
           newPassword: 'brand-new-password',
         });
       });
@@ -365,7 +332,7 @@ describe('AdminService', () => {
       it('checks availability excluding the target user itself', async () => {
         await service.editUser(1, { username: 'new-username', email: 'new-email@example.com' });
 
-        expect(authService.assertAvailableForUpdate).toHaveBeenCalledWith(
+        expect(mocks.authService.assertAvailableForUpdate).toHaveBeenCalledWith(
           1,
           'new-username',
           'new-email@example.com',
@@ -375,7 +342,7 @@ describe('AdminService', () => {
       it('does not treat the value the user already has as a duplicate (self-exclusion)', async () => {
         await service.editUser(1, { username: 'darthjee', email: 'darthjee@example.com' });
 
-        expect(authService.assertAvailableForUpdate).toHaveBeenCalledWith(1, undefined, undefined);
+        expect(mocks.authService.assertAvailableForUpdate).toHaveBeenCalledWith(1, undefined, undefined);
       });
 
       it('works identically when the target user is the calling admin', async () => {
@@ -387,8 +354,8 @@ describe('AdminService', () => {
 
     describe('when the new username is already taken by another user', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(user);
-        authService.assertAvailableForUpdate.mockRejectedValue(
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
+        mocks.authService.assertAvailableForUpdate.mockRejectedValue(
           new ConflictException('Username already in use'),
         );
       });
@@ -398,14 +365,14 @@ describe('AdminService', () => {
           service.editUser(1, { username: 'taken-username' }),
         ).rejects.toThrow(new ConflictException('Username already in use'));
 
-        expect(userUpdateService.applyUserUpdate).not.toHaveBeenCalled();
+        expect(mocks.userUpdateService.applyUserUpdate).not.toHaveBeenCalled();
       });
     });
 
     describe('when the new email is already taken by another user', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(user);
-        authService.assertAvailableForUpdate.mockRejectedValue(
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
+        mocks.authService.assertAvailableForUpdate.mockRejectedValue(
           new ConflictException('Email already in use'),
         );
       });
@@ -415,7 +382,7 @@ describe('AdminService', () => {
           service.editUser(1, { email: 'taken@example.com' }),
         ).rejects.toThrow(new ConflictException('Email already in use'));
 
-        expect(userUpdateService.applyUserUpdate).not.toHaveBeenCalled();
+        expect(mocks.userUpdateService.applyUserUpdate).not.toHaveBeenCalled();
       });
     });
 
@@ -423,30 +390,26 @@ describe('AdminService', () => {
       let storedRow: User;
 
       beforeEach(() => {
-        storedRow = { id: 1, username: 'darthjee', email: 'darthjee@example.com', status: UserStatus.APPROVED } as User;
+        storedRow = userRow();
         // Every read returns a fresh copy of the row (as a real DB read would); right after the
         // edit's first load, a concurrent deny commits on the stored row.
-        userRepository.findOneBy.mockImplementationOnce(async () => {
+        mocks.userRepository.findOneBy.mockImplementationOnce(async () => {
           const loaded = { ...storedRow };
           storedRow.status = UserStatus.DENIED;
 
           return loaded;
         });
-        userRepository.findOneBy.mockImplementation(async () => ({ ...storedRow }));
-        userRepository.update.mockImplementation(async (_id, columns) => {
+        mocks.userRepository.findOneBy.mockImplementation(async () => ({ ...storedRow }));
+        mocks.userRepository.update.mockImplementation(async (_id, columns) => {
           Object.assign(storedRow, columns);
 
           return { affected: 1 };
         });
 
-        service = new AdminService(
-          userRepository as never,
-          authService as unknown as AuthService,
-          passwordResetService as unknown as PasswordResetService,
-          mailService as unknown as MailService,
-          new UserUpdateService(userRepository as never),
-          tokenService as unknown as TokenService,
-        );
+        ({ service } = buildAdminService({
+          userRepository: mocks.userRepository,
+          userUpdateService: new UserUpdateService(mocks.userRepository as never),
+        }));
       });
 
       it('keeps the user denied while applying the admin edit', async () => {
@@ -461,13 +424,13 @@ describe('AdminService', () => {
       it('rejects with BadRequestException without loading the user', async () => {
         await expect(service.editUser(1, {})).rejects.toThrow(BadRequestException);
 
-        expect(userRepository.findOneBy).not.toHaveBeenCalled();
+        expect(mocks.userRepository.findOneBy).not.toHaveBeenCalled();
       });
     });
 
     describe('when the user does not exist', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(null);
+        mocks.userRepository.findOneBy.mockResolvedValue(null);
       });
 
       it('rejects with NotFoundException', async () => {
