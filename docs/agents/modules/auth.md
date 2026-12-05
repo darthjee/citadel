@@ -364,14 +364,16 @@ The user-approval and session-gate behavior is covered by `auth/tests/session.se
 with `auth/tests/support/in-memory-session-lookup.ts` (`InMemorySessionLookup`), backed by the
 in-memory repositories.
 
-- `auth/tests/auth.service.spec.ts` — unit specs, mocked repositories, port of the old
+- `auth/tests/auth.service.*.spec.ts` — unit specs (one file per `AuthService` method, built via
+  `buildAuthService`), mocked repositories, port of the old
   `Authenticator_spec.js`/`Registrar_spec.js` coverage plus the JWT/refresh/logout behavior.
 - `auth/tests/auth.controller.e2e-spec.ts` — e2e specs via `supertest` against a real
   `INestApplication` with in-memory fake repositories (see `architecture/backend.md`'s Testing
   section): login flow, refresh-token rotation (including replay/expiry rejection), logout, and
   the global `JwtGuard` (public routes, missing/invalid/valid access token) against two
   throwaway controllers defined in the spec itself.
-- `auth/tests/admin.service.spec.ts` — unit specs, mocked repositories: `searchUsers`
+- `auth/tests/admin.service.*.spec.ts` — unit specs (one file per `AdminService` method, built via
+  `buildAdminService`), mocked repositories: `searchUsers`
   with/without a query, `generateRecoveryLink`/`sendRecoveryEmail` user-found/not-found paths,
   and the mail `sent`/`skipped`/throwing outcomes for `sendRecoveryEmail`.
 - `auth/tests/support/in-memory-repo.ts` — the single shared in-memory fake TypeORM repository
