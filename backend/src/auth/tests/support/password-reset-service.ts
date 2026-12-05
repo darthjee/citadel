@@ -1,0 +1,59 @@
+import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { repoMock, RepoMock } from './repo.js';
+import { PasswordResetToken } from '../../entities/password-reset-token.entity.js';
+import { User } from '../../entities/user.entity.js';
+import { PasswordResetService } from '../../password-reset.service.js';
+
+export type PasswordResetServiceHarness = {
+  userRepository: RepoMock<User>;
+  passwordResetTokenRepository: RepoMock<PasswordResetToken>;
+  eventEmitter: { emit: jest.Mock };
+  configService: { get: jest.Mock };
+  logger: { info: jest.Mock; debug: jest.Mock; warn: jest.Mock; error: jest.Mock };
+};
+
+// The fake `ConfigService` only knows the frontend base URL; any other key resolves its default.
+function fakeConfigService(): { get: jest.Mock } {
+  return {
+    get: jest.fn((key: string, defaultValue?: unknown) => {
+      if (key === 'FRONTEND_BASE_URL') {
+        return 'http://localhost:3000';
+      }
+
+      return defaultValue;
+    }),
+  };
+}
+
+function defaultMocks(): PasswordResetServiceHarness {
+  return {
+    userRepository: repoMock<User>(),
+    passwordResetTokenRepository: repoMock<PasswordResetToken>(),
+    eventEmitter: { emit: jest.fn() },
+    configService: fakeConfigService(),
+    logger: { info: jest.fn(), debug: jest.fn(), warn: jest.fn(), error: jest.fn() },
+  };
+}
+
+/**
+ * Builds a `PasswordResetService` over fresh test doubles. Registers no jest
+ * hooks: call it from the spec's own `beforeEach`.
+ *
+ * @param {Partial<PasswordResetServiceHarness>} overrides - Doubles replacing the defaults (shallow merge).
+ * @returns {{ service: PasswordResetService, mocks: PasswordResetServiceHarness }} The service and the doubles it was built with.
+ */
+export function buildPasswordResetService(
+  overrides: Partial<PasswordResetServiceHarness> = {},
+): { service: PasswordResetService; mocks: PasswordResetServiceHarness } {
+  const mocks = { ...defaultMocks(), ...overrides };
+  const service = new PasswordResetService(
+    mocks.userRepository as never,
+    mocks.passwordResetTokenRepository as never,
+    mocks.eventEmitter as unknown as EventEmitter2,
+    mocks.configService as unknown as ConfigService,
+    mocks.logger as never,
+  );
+
+  return { service, mocks };
+}
