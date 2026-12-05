@@ -31,7 +31,13 @@ export const EXTRA_USERS = ['org_owner', 'org_admin', 'org_user'];
 // One-time setup registers and logs in six users (bcrypt-heavy).
 export const TODO_SETUP_TIMEOUT_MS = 90_000;
 
-type Method = 'get' | 'post' | 'patch' | 'delete';
+// The owner contexts the CRUD and cache-header specs run in: `[label, orgId]` (`null` = personal).
+export const CONTEXTS: Array<[string, number | null]> = [
+  ['personal', null],
+  ['organization', ALICE_ORG],
+];
+
+type Method ='get' | 'post' | 'patch' | 'delete';
 
 type InMemoryRepo<T extends { id?: number }> = ReturnType<typeof createInMemoryRepo<T>>;
 
