@@ -1,103 +1,43 @@
-import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
-  HttpException,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
+import { BadRequestException, ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import { IsNull } from 'typeorm';
 import { ErrorCodes } from '../../core/error-codes.js';
 import { AuthService, USER_DENIED_MESSAGE } from '../auth.service.js';
-import { RefreshToken, RevokedReason } from '../entities/refresh-token.entity.js';
+import { RevokedReason } from '../entities/refresh-token.entity.js';
 import { User, UserStatus } from '../entities/user.entity.js';
-import { PasswordResetService } from '../password-reset.service.js';
-import { TokenService } from '../token.service.js';
 import { UserApprovalConfig } from '../user-approval.config.js';
-import { repoMock, RepoMock } from './repo-mock.test-support.js';
+import {
+  ACTIVE_REFRESH_TOKEN,
+  deniedUserRow,
+  expiredRefreshToken,
+  pendingUserRow,
+  registrationBody,
+  revokedRefreshToken,
+  userRow,
+} from './support/auth-fixtures.js';
+import { AuthServiceHarness, buildAuthService } from './support/auth-service.js';
+import { expectHttpError, expectUnauthorized } from './support/expectations.js';
 
 describe('AuthService', () => {
-  let userRepository: RepoMock<User>;
-  let refreshTokenRepository: RepoMock<RefreshToken>;
-  let tokenService: {
-    issueTokens: jest.Mock;
-    rotateTokens: jest.Mock;
-    hashToken: jest.Mock;
-    revokeToken: jest.Mock;
-    revokeUserTokens: jest.Mock;
-  };
-  let eventEmitter: { emit: jest.Mock };
-  let passwordResetService: { recover: jest.Mock; resetPassword: jest.Mock };
-  let userApprovalConfig: UserApprovalConfig;
   let service: AuthService;
+  let mocks: AuthServiceHarness;
 
-  function buildService(): AuthService {
-    return new AuthService(
-      userRepository as never,
-      refreshTokenRepository as never,
-      tokenService as unknown as TokenService,
-      eventEmitter as unknown as EventEmitter2,
-      passwordResetService as unknown as PasswordResetService,
-      userApprovalConfig,
-    );
-  }
-
-  const activeToken = { id: 10, userId: 1, revokedAt: null, expiresAt: new Date(Date.now() + 60_000) };
-
-  function stubExpiredRefreshToken(): void {
-    refreshTokenRepository.findOneBy.mockResolvedValue({
-      ...activeToken,
-      expiresAt: new Date(Date.now() - 1000),
-    });
-  }
-
-  function stubRevokedRefreshToken(revokedReason: RevokedReason = RevokedReason.ROTATED): void {
-    refreshTokenRepository.findOneBy.mockResolvedValue({ ...activeToken, revokedAt: new Date(), revokedReason });
-  }
+  const activeToken = { ...ACTIVE_REFRESH_TOKEN };
 
   beforeEach(() => {
-    userRepository = repoMock<User>();
-    refreshTokenRepository = repoMock<RefreshToken>();
-    tokenService = {
-      issueTokens: jest.fn(async (user: User) => ({
-        user,
-        accessToken: 'signed-access-token',
-        refreshToken: 'new-refresh-token',
-      })),
-      rotateTokens: jest.fn(async (user: User) => ({
-        user,
-        accessToken: 'signed-access-token',
-        refreshToken: 'new-refresh-token',
-      })),
-      hashToken: jest.fn((token: string) => `hashed:${token}`),
-      revokeToken: jest.fn(async () => undefined),
-      revokeUserTokens: jest.fn(async () => undefined),
-    };
-    eventEmitter = { emit: jest.fn() };
-    passwordResetService = { recover: jest.fn(), resetPassword: jest.fn() };
-    userApprovalConfig = new UserApprovalConfig(false);
-
-    service = buildService();
+    ({ service, mocks } = buildAuthService());
   });
 
   describe('login', () => {
     let user: User;
 
     beforeEach(async () => {
-      user = {
-        id: 1,
-        username: 'darthjee',
-        email: 'darthjee@example.com',
-        passwordDigest: await bcrypt.hash('correct-password', 4),
-        isAdmin: false,
-        status: UserStatus.APPROVED,
-      } as User;
+      user = userRow({ passwordDigest: await bcrypt.hash('correct-password', 4) });
     });
 
     describe('when the username exists and the password matches', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(user);
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
       });
 
       it('resolves with the user and a signed access token', async () => {
@@ -110,70 +50,68 @@ describe('AuthService', () => {
       it('looks the user up by username', async () => {
         await service.login({ username: 'darthjee', password: 'correct-password' });
 
-        expect(userRepository.findOneBy).toHaveBeenCalledWith({ username: 'darthjee' });
+        expect(mocks.userRepository.findOneBy).toHaveBeenCalledWith({ username: 'darthjee' });
       });
 
       it('delegates session minting to TokenService with the authenticated user', async () => {
         await service.login({ username: 'darthjee', password: 'correct-password' });
 
-        expect(tokenService.issueTokens).toHaveBeenCalledWith(user);
+        expect(mocks.tokenService.issueTokens).toHaveBeenCalledWith(user);
       });
     });
 
     describe('when the password is wrong', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(user);
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
       });
 
       it('rejects with UnauthorizedException', async () => {
-        await expect(
+        await expectUnauthorized(
           service.login({ username: 'darthjee', password: 'wrong-password' }),
-        ).rejects.toThrow(new UnauthorizedException('Invalid username or password'));
+          'Invalid username or password',
+        );
       });
 
       it('does not mint a session', async () => {
-        await expect(
-          service.login({ username: 'darthjee', password: 'wrong-password' }),
-        ).rejects.toThrow(UnauthorizedException);
+        await expectUnauthorized(service.login({ username: 'darthjee', password: 'wrong-password' }));
 
-        expect(tokenService.issueTokens).not.toHaveBeenCalled();
+        expect(mocks.tokenService.issueTokens).not.toHaveBeenCalled();
       });
     });
 
     describe('when the username is unknown', () => {
       beforeEach(() => {
-        userRepository.findOneBy.mockResolvedValue(null);
+        mocks.userRepository.findOneBy.mockResolvedValue(null);
       });
 
       it('rejects with UnauthorizedException', async () => {
-        await expect(
+        await expectUnauthorized(
           service.login({ username: 'nobody', password: 'whatever' }),
-        ).rejects.toThrow(new UnauthorizedException('Invalid username or password'));
+          'Invalid username or password',
+        );
       });
     });
 
     describe('when the user is denied', () => {
       beforeEach(() => {
         user.status = UserStatus.DENIED;
-        userRepository.findOneBy.mockResolvedValue(user);
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
       });
 
       it('answers a wrong password with the same 401 as an unknown user', async () => {
-        await expect(
+        await expectUnauthorized(
           service.login({ username: 'darthjee', password: 'wrong-password' }),
-        ).rejects.toThrow(new UnauthorizedException('Invalid username or password'));
+          'Invalid username or password',
+        );
       });
 
       it('answers the correct password with 403 USER_DENIED', async () => {
-        const error = await service
-          .login({ username: 'darthjee', password: 'correct-password' })
-          .catch((caught: unknown) => caught);
-
-        expect(error).toBeInstanceOf(ForbiddenException);
-        expect((error as HttpException).getResponse()).toEqual({
-          code: ErrorCodes.USER_DENIED,
-          message: 'This account has been denied access',
-        });
+        await expectHttpError(
+          service.login({ username: 'darthjee', password: 'correct-password' }),
+          403,
+          ErrorCodes.USER_DENIED,
+          'This account has been denied access',
+        );
         expect(USER_DENIED_MESSAGE).toBe('This account has been denied access');
       });
 
@@ -182,20 +120,20 @@ describe('AuthService', () => {
           service.login({ username: 'darthjee', password: 'correct-password' }),
         ).rejects.toThrow(ForbiddenException);
 
-        expect(tokenService.issueTokens).not.toHaveBeenCalled();
+        expect(mocks.tokenService.issueTokens).not.toHaveBeenCalled();
       });
     });
 
     describe('when the user is pending', () => {
       beforeEach(() => {
         user.status = UserStatus.PENDING;
-        userRepository.findOneBy.mockResolvedValue(user);
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
       });
 
       it('mints a normal session', async () => {
         const result = await service.login({ username: 'darthjee', password: 'correct-password' });
 
-        expect(tokenService.issueTokens).toHaveBeenCalledWith(user);
+        expect(mocks.tokenService.issueTokens).toHaveBeenCalledWith(user);
         expect(result.accessToken).toBe('signed-access-token');
       });
     });
@@ -210,22 +148,18 @@ describe('AuthService', () => {
 
       await service.recover(dto);
 
-      expect(passwordResetService.recover).toHaveBeenCalledWith(dto);
+      expect(mocks.passwordResetService.recover).toHaveBeenCalledWith(dto);
     });
   });
 
   describe('register', () => {
     describe('when the account is created successfully', () => {
       beforeEach(() => {
-        userRepository.findOne.mockResolvedValue(null);
+        mocks.userRepository.findOne.mockResolvedValue(null);
       });
 
       it('resolves with the created user and a signed access token', async () => {
-        const result = await service.register({
-          username: 'darthjee',
-          email: 'darthjee@example.com',
-          password: 'my-password',
-        });
+        const result = await service.register(registrationBody());
 
         expect(result.user).toEqual(
           expect.objectContaining({ username: 'darthjee', email: 'darthjee@example.com' }),
@@ -234,53 +168,41 @@ describe('AuthService', () => {
       });
 
       it('delegates session minting to TokenService with the created user', async () => {
-        await service.register({
-          username: 'darthjee',
-          email: 'darthjee@example.com',
-          password: 'my-password',
-        });
+        await service.register(registrationBody());
 
-        expect(tokenService.issueTokens).toHaveBeenCalledWith(
+        expect(mocks.tokenService.issueTokens).toHaveBeenCalledWith(
           expect.objectContaining({ username: 'darthjee', isAdmin: false }),
         );
       });
 
       it('creates the user with a hashed password digest', async () => {
-        await service.register({
-          username: 'darthjee',
-          email: 'darthjee@example.com',
-          password: 'my-password',
-        });
+        await service.register(registrationBody());
 
-        const { passwordDigest } = userRepository.create.mock.calls[0][0];
+        const { passwordDigest } = mocks.userRepository.create.mock.calls[0][0];
 
         expect(passwordDigest).not.toBe('my-password');
         await expect(bcrypt.compare('my-password', passwordDigest)).resolves.toBe(true);
       });
 
       it('stores the user as approved when approval is not required', async () => {
-        await service.register({ username: 'darthjee', email: 'darthjee@example.com', password: 'my-password' });
+        await service.register(registrationBody());
 
-        expect(userRepository.create.mock.calls[0][0].status).toBe(UserStatus.APPROVED);
+        expect(mocks.userRepository.create.mock.calls[0][0].status).toBe(UserStatus.APPROVED);
       });
 
       it('stores the user as pending when approval is required', async () => {
-        userApprovalConfig = new UserApprovalConfig(true);
-        service = buildService();
+        const approvalRequired = buildAuthService({ userApprovalConfig: new UserApprovalConfig(true) });
+        approvalRequired.mocks.userRepository.findOne.mockResolvedValue(null);
 
-        await service.register({ username: 'darthjee', email: 'darthjee@example.com', password: 'my-password' });
+        await approvalRequired.service.register(registrationBody());
 
-        expect(userRepository.create.mock.calls[0][0].status).toBe(UserStatus.PENDING);
+        expect(approvalRequired.mocks.userRepository.create.mock.calls[0][0].status).toBe(UserStatus.PENDING);
       });
 
       it('emits a user.registered event with the created user', async () => {
-        const result = await service.register({
-          username: 'darthjee',
-          email: 'darthjee@example.com',
-          password: 'my-password',
-        });
+        const result = await service.register(registrationBody());
 
-        expect(eventEmitter.emit).toHaveBeenCalledWith(
+        expect(mocks.eventEmitter.emit).toHaveBeenCalledWith(
           'user.registered',
           expect.objectContaining({
             userId: result.user.id,
@@ -293,37 +215,31 @@ describe('AuthService', () => {
 
     describe('when the username is already taken', () => {
       beforeEach(() => {
-        userRepository.findOne.mockResolvedValue({ username: 'darthjee', email: 'other@example.com' });
+        mocks.userRepository.findOne.mockResolvedValue({ username: 'darthjee', email: 'other@example.com' });
       });
 
       it('rejects with a 409 ConflictException carrying USERNAME_TAKEN', async () => {
-        const error = await service
-          .register({ username: 'darthjee', email: 'darthjee@example.com', password: 'my-password' })
-          .catch((caught: unknown) => caught);
-
-        expect(error).toBeInstanceOf(ConflictException);
-        expect((error as HttpException).getResponse()).toEqual({
-          code: ErrorCodes.USERNAME_TAKEN,
-          message: 'username is not available',
-        });
+        await expectHttpError(
+          service.register(registrationBody()),
+          409,
+          ErrorCodes.USERNAME_TAKEN,
+          'username is not available',
+        );
       });
     });
 
     describe('when the email is already taken', () => {
       beforeEach(() => {
-        userRepository.findOne.mockResolvedValue({ username: 'someone-else', email: 'darthjee@example.com' });
+        mocks.userRepository.findOne.mockResolvedValue({ username: 'someone-else', email: 'darthjee@example.com' });
       });
 
       it('rejects with a 409 ConflictException carrying EMAIL_TAKEN', async () => {
-        const error = await service
-          .register({ username: 'darthjee', email: 'darthjee@example.com', password: 'my-password' })
-          .catch((caught: unknown) => caught);
-
-        expect(error).toBeInstanceOf(ConflictException);
-        expect((error as HttpException).getResponse()).toEqual({
-          code: ErrorCodes.EMAIL_TAKEN,
-          message: 'email is not available',
-        });
+        await expectHttpError(
+          service.register(registrationBody()),
+          409,
+          ErrorCodes.EMAIL_TAKEN,
+          'email is not available',
+        );
       });
     });
   });
@@ -331,7 +247,7 @@ describe('AuthService', () => {
   describe('assertAvailableForUpdate', () => {
     describe('when every value is available', () => {
       beforeEach(() => {
-        userRepository.findOne.mockResolvedValue(null);
+        mocks.userRepository.findOne.mockResolvedValue(null);
       });
 
       it('resolves', async () => {
@@ -344,69 +260,57 @@ describe('AuthService', () => {
       ['email', 'Email already in use', ErrorCodes.EMAIL_TAKEN, [undefined, 'taken@example.com']],
     ] as const)('when the %s is taken by another user', (_field, message, code, [username, email]) => {
       beforeEach(() => {
-        userRepository.findOne.mockResolvedValue({ id: 2 });
+        mocks.userRepository.findOne.mockResolvedValue({ id: 2 });
       });
 
       it(`rejects with a 409 ConflictException carrying ${code}`, async () => {
-        const error = await service.assertAvailableForUpdate(1, username, email).catch((caught: unknown) => caught);
-
-        expect(error).toBeInstanceOf(ConflictException);
-        expect((error as HttpException).getStatus()).toBe(409);
-        expect((error as HttpException).getResponse()).toEqual({ code, message });
+        await expectHttpError(service.assertAvailableForUpdate(1, username, email), 409, code, message);
       });
     });
   });
 
   describe('refresh', () => {
-    const user = {
-      id: 1,
-      username: 'darthjee',
-      email: 'darthjee@example.com',
-      isAdmin: false,
-      status: UserStatus.APPROVED,
-    } as User;
+    const user = userRow();
 
     describe('when the active token belongs to a pending user', () => {
-      const pending = { ...user, status: UserStatus.PENDING } as User;
+      const pending = pendingUserRow();
 
       beforeEach(() => {
-        refreshTokenRepository.findOneBy.mockResolvedValue(activeToken);
-        userRepository.findOneBy.mockResolvedValue(pending);
+        mocks.refreshTokenRepository.findOneBy.mockResolvedValue(activeToken);
+        mocks.userRepository.findOneBy.mockResolvedValue(pending);
       });
 
       it('rotates normally', async () => {
         await service.refresh('a-refresh-token');
 
-        expect(tokenService.rotateTokens).toHaveBeenCalledWith(pending, activeToken);
-        expect(tokenService.revokeToken).not.toHaveBeenCalled();
+        expect(mocks.tokenService.rotateTokens).toHaveBeenCalledWith(pending, activeToken);
+        expect(mocks.tokenService.revokeToken).not.toHaveBeenCalled();
       });
     });
 
     describe('when the active token belongs to a denied user', () => {
       beforeEach(() => {
-        refreshTokenRepository.findOneBy.mockResolvedValue(activeToken);
-        userRepository.findOneBy.mockResolvedValue({ ...user, status: UserStatus.DENIED });
+        mocks.refreshTokenRepository.findOneBy.mockResolvedValue(activeToken);
+        mocks.userRepository.findOneBy.mockResolvedValue(deniedUserRow());
       });
 
       it('rejects with a plain 401', async () => {
-        await expect(service.refresh('a-refresh-token')).rejects.toThrow(
-          new UnauthorizedException('Invalid or expired refresh token'),
-        );
+        await expectUnauthorized(service.refresh('a-refresh-token'), 'Invalid or expired refresh token');
       });
 
       it('revokes only the presented token, with admin_denied, without replay detection', async () => {
-        await expect(service.refresh('a-refresh-token')).rejects.toThrow(UnauthorizedException);
+        await expectUnauthorized(service.refresh('a-refresh-token'));
 
-        expect(tokenService.revokeToken).toHaveBeenCalledWith(activeToken.id, RevokedReason.ADMIN_DENIED);
-        expect(tokenService.revokeUserTokens).not.toHaveBeenCalled();
-        expect(tokenService.rotateTokens).not.toHaveBeenCalled();
+        expect(mocks.tokenService.revokeToken).toHaveBeenCalledWith(activeToken.id, RevokedReason.ADMIN_DENIED);
+        expect(mocks.tokenService.revokeUserTokens).not.toHaveBeenCalled();
+        expect(mocks.tokenService.rotateTokens).not.toHaveBeenCalled();
       });
     });
 
     describe('when the refresh token is active', () => {
       beforeEach(() => {
-        refreshTokenRepository.findOneBy.mockResolvedValue(activeToken);
-        userRepository.findOneBy.mockResolvedValue(user);
+        mocks.refreshTokenRepository.findOneBy.mockResolvedValue(activeToken);
+        mocks.userRepository.findOneBy.mockResolvedValue(user);
       });
 
       it('resolves with the rotated token pair', async () => {
@@ -420,65 +324,59 @@ describe('AuthService', () => {
       it('delegates the atomic rotation to TokenService with the reloaded user and the presented row', async () => {
         await service.refresh('a-refresh-token');
 
-        expect(tokenService.rotateTokens).toHaveBeenCalledWith(user, activeToken);
-        expect(tokenService.issueTokens).not.toHaveBeenCalled();
-        expect(tokenService.revokeUserTokens).not.toHaveBeenCalled();
+        expect(mocks.tokenService.rotateTokens).toHaveBeenCalledWith(user, activeToken);
+        expect(mocks.tokenService.issueTokens).not.toHaveBeenCalled();
+        expect(mocks.tokenService.revokeUserTokens).not.toHaveBeenCalled();
       });
 
       it('propagates a lost rotation race as 401', async () => {
-        tokenService.rotateTokens.mockRejectedValue(new UnauthorizedException('Invalid or expired refresh token'));
-
-        await expect(service.refresh('a-refresh-token')).rejects.toThrow(
+        mocks.tokenService.rotateTokens.mockRejectedValue(
           new UnauthorizedException('Invalid or expired refresh token'),
         );
+
+        await expectUnauthorized(service.refresh('a-refresh-token'), 'Invalid or expired refresh token');
       });
     });
 
     describe('when the token user no longer exists', () => {
       beforeEach(() => {
-        refreshTokenRepository.findOneBy.mockResolvedValue(activeToken);
-        userRepository.findOneBy.mockResolvedValue(null);
+        mocks.refreshTokenRepository.findOneBy.mockResolvedValue(activeToken);
+        mocks.userRepository.findOneBy.mockResolvedValue(null);
       });
 
       it('rejects with UnauthorizedException without rotating', async () => {
-        await expect(service.refresh('a-refresh-token')).rejects.toThrow(
-          new UnauthorizedException('Invalid refresh token'),
-        );
-        expect(tokenService.rotateTokens).not.toHaveBeenCalled();
+        await expectUnauthorized(service.refresh('a-refresh-token'), 'Invalid refresh token');
+        expect(mocks.tokenService.rotateTokens).not.toHaveBeenCalled();
       });
     });
 
     describe('when the refresh token is unknown', () => {
       beforeEach(() => {
-        refreshTokenRepository.findOneBy.mockResolvedValue(null);
+        mocks.refreshTokenRepository.findOneBy.mockResolvedValue(null);
       });
 
       it('rejects with UnauthorizedException', async () => {
-        await expect(service.refresh('unknown-token')).rejects.toThrow(
-          new UnauthorizedException('Invalid or expired refresh token'),
-        );
+        await expectUnauthorized(service.refresh('unknown-token'), 'Invalid or expired refresh token');
       });
     });
 
     describe('when the refresh token was already rotated', () => {
       beforeEach(() => {
-        stubRevokedRefreshToken();
+        mocks.refreshTokenRepository.findOneBy.mockResolvedValue(revokedRefreshToken());
       });
 
       it('rejects with UnauthorizedException, preventing replay', async () => {
-        await expect(service.refresh('reused-token')).rejects.toThrow(
-          new UnauthorizedException('Invalid or expired refresh token'),
-        );
+        await expectUnauthorized(service.refresh('reused-token'), 'Invalid or expired refresh token');
       });
 
       it('treats the replay as a compromise signal, revoking every active token with replay_detected', async () => {
-        await expect(service.refresh('reused-token')).rejects.toThrow(UnauthorizedException);
+        await expectUnauthorized(service.refresh('reused-token'));
 
-        expect(tokenService.revokeUserTokens).toHaveBeenCalledWith(
+        expect(mocks.tokenService.revokeUserTokens).toHaveBeenCalledWith(
           activeToken.userId,
           RevokedReason.REPLAY_DETECTED,
         );
-        expect(tokenService.rotateTokens).not.toHaveBeenCalled();
+        expect(mocks.tokenService.rotateTokens).not.toHaveBeenCalled();
       });
     });
 
@@ -491,52 +389,44 @@ describe('AuthService', () => {
       'when the refresh token was revoked with %s',
       (reason) => {
         beforeEach(() => {
-          stubRevokedRefreshToken(reason);
+          mocks.refreshTokenRepository.findOneBy.mockResolvedValue(revokedRefreshToken(reason));
         });
 
         it('rejects with a plain 401, without replay detection', async () => {
-          await expect(service.refresh('revoked-token')).rejects.toThrow(
-            new UnauthorizedException('Invalid or expired refresh token'),
-          );
-          expect(tokenService.revokeUserTokens).not.toHaveBeenCalled();
-          expect(tokenService.rotateTokens).not.toHaveBeenCalled();
+          await expectUnauthorized(service.refresh('revoked-token'), 'Invalid or expired refresh token');
+          expect(mocks.tokenService.revokeUserTokens).not.toHaveBeenCalled();
+          expect(mocks.tokenService.rotateTokens).not.toHaveBeenCalled();
         });
       },
     );
 
     describe('when an expired refresh token was rotated', () => {
       beforeEach(() => {
-        refreshTokenRepository.findOneBy.mockResolvedValue({
-          ...activeToken,
-          expiresAt: new Date(Date.now() - 1000),
-          revokedAt: new Date(),
-          revokedReason: RevokedReason.ROTATED,
+        mocks.refreshTokenRepository.findOneBy.mockResolvedValue({
+          ...revokedRefreshToken(RevokedReason.ROTATED),
+          expiresAt: expiredRefreshToken().expiresAt,
         });
       });
 
       it('rejects with 401 before the revocation check, without replay detection', async () => {
-        await expect(service.refresh('old-rotated-token')).rejects.toThrow(
-          new UnauthorizedException('Invalid or expired refresh token'),
-        );
-        expect(tokenService.revokeUserTokens).not.toHaveBeenCalled();
+        await expectUnauthorized(service.refresh('old-rotated-token'), 'Invalid or expired refresh token');
+        expect(mocks.tokenService.revokeUserTokens).not.toHaveBeenCalled();
       });
     });
 
     describe('when the refresh token has expired', () => {
       beforeEach(() => {
-        stubExpiredRefreshToken();
+        mocks.refreshTokenRepository.findOneBy.mockResolvedValue(expiredRefreshToken());
       });
 
       it('rejects with UnauthorizedException', async () => {
-        await expect(service.refresh('expired-token')).rejects.toThrow(
-          new UnauthorizedException('Invalid or expired refresh token'),
-        );
+        await expectUnauthorized(service.refresh('expired-token'), 'Invalid or expired refresh token');
       });
 
       it('does not treat plain expiry as a compromise signal, leaving the token family untouched', async () => {
-        await expect(service.refresh('expired-token')).rejects.toThrow(UnauthorizedException);
+        await expectUnauthorized(service.refresh('expired-token'));
 
-        expect(tokenService.revokeUserTokens).not.toHaveBeenCalled();
+        expect(mocks.tokenService.revokeUserTokens).not.toHaveBeenCalled();
       });
     });
   });
@@ -549,23 +439,23 @@ describe('AuthService', () => {
       ['a rotated (stale)', { revokedAt: new Date(), revokedReason: RevokedReason.ROTATED }],
       ['an expired', { expiresAt: new Date(Date.now() - 1000) }],
     ])('revokes every active row of %s token\'s session with logout', async (_label, state) => {
-      refreshTokenRepository.findOneBy.mockResolvedValue({ ...activeToken, sessionUuid, ...state });
+      mocks.refreshTokenRepository.findOneBy.mockResolvedValue({ ...activeToken, sessionUuid, ...state });
 
       await service.logout('a-refresh-token');
 
-      expect(refreshTokenRepository.findOneBy).toHaveBeenCalledWith({ tokenHash: 'hashed:a-refresh-token' });
-      expect(refreshTokenRepository.update).toHaveBeenCalledWith(
+      expect(mocks.refreshTokenRepository.findOneBy).toHaveBeenCalledWith({ tokenHash: 'hashed:a-refresh-token' });
+      expect(mocks.refreshTokenRepository.update).toHaveBeenCalledWith(
         { userId: activeToken.userId, sessionUuid, revokedAt: IsNull() },
         { revokedAt: expect.any(Date), revokedReason: RevokedReason.LOGOUT },
       );
     });
 
     it('does nothing for an unknown token', async () => {
-      refreshTokenRepository.findOneBy.mockResolvedValue(null);
+      mocks.refreshTokenRepository.findOneBy.mockResolvedValue(null);
 
       await expect(service.logout('unknown-token')).resolves.toBeUndefined();
 
-      expect(refreshTokenRepository.update).not.toHaveBeenCalled();
+      expect(mocks.refreshTokenRepository.update).not.toHaveBeenCalled();
     });
   });
 
@@ -576,19 +466,19 @@ describe('AuthService', () => {
   describe('resetPassword', () => {
     describe('when the token is valid', () => {
       beforeEach(() => {
-        passwordResetService.resetPassword.mockResolvedValue(1);
+        mocks.passwordResetService.resetPassword.mockResolvedValue(1);
       });
 
       it('revokes only the active refresh tokens of that user, with password_reset', async () => {
         await service.resetPassword({ token: 'a-token', password: 'new-password' });
 
-        expect(tokenService.revokeUserTokens).toHaveBeenCalledWith(1, RevokedReason.PASSWORD_RESET);
+        expect(mocks.tokenService.revokeUserTokens).toHaveBeenCalledWith(1, RevokedReason.PASSWORD_RESET);
       });
     });
 
     describe('when the token is rejected', () => {
       beforeEach(() => {
-        passwordResetService.resetPassword.mockRejectedValue(
+        mocks.passwordResetService.resetPassword.mockRejectedValue(
           new BadRequestException('Invalid or expired token'),
         );
       });
@@ -604,7 +494,7 @@ describe('AuthService', () => {
           service.resetPassword({ token: 'bad-token', password: 'new-password' }),
         ).rejects.toThrow(BadRequestException);
 
-        expect(tokenService.revokeUserTokens).not.toHaveBeenCalled();
+        expect(mocks.tokenService.revokeUserTokens).not.toHaveBeenCalled();
       });
     });
   });
