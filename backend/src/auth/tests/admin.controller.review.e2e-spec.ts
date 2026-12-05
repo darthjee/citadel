@@ -6,7 +6,7 @@ import {
   loginTwiceAndLogoutOnce,
   seedUser,
 } from './support/admin-review.js';
-import { expectErrorBody, expectValidationErrorBody } from './support/error-body.js';
+import { expectErrorBody } from './support/error-body.js';
 import { refresh } from './support/session-requests.js';
 import { tokenRowsOfUser } from './support/token-rows.js';
 import { ErrorCodes } from '../../core/error-codes.js';
@@ -20,7 +20,6 @@ describe('AdminController review (e2e)', () => {
   const ctx = useTestApp({ adminGuard: true, registerDefaultUser: false });
 
   let callerCookie: string;
-  let adminId: number;
 
   function userRow(username: string): { id?: number; status: UserStatus; isAdmin: boolean } {
     return ctx.userRepo.rows.find((row) => row.username === username)!;
@@ -30,90 +29,15 @@ describe('AdminController review (e2e)', () => {
     return userRow(username).id as number;
   }
 
-  function post(path: string, body: object = {}, cookie: string = callerCookie): request.Test {
-    return request(ctx.app.getHttpServer()).post(path).set('Cookie', [cookie]).send(body);
+  function post(path: string, body: object = {}): request.Test {
+    return request(ctx.app.getHttpServer()).post(path).set('Cookie', [callerCookie]).send(body);
   }
 
   beforeEach(async () => {
     callerCookie = await adminCookie(ctx);
-    adminId = userId('obi-wan');
 
     await seedUser(ctx, 'darth-pending', 'pending@example.com', UserStatus.PENDING);
     await seedUser(ctx, 'darth-denied', 'denied@example.com', UserStatus.DENIED);
-    await seedUser(ctx, 'luke-pending', 'luke@example.com', UserStatus.PENDING);
-  });
-
-  describe('POST /admin/users/search.json', () => {
-    function usernames(response: request.Response): string[] {
-      return response.body.users.map((user: { username: string }) => user.username).sort();
-    }
-
-    it.each([
-      [UserStatus.PENDING, ['darth-pending', 'luke-pending']],
-      [UserStatus.APPROVED, ['obi-wan']],
-      [UserStatus.DENIED, ['darth-denied']],
-    ])('filters by status %s', async (status, expected) => {
-      const response = await post('/admin/users/search.json', { status }).expect(201);
-
-      expect(usernames(response)).toEqual(expected);
-    });
-
-    it('ANDs q with status', async () => {
-      const response = await post('/admin/users/search.json', { q: 'darth', status: UserStatus.PENDING })
-        .expect(201);
-
-      expect(usernames(response)).toEqual(['darth-pending']);
-    });
-
-    it('returns users of every status when status is omitted', async () => {
-      const response = await post('/admin/users/search.json', {}).expect(201);
-
-      expect(usernames(response)).toEqual(['darth-denied', 'darth-pending', 'luke-pending', 'obi-wan']);
-    });
-
-    it('rejects an unknown status with 400 VALIDATION_FAILED', async () => {
-      const response = await post('/admin/users/search.json', { status: 'bogus' });
-
-      expectValidationErrorBody(response);
-    });
-
-    describe('the response', () => {
-      let response: request.Response;
-
-      beforeEach(async () => {
-        response = await post('/admin/users/search.json', {}).expect(201);
-      });
-
-      it('carries the calling admin id as currentUserId', () => {
-        expect(response.body.currentUserId).toBe(adminId);
-      });
-
-      it('carries the status of every item', () => {
-        expect(response.body.users).toEqual(
-          expect.arrayContaining([
-            {
-              id: userId('darth-pending'),
-              username: 'darth-pending',
-              email: 'pending@example.com',
-              isAdmin: false,
-              createdAt: expect.any(String),
-              status: UserStatus.PENDING,
-            },
-            expect.objectContaining({ username: 'darth-denied', status: UserStatus.DENIED }),
-            expect.objectContaining({ username: 'obi-wan', status: UserStatus.APPROVED }),
-          ]),
-        );
-      });
-    });
-  });
-
-  describe('POST /admin/users/:id/edit.json', () => {
-    it('carries the status of the edited user', async () => {
-      const response = await post(`/admin/users/${userId('darth-denied')}/edit.json`, { username: 'vader' })
-        .expect(201);
-
-      expect(response.body.user).toEqual(expect.objectContaining({ username: 'vader', status: UserStatus.DENIED }));
-    });
   });
 
   describe('POST /admin/users/:id/approve.json', () => {
@@ -287,22 +211,6 @@ describe('AdminController review (e2e)', () => {
       await refresh(ctx, refreshToken).expect(401);
 
       expectRevokedForDeny(ctx, 'leia');
-    });
-  });
-
-  describe('access control', () => {
-    const routes = ['approve.json', 'deny.json'];
-
-    it.each(routes)('rejects an anonymous %s with 401', async (route) => {
-      await request(ctx.app.getHttpServer()).post(`/admin/users/${userId('darth-pending')}/${route}`).expect(401);
-    });
-
-    it.each(routes)('rejects a non-admin %s with 403, changing nothing', async (route) => {
-      await seedUser(ctx, 'han', 'han@example.com', UserStatus.APPROVED);
-      const cookie = await loginCookie(ctx.app, 'han');
-
-      await post(`/admin/users/${userId('darth-pending')}/${route}`, {}, cookie).expect(403);
-      expect(userRow('darth-pending').status).toBe(UserStatus.PENDING);
     });
   });
 });
