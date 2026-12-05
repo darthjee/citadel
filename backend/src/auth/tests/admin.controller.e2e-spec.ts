@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { loginCookie, registerUser, useTestApp } from './auth.controller.e2e-test-support.js';
-import { expectErrorBody } from './support/error-body.js';
+import { seedUser } from './support/admin-review.js';
+import { expectErrorBody, expectValidationErrorBody } from './support/error-body.js';
 import { ErrorCodes } from '../../core/error-codes.js';
 import { UserStatus } from '../entities/user.entity.js';
 
@@ -159,6 +160,92 @@ describe('AdminController (e2e)', () => {
         expect(response.body.users).toHaveLength(1);
         expect(response.body.users[0]).toEqual(expect.objectContaining({ username: 'darthjee' }));
       });
+
+      describe('by status', () => {
+        function search(body: object): request.Test {
+          return request(ctx.app.getHttpServer())
+            .post('/admin/users/search.json')
+            .set('Cookie', [adminCookie])
+            .send(body);
+        }
+
+        function usernames(response: request.Response): string[] {
+          return response.body.users.map((user: { username: string }) => user.username).sort();
+        }
+
+        function userId(username: string): number {
+          return ctx.userRepo.rows.find((row) => row.username === username)!.id as number;
+        }
+
+        beforeEach(async () => {
+          await seedUser(ctx, 'darth-pending', 'pending@example.com', UserStatus.PENDING);
+          await seedUser(ctx, 'darth-denied', 'denied@example.com', UserStatus.DENIED);
+          await seedUser(ctx, 'luke-pending', 'luke@example.com', UserStatus.PENDING);
+        });
+
+        it.each([
+          [UserStatus.PENDING, ['darth-pending', 'luke-pending']],
+          [UserStatus.APPROVED, ['darthjee', 'obi-wan']],
+          [UserStatus.DENIED, ['darth-denied']],
+        ])('filters by status %s', async (status, expected) => {
+          const response = await search({ status }).expect(201);
+
+          expect(usernames(response)).toEqual(expected);
+        });
+
+        it('ANDs q with status', async () => {
+          const response = await search({ q: 'darth', status: UserStatus.PENDING }).expect(201);
+
+          expect(usernames(response)).toEqual(['darth-pending']);
+        });
+
+        it('returns users of every status when status is omitted', async () => {
+          const response = await search({}).expect(201);
+
+          expect(usernames(response)).toEqual([
+            'darth-denied',
+            'darth-pending',
+            'darthjee',
+            'luke-pending',
+            'obi-wan',
+          ]);
+        });
+
+        it('rejects an unknown status with 400 VALIDATION_FAILED', async () => {
+          const response = await search({ status: 'bogus' });
+
+          expectValidationErrorBody(response);
+        });
+
+        describe('the response', () => {
+          let response: request.Response;
+
+          beforeEach(async () => {
+            response = await search({}).expect(201);
+          });
+
+          it('carries the calling admin id as currentUserId', () => {
+            expect(response.body.currentUserId).toBe(userId('obi-wan'));
+          });
+
+          it('carries the status of every item', () => {
+            expect(response.body.users).toEqual(
+              expect.arrayContaining([
+                {
+                  id: userId('darth-pending'),
+                  username: 'darth-pending',
+                  email: 'pending@example.com',
+                  isAdmin: false,
+                  createdAt: expect.any(String),
+                  status: UserStatus.PENDING,
+                },
+                expect.objectContaining({ username: 'darth-denied', status: UserStatus.DENIED }),
+                expect.objectContaining({ username: 'obi-wan', status: UserStatus.APPROVED }),
+              ]),
+            );
+          });
+        });
+      });
     });
 
     describe('POST /admin/users/:id/recovery-link.json', () => {
@@ -251,6 +338,19 @@ describe('AdminController (e2e)', () => {
         it('sets the X-Skip-Cache header', () => {
           expect(response.headers['x-skip-cache']).toBe('true');
         });
+      });
+
+      it('carries the status of the edited user', async () => {
+        await seedUser(ctx, 'darth-denied', 'denied@example.com', UserStatus.DENIED);
+        const deniedId = ctx.userRepo.rows.find((row) => row.username === 'darth-denied')!.id;
+
+        const response = await request(ctx.app.getHttpServer())
+          .post(`/admin/users/${deniedId}/edit.json`)
+          .set('Cookie', [adminCookie])
+          .send({ username: 'vader' })
+          .expect(201);
+
+        expect(response.body.user).toEqual(expect.objectContaining({ username: 'vader', status: UserStatus.DENIED }));
       });
 
       it('responds 404 for an unknown user id', async () => {
