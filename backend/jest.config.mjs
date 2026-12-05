@@ -49,8 +49,18 @@ const config = {
     '!app.module.ts',
     '!mail/mail.module.ts',
     '!database/**',
+    // Test code (specs, `*.test-support.ts` files, `tests/support/` modules
+    // and fixtures) lives under `tests/` folders and is not production source,
+    // so it stays out of the coverage denominator. A production folder must
+    // therefore never be named `tests`.
+    '!**/tests/**',
   ],
   coverageDirectory: '../coverage',
+  // The first four are Jest's defaults, which setting this key replaces. `lcov`
+  // must stay because CI uploads `coverage/lcov.info` to Codacy.
+  // `json-summary` produces `coverage/coverage-summary.json` for before/after
+  // comparisons.
+  coverageReporters: ['clover', 'json', 'lcov', 'text', 'json-summary'],
 };
 
 export default config;
