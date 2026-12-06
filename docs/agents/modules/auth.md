@@ -33,7 +33,7 @@ Login, register, status, refresh, recover/reset and the device-authorization pol
 differently for `pending` and `denied` users (for example `403 USER_DENIED` on a denied user's
 correct-password login, or `{ loggedIn: false, isAdmin: false, status: "pending" }` from
 `status.json`) — see [User approval](auth/user-approval.md#what-each-endpoint-does-per-status)
-and [Auth routes](../backend/routes/auth.md).
+and [Auth routes](../backend/routes/auth/classic-endpoints.md).
 
 ### Admin tool routes (`AdminController`, `/admin` prefix)
 
@@ -248,7 +248,7 @@ token), `requestIp`/`requestUserAgent` (captured at creation), `approvedByUserId
 
 ### Device-authorization routes
 
-Same compact-table convention as "Routes" above — see [Auth routes](../backend/routes/auth.md)
+Same compact-table convention as "Routes" above — see [Auth routes](../backend/routes/auth/device-authorization-endpoints.md)
 for the full per-endpoint reference. Unlike the four classic routes, only `create`/`poll` are
 `@Public()`; `mine`/`authorize`/`deny` require the default `JwtGuard` (the first non-admin
 authenticated routes in the codebase), with the caller's own user id read from `req.user.sub`.

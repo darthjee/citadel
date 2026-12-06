@@ -48,6 +48,12 @@ full file before loading it. For a bare link-only table of contents instead, see
   under `backend/routes/` ([auth.md](backend/routes/auth.md),
   [admin.md](backend/routes/admin.md), [orgs.md](backend/routes/orgs.md) and
   [todo.md](backend/routes/todo.md)), complementing the entity/event-focused `modules/` pages.
+  - **[Auth routes](backend/routes/auth.md)** — Hub for `/auth/*.json`: controllers/services
+    intro and source-file map, with parts for the
+    [classic endpoints](backend/routes/auth/classic-endpoints.md),
+    [device-authorization endpoints](backend/routes/auth/device-authorization-endpoints.md),
+    [shared behavior](backend/routes/auth/shared-behavior.md) (gate `401`, error codes, cache
+    policy) and the [access-token cookie](backend/routes/auth/access-token-cookie.md).
   - **[Organization routes](backend/routes/orgs.md)** — `GET`/`POST /orgs.json` and
     `GET`/`PATCH /orgs/:orgId.json`: the five-field organization item, the name rules, strict
     `:orgId` parsing, the `400 → 404 → 403` rename order, uniform errors and cache classes.
