@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { loginAs, useTestApp } from './auth.controller.e2e-test-support.js';
 import { expectErrorBody } from './support/error-body.js';
+import { flushDeferred } from './support/password-reset-service.js';
 import { ErrorCodes } from '../../core/error-codes.js';
 import { hashToken } from '../../core/token-hash.js';
 import { UserStatus } from '../entities/user.entity.js';
@@ -19,6 +20,7 @@ describe('AuthController (e2e)', () => {
           .post('/auth/recover.json')
           .send({ email: 'darthjee@example.com' })
           .expect(200);
+        await flushDeferred();
       });
 
       it('responds 200 { sent: true }', () => {
@@ -44,6 +46,7 @@ describe('AuthController (e2e)', () => {
         .post('/auth/recover.json')
         .send({ email: 'nobody@example.com' })
         .expect(200);
+      await flushDeferred();
 
       expect(ctx.passwordResetTokenRepo.rows).toHaveLength(0);
 
@@ -51,8 +54,34 @@ describe('AuthController (e2e)', () => {
         .post('/auth/recover.json')
         .send({ email: 'darthjee@example.com' })
         .expect(200);
+      await flushDeferred();
 
       expect(ctx.passwordResetTokenRepo.rows).toHaveLength(1);
+    });
+
+    it('still answers 200 { sent: true }, like an unknown email, when the token insert fails', async () => {
+      const saveSpy = jest
+        .spyOn(ctx.passwordResetTokenRepo, 'save')
+        .mockRejectedValue(new Error('insert failed'));
+
+      try {
+        const known = await request(ctx.app.getHttpServer())
+          .post('/auth/recover.json')
+          .send({ email: 'darthjee@example.com' })
+          .expect(200);
+        const unknown = await request(ctx.app.getHttpServer())
+          .post('/auth/recover.json')
+          .send({ email: 'nobody@example.com' })
+          .expect(200);
+        await flushDeferred();
+
+        expect(known.body).toEqual({ sent: true });
+        expect(known.text).toBe(unknown.text);
+        expect(saveSpy).toHaveBeenCalledTimes(1);
+        expect(ctx.passwordResetTokenRepo.rows).toHaveLength(0);
+      } finally {
+        saveSpy.mockRestore();
+      }
     });
   });
 
@@ -209,14 +238,18 @@ describe('AuthController (e2e)', () => {
         .send({ token, password: 'brand-new-password' });
     }
 
-    it('answers recover.json identically for a denied, an unknown and an approved email', async () => {
+    it('answers recover.json identically for a denied, an unknown, a pending and an approved email', async () => {
       const approved = await recover('darthjee@example.com');
+      setStatus(UserStatus.PENDING);
+      const pending = await recover('darthjee@example.com');
       setStatus(UserStatus.DENIED);
       const denied = await recover('darthjee@example.com');
       const unknown = await recover('nobody@example.com');
+      await flushDeferred();
 
       expect(denied.text).toBe(unknown.text);
       expect(denied.text).toBe(approved.text);
+      expect(denied.text).toBe(pending.text);
       expect(denied.body).toEqual({ sent: true });
     });
 
@@ -226,6 +259,7 @@ describe('AuthController (e2e)', () => {
       ctx.app.get(EventEmitter2).on('password-recovery.requested', listener);
 
       await recover('darthjee@example.com');
+      await flushDeferred();
 
       expect(ctx.passwordResetTokenRepo.rows).toHaveLength(0);
       expect(listener).not.toHaveBeenCalled();
