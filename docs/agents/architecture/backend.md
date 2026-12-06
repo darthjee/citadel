@@ -145,7 +145,7 @@ TypeORM CLI (`yarn migration:run`/`migration:revert`), outside Nest's DI contain
 `401`. It checks only `POST`/`PUT`/`PATCH`/`DELETE`, deciding from the `Sec-Fetch-Site` and
 `Origin` headers, and trusts exactly the origins resolved by `buildCorsOptions`
 (`core/cors-config.ts`). Requests with neither header (non-browser clients, supertest e2e
-specs) pass. See [`security.md`](./security.md#csrf) for the decision table and rationale.
+specs) pass. See [`security/csrf.md`](./security/csrf.md) for the decision table and rationale.
 
 ## Health probes
 

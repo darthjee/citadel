@@ -119,7 +119,7 @@ touched, so a second tab's check never logs the first one out. The pending answe
 `approved` / `pending` user: a single-use reset token is minted and the
 `password-recovery.requested` event fires. Unknown email or `denied` user: no token, no event,
 the same log line and the same response. Response time is not equalised (see
-`docs/agents/architecture/security.md`).
+`docs/agents/architecture/security/session-lookup-gate.md`, section `Non-disclosure`).
 
 ## `POST /auth/reset-password.json`
 

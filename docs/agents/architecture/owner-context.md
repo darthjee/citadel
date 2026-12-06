@@ -10,7 +10,7 @@ subtly wrong.
 Organizations themselves (tables, `OrganizationService`, the `/orgs` routes, the frontend) are
 described in [Organizations](../modules/auth/organizations.md). The [Todo module](../modules/todo.md)
 is the live owner-scoped module built on this mechanism. Security rules and the review checklist:
-[Security — Owner-scoped data](./security.md#owner-scoped-data).
+[Security — Owner-scoped data](./security/owner-scoped-data.md).
 
 ## Pieces
 
@@ -239,7 +239,7 @@ holds while at least one owner-scoped controller (todo) exists.
 ### What they cannot catch
 
 These are **semantic** failures; they pass every structural spec and are the
-[review checklist's](./security.md#review-checklist) domain:
+[review checklist's](./security/review-checklist.md) domain:
 
 - a query missing `ownerWhere()` (only the absence of a filter is wrong);
 - a role or owner field read from input (the DTO merely declares a field it should not);

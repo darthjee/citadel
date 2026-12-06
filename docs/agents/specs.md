@@ -65,5 +65,5 @@ Features whose specs were folded into the permanent docs, and where their defini
 | Feature | Folded into |
 |---|---|
 | User approval (optional admin approval of new registrations, plus the session-lookup gate it needs) | [modules/auth/user-approval.md](modules/auth/user-approval.md) |
-| Organizations (domain data owned by a group of users instead of one user) | [modules/auth/organizations.md](modules/auth/organizations.md), [architecture/owner-context.md](architecture/owner-context.md), [architecture/security.md](architecture/security.md), [architecture/caching.md](architecture/caching.md) and [backend/routes/orgs.md](backend/routes/orgs.md) |
+| Organizations (domain data owned by a group of users instead of one user) | [modules/auth/organizations.md](modules/auth/organizations.md), [architecture/owner-context.md](architecture/owner-context.md), [architecture/security/owner-scoped-data.md](architecture/security/owner-scoped-data.md), [architecture/caching.md](architecture/caching.md) and [backend/routes/orgs.md](backend/routes/orgs.md) |
 | Pidgey email provider (a second `EmailMethod` backed by `pidgey-client`) | [modules/pidgey.md](modules/pidgey.md), [modules/mail.md](modules/mail.md), [environment-variables.md](environment-variables.md) and [architecture/modular-pattern.md](architecture/modular-pattern.md) |
