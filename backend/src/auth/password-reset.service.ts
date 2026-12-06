@@ -58,16 +58,19 @@ export class PasswordResetService {
 
   /**
    * Starts a self-service password recovery: when `dto.email` matches an
-   * account, a single-use `PasswordResetToken` is created and a
-   * `password-recovery.requested` event is fired (consumed later by #39).
-   * Never throws and never branches its return value on whether the email
-   * matched — callers must respond identically either way, per the
-   * enumeration-safety contract (see `docs/agents/product.md`). A **denied**
-   * user is treated exactly like an unknown email (same log line, no token,
-   * no event); approved and pending users recover normally.
+   * approved or pending account, a single-use `PasswordResetToken` is
+   * created and a `password-recovery.requested` event is fired — both in a
+   * task deferred with `setImmediate`, i.e. **after** `recover()` resolves.
+   * On the request path every email gets the same work (the user lookup and
+   * a log line), so neither the response nor its timing depends on whether
+   * the email matched, per the enumeration-safety contract (see
+   * `docs/agents/product.md`). A failure inside the deferred task is caught
+   * and logged, never surfaced to the caller. A **denied** user is treated
+   * exactly like an unknown email (same log line, no token, no event).
    * @param {RecoverDto} dto - Carries the email to look up.
-   * @returns {Promise<void>} Resolves once the (possible) token/event have
-   *   been created, whether or not the email matched an account.
+   * @returns {Promise<void>} Resolves once the lookup and log lines are done
+   *   (token issuance, if any, is still pending), whether or not the email
+   *   matched an account.
    */
   async recover(dto: RecoverDto): Promise<void> {
     this.logger.info('password recovery requested', { context: 'PasswordResetService' });
@@ -88,12 +91,9 @@ export class PasswordResetService {
       userId: user.id,
     });
 
-    const { token, resetUrl } = await this.issueToken(user);
-
-    this.eventEmitter.emit(
-      'password-recovery.requested',
-      new PasswordRecoveryRequestedEvent(user.id, token, resetUrl, user.email),
-    );
+    setImmediate(() => {
+      void this.#issueAndNotify(user);
+    });
   }
 
   /**
@@ -158,6 +158,27 @@ export class PasswordResetService {
     await this.passwordResetTokenRepository.update(tokenRow.id, { usedAt: new Date() });
 
     return tokenRow.userId;
+  }
+
+  // Deferred half of `recover()`: mints the token and fires the event. Never
+  // rethrows — it runs detached from the request, so any failure is logged
+  // here (without the email, token, or reset URL) instead of becoming an
+  // unhandled rejection.
+  async #issueAndNotify(user: User): Promise<void> {
+    try {
+      const { token, resetUrl } = await this.issueToken(user);
+
+      this.eventEmitter.emit(
+        'password-recovery.requested',
+        new PasswordRecoveryRequestedEvent(user.id, token, resetUrl, user.email),
+      );
+    } catch (err) {
+      this.logger.error('password recovery token not issued', {
+        context: 'PasswordResetService',
+        userId: user.id,
+        reason: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 
   async #findActiveToken(token: string): Promise<PasswordResetToken> {

@@ -126,8 +126,9 @@ export class AuthService {
    * `PasswordResetService#recover` — see its doc-comment for the
    * enumeration-safety contract this must uphold.
    * @param {RecoverDto} dto - Carries the email to look up.
-   * @returns {Promise<void>} Resolves once the (possible) token/event have
-   *   been created, whether or not the email matched an account.
+   * @returns {Promise<void>} Resolves once the user lookup and log lines are
+   *   done, whether or not the email matched an account — token issuance and
+   *   the event (if any) run in a deferred task afterwards.
    */
   async recover(dto: RecoverDto): Promise<void> {
     return this.passwordResetService.recover(dto);
