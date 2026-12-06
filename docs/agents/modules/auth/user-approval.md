@@ -84,7 +84,7 @@ Related pages, not duplicated here:
 ## What each endpoint does per status
 
 Only these `@Public()` endpoints look at the real status, because the gate does not cover them.
-Full detail in [Auth routes](../../backend/routes/auth.md).
+Full detail in [Auth routes](../../backend/routes/auth/classic-endpoints.md).
 
 | Endpoint | `pending` | `denied` |
 |---|---|---|
