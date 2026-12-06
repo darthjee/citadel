@@ -23,9 +23,11 @@ access-token TTL (for cached reads, see [Per-caller proxy cache](./per-caller-ca
 - Password recovery gives the same response and caller-visible side effects for every status:
   `recover.json` always answers `200 { sent: true }` (a denied user is treated like an unknown
   email), and a denied user's reset token fails with the same `400` as an unknown one, checked
-  before any password hashing. **Response time is not equalised** for `recover.json`: the
-  known-user path inserts a token and fires an event that the unknown/denied path skips. That
-  gap predates the feature; denied simply sits on the unknown side.
+  before any password hashing. `recover.json` also does the same request-path work (the user
+  lookup and a log line) for every status: for an approved/pending user, token issuance and the
+  `password-recovery.requested` event run in a task deferred with `setImmediate`, after the
+  response. So the response time does not depend on whether the email matched, and a failed
+  token insert is only logged server-side; it can never turn the answer into a `500`.
 - The device-authorization poll answers a non-approved requester with the same
   `{ "status": "denied" }` as a request the approver denied. `create` is identical for every
   status.

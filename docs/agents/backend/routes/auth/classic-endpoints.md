@@ -117,9 +117,12 @@ touched, so a second tab's check never logs the first one out. The pending answe
 | HTTP status | `200`, always |
 
 `approved` / `pending` user: a single-use reset token is minted and the
-`password-recovery.requested` event fires. Unknown email or `denied` user: no token, no event,
-the same log line and the same response. Response time is not equalised (see
-`docs/agents/architecture/security/session-lookup-gate.md`, section `Non-disclosure`).
+`password-recovery.requested` event fires, both in a deferred task that runs just after the
+response. Unknown email or `denied` user: no token, no event, the same log line and the same
+response. The request path does the same work (user lookup and log line) for every email, so the
+response time does not reveal whether it matched. A failed token insert is logged and still
+answers `200 { sent: true }` (see `docs/agents/architecture/security/session-lookup-gate.md`,
+section `Non-disclosure`).
 
 ## `POST /auth/reset-password.json`
 
