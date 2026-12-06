@@ -1,6 +1,6 @@
 # Project Instructions
 
-_Last updated: 2026-09-29_
+_Last updated: 2026-12-06_
 
 Citadel Placeholder is a template for web applications: a NestJS backend and a React/Vite frontend, served
 together through the Tent reverse proxy. It ships a ready-made lightweight account layer
@@ -108,7 +108,7 @@ All project documentation lives under [`docs/agents/`](docs/agents/):
 | [Folder Structure](docs/agents/folder-structure.md) | Top-level directory layout and the role of each folder. |
 | [Flow](docs/agents/flow.md) | Stub: the generic login flow; each derived project adds its own request/data flow. |
 | [Architecture](docs/agents/architecture.md) | Hub page linking to per-area architecture pages (`proxy`, `frontend`, `infra`, `backend`) plus the cross-cutting modular-pattern page. |
-| [Contributing](docs/agents/contributing.md) | Commit guidelines, PR standards, code organization, and refactoring rules. |
+| [Contributing](docs/agents/contributing.md) | Commit guidelines, PR standards, code organization, agent-doc size ceiling, and refactoring rules. |
 | [Product Definitions](docs/agents/product.md) | Stub — template-level decisions plus sections each derived project fills in. Consult before planning any issue that introduces new entities. |
 | [External Tooling](docs/agents/external.md) | Hub linking full usage guides for external, project-agnostic tools (Tent, Navi, navi-hey-client). |
 | [Cache Warmer](docs/agents/cache-warmer.md) | Navi setup for warming the proxy cache after release (CI and local); used by the `cache` agent. |

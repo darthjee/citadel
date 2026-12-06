@@ -55,7 +55,8 @@ full file before loading it. For a bare link-only table of contents instead, see
 ## Conventions
 
 - **[Contributing](contributing.md)** — Commit guidelines (atomic, no unrelated changes,
-  separate refactors) and PR standards (descriptive summary, description files when needed).
+  separate refactors), PR standards (descriptive summary, description files when needed) and
+  the 300-line ceiling for agent docs, with how to split a larger one.
 - **[Product Definitions](product.md)** — Template-level decisions (login/session, admin
   tooling, mail, env-driven config, user-or-organization ownership) plus empty sections for the
   derived project's entities, roles and editing rules. Read it before planning any issue that introduces new

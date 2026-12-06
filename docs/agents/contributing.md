@@ -41,6 +41,7 @@ A PR is considered complete when:
   - Functions and methods should be small and do exactly one thing.
   - This requirement applies primarily to source code. For specs/tests, refactor only if there
     is excessive duplication.
+- Docs under `docs/agents/` stay within the ceiling described in [Documentation](#documentation).
 
 ### CI Checks
 
@@ -95,6 +96,37 @@ opening a PR.
   with a matching spec file name (e.g. `AppSpec.js`).
 - See `architecture/frontend.md` for the full component architecture and conventions once one
   exists beyond the placeholder shell.
+
+## Documentation
+
+Agents read `docs/agents/` one file at a time, so the cost of a task depends on the size of the
+doc it opens. Keep docs small enough to read cheaply.
+
+- **Ceiling:** every file under `docs/agents/` (including `external/` and `specs/`) should stay
+  under 300 lines (`wc -l`). `issues/` and `plans/` are exempt: they are short-lived working
+  files. The ceiling is a best-effort target, measured in lines only and enforced by PR review,
+  with no linter or CI check.
+- **Layout:** a larger doc becomes a hub at the original path plus a sibling folder named after
+  it, with one file per concern and subfolders for areas. The hub holds a purpose paragraph and
+  one summary line per part (a table if bullets would push it over the ceiling). Spec folders keep
+  the layout defined in `specs.md` (a `README.md` index per feature), and existing folders indexed
+  by a `README.md` are not renamed.
+- **Exception:** a part may exceed the ceiling if splitting further would fragment one topic;
+  the PR says why.
+- **Duplicates:** duplicated content gets one canonical home, and the other place links to it.
+- **Growth:** a PR that pushes a doc over 300 lines either splits it, or opens a follow-up issue
+  for the split and links it in the PR description, so a split is not mixed into an unrelated
+  change.
+
+### How to split a doc
+
+- Text moves verbatim; the only changes are heading levels, relative link paths, hub lines, and
+  duplicates replaced by links.
+- The original path stays as the hub. No heading is lost or duplicated.
+- Inbound links and anchors are re-pointed to the part that now holds the section.
+- `AGENTS.md`, `docs/agents/index.md` and `docs/agents/summary.md` are updated where they cover
+  the doc.
+- These checks are done by hand, and the PR says so.
 
 ## Dependency Injection
 
