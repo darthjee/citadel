@@ -57,3 +57,15 @@ export function buildPasswordResetService(
 
   return { service, mocks };
 }
+
+/**
+ * Lets the work `PasswordResetService#recover` defers with `setImmediate`
+ * run to completion. Node drains the microtask queue after each
+ * `setImmediate` callback, so one flush is enough for a resolved `save`
+ * mock and the follow-up `emit` (or the error log) to complete.
+ *
+ * @returns {Promise<void>} Resolves once the deferred work has run.
+ */
+export function flushDeferred(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
+}

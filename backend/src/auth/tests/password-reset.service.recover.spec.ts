@@ -1,6 +1,10 @@
 import { PasswordResetService } from '../password-reset.service.js';
 import { deniedUserRow, pendingUserRow, userRow } from './support/auth-fixtures.js';
-import { buildPasswordResetService, PasswordResetServiceHarness } from './support/password-reset-service.js';
+import {
+  buildPasswordResetService,
+  flushDeferred,
+  PasswordResetServiceHarness,
+} from './support/password-reset-service.js';
 
 describe('PasswordResetService', () => {
   let service: PasswordResetService;
@@ -30,6 +34,7 @@ describe('PasswordResetService', () => {
 
       it('creates a password-reset token hashed for that user', async () => {
         await service.recover({ email: 'darthjee@example.com' });
+        await flushDeferred();
 
         expect(mocks.passwordResetTokenRepository.save).toHaveBeenCalledWith(
           expect.objectContaining({ userId: 1, tokenHash: expect.any(String), usedAt: null }),
@@ -38,6 +43,7 @@ describe('PasswordResetService', () => {
 
       it('emits a password-recovery.requested event with the reset URL', async () => {
         await service.recover({ email: 'darthjee@example.com' });
+        await flushDeferred();
 
         expect(mocks.eventEmitter.emit).toHaveBeenCalledWith(
           'password-recovery.requested',
@@ -52,6 +58,7 @@ describe('PasswordResetService', () => {
 
       it('never persists the plaintext token', async () => {
         await service.recover({ email: 'darthjee@example.com' });
+        await flushDeferred();
 
         const savedTokenHash = mocks.passwordResetTokenRepository.save.mock.calls[0][0].tokenHash;
         const emittedToken = mocks.eventEmitter.emit.mock.calls[0][1].token;
@@ -68,6 +75,72 @@ describe('PasswordResetService', () => {
           userId: 1,
         });
       });
+
+      it('issues no token and emits no event before recover() resolves', async () => {
+        await service.recover({ email: 'darthjee@example.com' });
+
+        expect(mocks.passwordResetTokenRepository.create).not.toHaveBeenCalled();
+        expect(mocks.passwordResetTokenRepository.save).not.toHaveBeenCalled();
+        expect(mocks.eventEmitter.emit).not.toHaveBeenCalled();
+
+        await flushDeferred();
+      });
+
+      it('resolves even when the token insert never completes', async () => {
+        mocks.passwordResetTokenRepository.save.mockReturnValue(new Promise(() => {}));
+
+        await expect(service.recover({ email: 'darthjee@example.com' })).resolves.toBeUndefined();
+
+        await flushDeferred();
+
+        expect(mocks.passwordResetTokenRepository.save).toHaveBeenCalledTimes(1);
+        expect(mocks.eventEmitter.emit).not.toHaveBeenCalled();
+      });
+
+      describe('and the token insert fails', () => {
+        beforeEach(() => {
+          mocks.passwordResetTokenRepository.save.mockRejectedValue(new Error('insert failed'));
+        });
+
+        it('still resolves to undefined', async () => {
+          await expect(service.recover({ email: 'darthjee@example.com' })).resolves.toBeUndefined();
+
+          await flushDeferred();
+        });
+
+        it('logs the failure with the user id and reason only', async () => {
+          await service.recover({ email: 'darthjee@example.com' });
+          await flushDeferred();
+
+          expect(mocks.logger.error).toHaveBeenCalledWith('password recovery token not issued', {
+            context: 'PasswordResetService',
+            userId: 1,
+            reason: 'insert failed',
+          });
+        });
+
+        it('emits no event', async () => {
+          await service.recover({ email: 'darthjee@example.com' });
+          await flushDeferred();
+
+          expect(mocks.eventEmitter.emit).not.toHaveBeenCalled();
+        });
+      });
+
+      describe('and the deferred task throws a non-Error value', () => {
+        it('logs its string form as the reason', async () => {
+          mocks.passwordResetTokenRepository.save.mockRejectedValue('boom');
+
+          await service.recover({ email: 'darthjee@example.com' });
+          await flushDeferred();
+
+          expect(mocks.logger.error).toHaveBeenCalledWith('password recovery token not issued', {
+            context: 'PasswordResetService',
+            userId: 1,
+            reason: 'boom',
+          });
+        });
+      });
     });
 
     describe('when the email does not match an account', () => {
@@ -81,12 +154,14 @@ describe('PasswordResetService', () => {
 
       it('creates no password-reset token', async () => {
         await service.recover({ email: 'nobody@example.com' });
+        await flushDeferred();
 
         expect(mocks.passwordResetTokenRepository.save).not.toHaveBeenCalled();
       });
 
       it('emits no event', async () => {
         await service.recover({ email: 'nobody@example.com' });
+        await flushDeferred();
 
         expect(mocks.eventEmitter.emit).not.toHaveBeenCalled();
       });
@@ -108,6 +183,7 @@ describe('PasswordResetService', () => {
 
       it('creates a token and emits the event, like for an approved account', async () => {
         await service.recover({ email: 'darthjee@example.com' });
+        await flushDeferred();
 
         expect(mocks.passwordResetTokenRepository.save).toHaveBeenCalledTimes(1);
         expect(mocks.eventEmitter.emit).toHaveBeenCalledWith('password-recovery.requested', expect.anything());
@@ -125,6 +201,7 @@ describe('PasswordResetService', () => {
 
       it('creates no password-reset token and emits no event', async () => {
         await service.recover({ email: 'darthjee@example.com' });
+        await flushDeferred();
 
         expect(mocks.passwordResetTokenRepository.save).not.toHaveBeenCalled();
         expect(mocks.eventEmitter.emit).not.toHaveBeenCalled();

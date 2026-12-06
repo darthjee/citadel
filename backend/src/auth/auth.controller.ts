@@ -104,8 +104,9 @@ export class AuthController {
   /**
    * `POST /auth/recover.json`. Always responds `200 { sent: true }`,
    * whether or not `dto.email` matches an account — no status, body, or
-   * timing difference should reveal whether the email is registered (see
-   * `AuthService#recover`).
+   * timing difference reveals whether the email is registered: token
+   * issuance and the recovery email are deferred until after the response
+   * (see `PasswordResetService#recover`).
    * @param {RecoverDto} dto - Carries the email to look up.
    * @returns {Promise<object>} `{ sent: true }`, always `200`.
    */
