@@ -16,7 +16,7 @@ Related pages, not duplicated here:
   `revoked_reason`), the JWT/refresh-token flow and the session-lookup gate.
 - [Auth routes](../../backend/routes/auth.md) — per-endpoint behavior and error codes.
 - [Admin routes](../../backend/routes/admin.md) — search filter, approve, deny.
-- [Security](../../architecture/security.md#session-lookup-gate) — non-disclosure, races,
+- [Security](../../architecture/security/session-lookup-gate.md) — non-disclosure, races,
   accepted risks.
 - [Frontend](../../architecture/frontend.md#user-approval) — pending state, awaiting-approval
   view, admin review UI.

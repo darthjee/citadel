@@ -9,7 +9,7 @@ The owner-context mechanism that owner-scoped modules build on (`OwnerContextGua
 [Owner context](../../architecture/owner-context.md), summarised in
 [Backend architecture](../../architecture/backend.md#owner-context). The
 [Todo module](../todo.md) is the worked example of a user-or-organization-owned module built on it.
-Security rules: [Security — Owner-scoped data](../../architecture/security.md#owner-scoped-data).
+Security rules: [Security — Owner-scoped data](../../architecture/security/owner-scoped-data.md).
 Routes: [routes/orgs.md](../../backend/routes/orgs.md).
 
 ## Design principles

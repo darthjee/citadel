@@ -95,7 +95,7 @@ cross-site requests with `403` based on `Sec-Fetch-Site`/`Origin`. Together with
 `SameSite=Strict` `access_token` cookie, this also blocks login CSRF on the unauthenticated
 routes (`login.json`, `register.json`, `recover.json`, `reset-password.json`, `refresh.json`,
 `status.json`, the device-authorization `create`/`poll`). See
-[`docs/agents/architecture/security.md`](../architecture/security.md#csrf) for the full decision
+[`docs/agents/architecture/security/csrf.md`](../architecture/security/csrf.md) for the full decision
 table, the accepted residual risks and the rules future changes must keep.
 
 ## Entities (`auth_` table prefix)
@@ -225,7 +225,7 @@ the access-token TTL:
 | Admin approve | A pending user's existing access token starts passing |
 
 Cost: one indexed DB lookup per authenticated request, accepted as the price of immediate
-revocation (see [Security](../architecture/security.md#session-lookup-gate)).
+revocation (see [Security](../architecture/security/session-lookup-gate.md)).
 
 ## Device-authorization flow
 
