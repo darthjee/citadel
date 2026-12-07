@@ -10,13 +10,14 @@ device-authorization routes below — `create`/`poll` are `@Public()` for the sa
 `mine`/`authorize`/`deny` require the default `JwtGuard`).
 
 Business logic lives in `AuthService` (`auth/auth.service.ts`) for the classic routes
-(`status.json` in `SessionStatusService`, recover/reset in `PasswordResetService`), and
+(`status.json` in `SessionStatusService`, recover/reset in `PasswordResetService`,
+`account.json` in `AccountService`), and
 `AuthorizationRequestService` (`auth/authorization-request.service.ts`) for the five
 device-authorization routes; both controllers are thin delegation layers.
 
 ## Endpoints
 
-- [Classic endpoints](auth/classic-endpoints.md) — the seven `AuthController` routes: login, register, refresh, logoff, status, recover and reset-password.
+- [Classic endpoints](auth/classic-endpoints.md) — the eight `AuthController` routes: login, register, refresh, logoff, status, recover, reset-password and account.
 - [Device-authorization endpoints](auth/device-authorization-endpoints.md) — the five `AuthorizationRequestController` routes: create, poll, mine, authorize and deny.
 
 ## Shared behavior and cookie
@@ -32,10 +33,17 @@ device-authorization routes; both controllers are thin delegation layers.
 | `auth/auth.service.ts` | Business logic (login, register, refresh, logout, reset delegation) |
 | `auth/session-status.service.ts` | `status.json` answer |
 | `auth/password-reset.service.ts` | Recover / reset-password business logic |
+| `auth/account.service.ts` | `PATCH /auth/account.json` business logic |
+| `auth/account-edit-abuse-guard.service.ts` | Account-edit cool-off lockout |
+| `auth/entities/account-edit-lockout.entity.ts` | `AccountEditLockout` entity (`auth_account_edit_lockouts`) |
+| `auth/user-update.service.ts` | Applies, hashes and persists user field changes (shared with the admin user edit) |
+| `auth/assert-any-field-present.ts` | "At least one field" check |
 | `auth/user-approval.config.ts` | `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` → registration status |
 | `auth/dto/login.dto.ts` | `LoginDto` validation |
 | `auth/dto/register.dto.ts` | `RegisterDto` validation |
 | `auth/dto/refresh-token.dto.ts` | `RefreshTokenDto` validation |
+| `auth/dto/update-account.dto.ts` | `UpdateAccountDto` validation |
+| `auth/dto/user-field-changes.dto.ts` | `UserFieldChangesDto` base (username/email/newPassword) |
 | `auth/authorization-request.controller.ts` | Device-authorization route definitions, cookie/header setup |
 | `auth/authorization-request.service.ts` | Device-authorization business logic (create, poll, listOpenForUser, authorize, deny) |
 | `auth/authorization-request-abuse-guard.service.ts` | Rate-limit/cap/cool-off hardening logic |
