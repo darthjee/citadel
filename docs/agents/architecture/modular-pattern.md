@@ -1,7 +1,7 @@
 # Architecture — Modular Pattern
 
 Cross-cutting rules every backend module — the Auth module today, and any future module (once the data model in `docs/agents/product.md` is decided) — must
-follow. See `docs/agents/architecture/backend.md` for the stack/layout this pattern lives inside, and
+follow. See `docs/agents/architecture/backend/stack.md` and `docs/agents/architecture/backend/source-layout.md` for the stack/layout this pattern lives inside, and
 `docs/agents/modules/auth.md` for a concrete example.
 
 ## Module classification
@@ -42,7 +42,7 @@ Every feature module (`src/<name>/`) follows the same shape:
 
 - `<name>.module.ts` — module definition (imports, providers, exports)
 - `<name>.controller.ts` — thin routes, delegating to the service; every route path ends in
-  `.json` (see `architecture/backend.md`'s "Routing convention")
+  `.json` (see `architecture/backend/validation-and-route-ids.md`'s "Routing convention")
 - `<name>.service.ts` — business logic; constructor-injected repositories/services only
 - `dto/` — request/response DTOs, annotated with `class-validator` decorators
 - `entities/` — TypeORM entities, table names prefixed with the module name (e.g. `auth_users`)
@@ -87,5 +87,5 @@ runs after every `onModuleInit`, that what its configuration needs was registere
 ## Dependency injection only
 
 Classes never read env vars or import global state directly — see
-`docs/agents/contributing.md`'s DI rule and `architecture/backend.md`'s one documented
+`docs/agents/contributing.md`'s DI rule and `architecture/backend/validation-and-route-ids.md`'s one documented
 exception (`src/database/data-source.ts`, consumed standalone by the TypeORM CLI).

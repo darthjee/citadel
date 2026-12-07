@@ -11,7 +11,8 @@ This page is the hub. See the area pages for details:
 - [Proxy](./architecture/proxy.md)
 - [Frontend](./architecture/frontend.md)
 - [Backend](./architecture/backend.md) — NestJS + TypeORM + MySQL stack, layout, build, and
-  testing conventions. The domain data model (see `docs/agents/product.md`) is left to each
+  testing conventions, split into parts (stack, source layout, owned tables, build and data
+  source, guards, error responses, validation and route ids, testing). The domain data model (see `docs/agents/product.md`) is left to each
   project built from this template; Auth, Mail and the owner-scoped Todo example ship with it.
 - [Modular Pattern](./architecture/modular-pattern.md) — the cross-cutting rules (module
   classification, lazy loading, inter-module communication, database strategy) every backend

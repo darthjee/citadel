@@ -78,7 +78,8 @@ opening a PR.
 - **File naming:** `kebab-case.ts` matching the exported class's purpose (e.g.
   `auth.service.ts`, `refresh-token.entity.ts`); specs are `<name>.spec.ts`/`<name>.e2e-spec.ts`
   under the module's `tests/` folder, never colocated next to the source file — see
-  [Architecture — Backend](architecture/backend.md) for the full stack/layout.
+  [Architecture — Backend](architecture/backend.md) for the full stack/layout
+  ([Stack](architecture/backend/stack.md), [Source layout](architecture/backend/source-layout.md)).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend
   (`proxy/dev_configuration/rules/backend.php`) — verify a new route through a live
   `citadel_placeholder_proxy` container, not just by hitting the backend directly, before considering it

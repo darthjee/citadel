@@ -108,7 +108,7 @@ depends only on the body.
   reads need none.
 - **`@StrictBody()`** is the only way an owner-scoped handler takes a body, so unknown fields
   (including `user_id`, `organization_id`, `role`) answer 400 instead of being stripped. See
-  [Body validation](./backend.md#body-validation).
+  [Body validation](./backend/validation-and-route-ids.md#body-validation).
 - **`ownerWhere(scope)`** returns the TypeORM `where` fragment and **always constrains both
   columns**: `{ userId, organizationId: IsNull() }` or `{ userId: IsNull(), organizationId }`.
 - **`ownerSqlWhere(scope, alias)`** is the raw-SQL counterpart, `{ sql, params }`:
