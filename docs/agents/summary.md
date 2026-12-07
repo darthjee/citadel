@@ -28,11 +28,16 @@ full file before loading it. For a bare link-only table of contents instead, see
   - **[User approval](modules/auth/user-approval.md)** — Account statuses (`pending` /
     `approved` / `denied`), the optional `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` flag, admin
     approve/deny, per-endpoint behavior by status and lifecycle edge cases.
-  - **[Organizations](modules/auth/organizations.md)** — Optional organization ownership: the
-    `auth_organizations`/`auth_organization_memberships` tables and their invariants (exactly one
-    owner, held by `OrganizationService` as the only membership writer), the service and its port
-    binding, the response allowlist, the frontend context mechanism (routing, remembered context,
-    switcher, `can()`), current limitations, edge cases and tests.
+  - **[Organizations](modules/auth/organizations.md)** — Hub for optional organization ownership,
+    with parts for the [model and roles](modules/auth/organizations/model-and-roles.md) (design
+    principles, current limitations, terminology), the
+    `auth_organizations`/`auth_organization_memberships` [tables](modules/auth/organizations/tables.md)
+    and their invariants (exactly one owner, held by `OrganizationService` as the only membership
+    writer), the [service](modules/auth/organizations/service.md) with its port binding and
+    response allowlist, the [routes](modules/auth/organizations/routes.md), the
+    [frontend](modules/auth/organizations/frontend.md) context mechanism (routing, remembered
+    context, switcher, `can()`), [edge cases](modules/auth/organizations/edge-cases.md) and
+    [testing](modules/auth/organizations/testing.md).
   - **[Mail](modules/mail.md)** — Always-on, general-purpose transactional email sender. No HTTP
     surface; consumed via the exported `MailService`. `CITADEL_PLACEHOLDER_EMAIL_*` config read once at boot;
     disabled by default (log-and-skip). Templated sends via `sendEmailTemplate`, backed by
