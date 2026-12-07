@@ -16,7 +16,7 @@ frontend (React/Vite) is served alongside it through the Tent proxy (see
 
 1. **Login.** The user logs into Citadel Placeholder (a lightweight, backend-owned account): username/
    password, verified against a bcrypt digest, backed by a JWT `access_token` cookie and a
-   rotating refresh token (see `docs/agents/modules/auth.md`). The frontend's route-independent
+   rotating refresh token (see `docs/agents/modules/auth/jwt-refresh-flow.md`). The frontend's route-independent
    login modal (`LoginModal`) is the single entry point for this — Password/Register/Recover
    modes, plus a device-authorization mode: the user can instead ask an already-logged-in device
    to vouch for their username, and poll until that device approves or denies the request.

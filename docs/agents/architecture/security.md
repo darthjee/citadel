@@ -1,8 +1,9 @@
 # Security
 
 Cross-cutting security posture decisions that span the backend, the Tent proxy and the
-frontend. Per-module details (JWT, refresh tokens, admin authorization) live in
-[`docs/agents/modules/auth.md`](../modules/auth.md).
+frontend. Per-module details live in the [Auth module](../modules/auth.md): the
+[JWT/refresh-token flow](../modules/auth/jwt-refresh-flow.md) and
+[admin authorization](../modules/auth/admin-authorization.md).
 
 ## Parts
 

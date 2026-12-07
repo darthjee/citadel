@@ -6,7 +6,7 @@ every non-`@Public()` request it resolves the token's `sid` claim to an active s
 `isAdmin`) from the DB row. Logout, password reset, replay detection, admin deny and admin
 demotion therefore take effect on the **next request** that reaches the backend, not after the
 access-token TTL (for cached reads, see [Per-caller proxy cache](./per-caller-cache.md)). See
-[Auth → Session-lookup gate](../../modules/auth.md#session-lookup-gate) for the mechanics and
+[Auth → Session-lookup gate](../../modules/auth/session-lookup-gate.md) for the mechanics and
 [User approval](../../modules/auth/user-approval.md) for the status rules.
 
 ## Non-disclosure
