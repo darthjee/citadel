@@ -23,10 +23,10 @@ Under `docs/agents/modules/auth/`. This folder already holds `organizations.md` 
 
 | Part | Original sections |
 |---|---|
-| `routes.md` | `## Routes` (the intro, the classic 5-row route table and the notes after it), `### Organization routes`, and the "Registration also logs in" bullet (see CSRF below) |
+| `routes.md` | `## Routes` (the intro, the classic 5-row route table and the notes after it) and `### Organization routes` |
 | `admin-user-routes.md` | `### Admin tool routes (AdminController, /admin prefix)` |
 | `entities.md` | `## Entities (auth_ table prefix)`, including the `RevokedReason` table |
-| `jwt-refresh-flow.md` | `## JWT/refresh-token flow`, without its `### Session-lookup gate` subsection |
+| `jwt-refresh-flow.md` | `## JWT/refresh-token flow` (including its last bullet, "Registration also logs in"), without its `### Session-lookup gate` subsection |
 | `session-lookup-gate.md` | `### Session-lookup gate` |
 | `device-authorization.md` | `## Device-authorization flow` and all its subsections (entity, routes, status machine, poll-token contract, enumeration safety, hardening limits) |
 | `admin-authorization.md` | `## Admin authorization` |
@@ -35,9 +35,7 @@ Under `docs/agents/modules/auth/`. This folder already holds `organizations.md` 
 
 ### CSRF section
 
-`## CSRF protection` repeats the security doc, which owns the CSRF posture (`docs/agents/architecture/security/csrf.md`, split in #103/#114, so this issue is no longer blocked). Replace the section with a one-line link to `../architecture/security/csrf.md` in the hub, and say so in the PR.
-
-The section ends with a bullet that is not about CSRF: "**Registration also logs in**: `POST /auth/register.json` issues a token pair immediately...". Move it verbatim to `routes.md`, after the notes that follow the route table, so the link replacement drops no text.
+`## CSRF protection` repeats the security doc, which owns the CSRF posture (`docs/agents/architecture/security/csrf.md`, split in #103/#114, so this issue is no longer blocked). Replace the section with a one-line link to `../architecture/security/csrf.md` in the hub, and say so in the PR. The section holds only the CSRF paragraph, so replacing it drops no other text.
 
 ### Inbound references
 
@@ -74,7 +72,7 @@ The comment in `.gitguardian.yaml`, code comments and the `Makefile` keep pointi
 
 - `wc -l` on the hub and every part.
 - Compare the headings before and after: none lost, none duplicated (other than the two exceptions above).
-- `diff` the original body against the concatenated parts with heading levels normalised. The only differences should be link rewrites, the CSRF section and the moved bullet.
+- `diff` the original body against the concatenated parts with heading levels normalised. The only differences should be link rewrites, and the CSRF section.
 - Every relative link in the touched files resolves, including anchors.
 - Grep the repository for `modules/auth.md` and `auth.md#` to find inbound links that were missed.
 - Say in the PR that these checks were done by hand.
