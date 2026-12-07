@@ -15,6 +15,7 @@ import { AccountEditLockout } from './entities/account-edit-lockout.entity.js';
 import { AuthorizationRequest } from './entities/authorization-request.entity.js';
 import { OrganizationMembership } from './entities/organization-membership.entity.js';
 import { Organization } from './entities/organization.entity.js';
+import { PasswordRecoveryRequest } from './entities/password-recovery-request.entity.js';
 import { PasswordResetToken } from './entities/password-reset-token.entity.js';
 import { RefreshToken } from './entities/refresh-token.entity.js';
 import { User } from './entities/user.entity.js';
@@ -51,6 +52,7 @@ import { SESSION_LOOKUP } from '../core/session-lookup.js';
       User,
       RefreshToken,
       PasswordResetToken,
+      PasswordRecoveryRequest,
       AuthorizationRequest,
       AccountEditLockout,
       Organization,

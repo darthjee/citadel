@@ -4,6 +4,7 @@ import { AccountEditLockout } from '../../../auth/entities/account-edit-lockout.
 import { AuthorizationRequest } from '../../../auth/entities/authorization-request.entity.js';
 import { OrganizationMembership } from '../../../auth/entities/organization-membership.entity.js';
 import { Organization } from '../../../auth/entities/organization.entity.js';
+import { PasswordRecoveryRequest } from '../../../auth/entities/password-recovery-request.entity.js';
 import { PasswordResetToken } from '../../../auth/entities/password-reset-token.entity.js';
 import { RefreshToken } from '../../../auth/entities/refresh-token.entity.js';
 import { User } from '../../../auth/entities/user.entity.js';
@@ -26,6 +27,7 @@ import { AuthDropSessions20261018120013 } from '../../migrations/20261018120013-
 import { AuthAddUsersStatus20261019120014 } from '../../migrations/20261019120014-auth-add-users-status.js';
 import { AuthCreateOrganizations20261107120015 } from '../../migrations/20261107120015-auth-create-organizations.js';
 import { TodoCreateListsAndItems20261125120016 } from '../../migrations/20261125120016-todo-create-lists-and-items.js';
+import { AuthCreatePasswordRecoveryRequests20261207120017 } from '../../migrations/20261207120017-auth-create-password-recovery-requests.js';
 
 type MigrationClass = new () => MigrationInterface;
 type MysqlOptions = MysqlConnectionOptions;
@@ -53,6 +55,10 @@ export const MIGRATIONS: ReadonlyArray<{ file: string; migration: MigrationClass
   { file: '20261019120014-auth-add-users-status', migration: AuthAddUsersStatus20261019120014 },
   { file: '20261107120015-auth-create-organizations', migration: AuthCreateOrganizations20261107120015 },
   { file: '20261125120016-todo-create-lists-and-items', migration: TodoCreateListsAndItems20261125120016 },
+  {
+    file: '20261207120017-auth-create-password-recovery-requests',
+    migration: AuthCreatePasswordRecoveryRequests20261207120017,
+  },
 ];
 
 /** Every entity the app maps, so repositories resolve against the test database. */
@@ -61,6 +67,7 @@ export const ENTITIES = [
   AuthorizationRequest,
   Organization,
   OrganizationMembership,
+  PasswordRecoveryRequest,
   PasswordResetToken,
   RefreshToken,
   TodoItem,
