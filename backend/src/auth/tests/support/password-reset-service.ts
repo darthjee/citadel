@@ -3,6 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { repoMock, RepoMock } from './repo.js';
 import { PasswordResetToken } from '../../entities/password-reset-token.entity.js';
 import { User } from '../../entities/user.entity.js';
+import { PasswordRecoveryAbuseGuardService } from '../../password-recovery-abuse-guard.service.js';
 import { PasswordResetService } from '../../password-reset.service.js';
 
 export type PasswordResetServiceHarness = {
@@ -11,6 +12,7 @@ export type PasswordResetServiceHarness = {
   eventEmitter: { emit: jest.Mock };
   configService: { get: jest.Mock };
   logger: { info: jest.Mock; debug: jest.Mock; warn: jest.Mock; error: jest.Mock };
+  abuseGuard: { isOverLimit: jest.Mock; record: jest.Mock };
 };
 
 // The fake `ConfigService` only knows the frontend base URL; any other key resolves its default.
@@ -33,6 +35,7 @@ function defaultMocks(): PasswordResetServiceHarness {
     eventEmitter: { emit: jest.fn() },
     configService: fakeConfigService(),
     logger: { info: jest.fn(), debug: jest.fn(), warn: jest.fn(), error: jest.fn() },
+    abuseGuard: { isOverLimit: jest.fn().mockResolvedValue(false), record: jest.fn() },
   };
 }
 
@@ -53,6 +56,7 @@ export function buildPasswordResetService(
     mocks.eventEmitter as unknown as EventEmitter2,
     mocks.configService as unknown as ConfigService,
     mocks.logger as never,
+    mocks.abuseGuard as unknown as PasswordRecoveryAbuseGuardService,
   );
 
   return { service, mocks };
