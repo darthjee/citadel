@@ -40,6 +40,7 @@ describe('migrations round trip (MySQL)', () => {
       'auth_authorization_requests',
       'auth_organization_memberships',
       'auth_organizations',
+      'auth_password_recovery_requests',
       'auth_password_reset_tokens',
       'auth_refresh_tokens',
       'auth_users',
