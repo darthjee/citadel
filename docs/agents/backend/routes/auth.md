@@ -33,6 +33,8 @@ device-authorization routes; both controllers are thin delegation layers.
 | `auth/auth.service.ts` | Business logic (login, register, refresh, logout, reset delegation) |
 | `auth/session-status.service.ts` | `status.json` answer |
 | `auth/password-reset.service.ts` | Recover / reset-password business logic |
+| `auth/password-recovery-abuse-guard.service.ts` | `recover.json` per-IP/per-email throttle |
+| `auth/entities/password-recovery-request.entity.ts` | `PasswordRecoveryRequest` entity (`auth_password_recovery_requests`) |
 | `auth/account.service.ts` | `PATCH /auth/account.json` business logic |
 | `auth/account-edit-abuse-guard.service.ts` | Account-edit cool-off lockout |
 | `auth/entities/account-edit-lockout.entity.ts` | `AccountEditLockout` entity (`auth_account_edit_lockouts`) |
