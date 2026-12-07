@@ -31,12 +31,12 @@ echo "Next release: $next_release"
 
 # Update README Current Version line
 sed -i '' \
-  "s|\*\*Current Version:\*\* \[[0-9.]*\](https://github.com/darthjee/citadel_placeholder/releases/tag/[0-9.]*)|\*\*Current Version:\*\* [${new_version}](https://github.com/darthjee/citadel_placeholder/releases/tag/${new_version})|" \
+  "s|\*\*Current Version:\*\* \[[0-9.]*\](\(https://github.com/[^/]*/[^/]*\)/releases/tag/[0-9.]*)|\*\*Current Version:\*\* [${new_version}](\1/releases/tag/${new_version})|" \
   "$README"
 
 # Update README Next Release line
 sed -i '' \
-  "s|\*\*Next Release:\*\* \[[0-9.]*\](https://github.com/darthjee/citadel_placeholder/compare/[0-9.]*\.\.\.main)|\*\*Next Release:\*\* [${next_release}](https://github.com/darthjee/citadel_placeholder/compare/${new_version}...main)|" \
+  "s|\*\*Next Release:\*\* \[[0-9.]*\](\(https://github.com/[^/]*/[^/]*\)/compare/[0-9.]*\.\.\.main)|\*\*Next Release:\*\* [${next_release}](\1/compare/${new_version}...main)|" \
   "$README"
 
 # Update frontend/package.json version
