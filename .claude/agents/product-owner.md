@@ -16,7 +16,7 @@ question.
 mail, env-driven config) and the **user-or-organization ownership** the template ships with:
 domain data owned by a user or by an organization, organization roles (`user` < `admin` <
 `owner`) and the owner-context rules (see `docs/agents/architecture/owner-context.md` and
-`docs/agents/modules/auth/organizations.md`). It leaves the project's own domain — entity
+`docs/agents/modules/auth/organizations/model-and-roles.md`). It leaves the project's own domain — entity
 definitions, which ownership kind each module uses, per-action roles, editing rules — to each
 project built from this template.
 

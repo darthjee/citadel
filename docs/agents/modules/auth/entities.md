@@ -36,7 +36,7 @@ Part of the [Auth module](../auth.md).
   (`user` / `admin` / `owner`), created by `20261107120015-auth-create-organizations.ts`. Unlike
   the module's other user references, both membership columns are **real** FKs, `ON DELETE
   RESTRICT`, with a unique `(organization_id, user_id)` index. See
-  [Organizations](organizations.md#tables).
+  [Organizations — Tables](organizations/tables.md).
 
 A dev/manual-testing demo user (`demo`/`citadel-placeholder-demo`) is seeded by
 `database/migrations/20260824120004-auth-seed-demo-user.ts`, gated on `process.env.STAGE !==

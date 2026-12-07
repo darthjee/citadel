@@ -39,7 +39,7 @@ The dependency is inverted through the `ORGANIZATION_MEMBERSHIP_LOOKUP` port, wh
 unique `(organization_id, user_id)` key with no existence pre-check (same cost for an unknown
 organization), never cache between requests and never bypass for the global admin. `AuthModule`
 binds it to `OrganizationService` — see
-[the port binding](../modules/auth/organizations.md#the-port-binding). The guard therefore knows an
+[the port binding](../modules/auth/organizations/service.md#the-port-binding). The guard therefore knows an
 `:orgId` integer and a role, nothing more.
 
 ## The two contexts
@@ -165,7 +165,7 @@ The same matrix is enforced three times, and the three must agree:
 
 The backend applies a change on the next request. The frontend holds the role from
 `GET /orgs.json` until a 403: `ApiClient` emits `permission:forbidden`, and the role is refreshed
-once per burst (see [Organizations — Frontend](../modules/auth/organizations.md#frontend)). Until
+once per burst (see [Organizations — Frontend](../modules/auth/organizations/frontend.md#provider-hooks-and-controllers-componentscommonownercontext)). Until
 then the UI may offer an action the backend refuses: UX lag, not a security hole.
 
 ### Adding an action
