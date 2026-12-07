@@ -77,7 +77,7 @@ optional `/orgs/<id>` prefix; the URL is the only source of the active context.
 (`personal` or `org-<id>`), so switching contexts remounts the page with fresh state. The route
 tables, the organization pages, the context switcher, the malformed-id guard, the remembered
 context, `can()` and the `OwnerContextProvider` are described in
-[Organizations → Frontend](../modules/auth/organizations.md#frontend).
+[Organizations → Frontend](../modules/auth/organizations/frontend.md).
 
 New application views should follow the shape already used above (`components/`, `client/`,
 `utils/`) rather than inventing a new one — see `frontend.md` in `.claude/agents/` for the full
