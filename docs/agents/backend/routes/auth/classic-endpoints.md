@@ -138,3 +138,39 @@ Unknown, used or expired token → `400`. A valid token of a `denied` (or missin
 `400`, checked **before** hashing the new password, and the token is not consumed. Otherwise the
 password is changed, the token marked used, and every active refresh token of the user revoked
 with `password_reset`; a `pending` user stays `pending`.
+
+## `PATCH /auth/account.json`
+
+| Property | Value |
+| --- | --- |
+| Controller | `AuthController` (delegates to `AccountService#updateAccount`) |
+| Auth | Default `JwtGuard` (not `@Public()`) |
+| Request body | `UpdateAccountDto` — `{ currentPassword: string, username?: string, email?: string, newPassword?: string }` |
+| Success response | `{ username, email }` |
+| HTTP status | `200` (default) |
+
+Updates the caller's own username, email and/or password, always confirmed by the current
+password. At least one of `username`, `email` or `newPassword` is required; `newPassword` has a
+minimum of 8 characters. There is no `newPasswordConfirmation`: that check is client-only, as
+for register and reset-password. No cookie is set or changed. The caller's other sessions
+(refresh tokens) are deliberately left active, even on a password change, unlike
+`reset-password.json`. A username or email equal to the caller's current value is not checked
+for availability. A missing or invalid session gets the gate `401` (see
+[Shared behavior](shared-behavior.md)).
+
+| Case | Answer |
+| --- | --- |
+| DTO validation failure (e.g. missing `currentPassword`, `newPassword` shorter than 8) | `400 VALIDATION_FAILED` |
+| None of `username`, `email`, `newPassword` present | `400 BAD_REQUEST` — `At least one of username, email, or newPassword is required` (does not count toward the lockout) |
+| Lockout active | `423 LOCKED` — `Account temporarily locked due to too many failed attempts`, even with the correct password |
+| Wrong current password | `400 BAD_REQUEST` — `Invalid current password` (counts toward the lockout) |
+| Username / email taken by another user | `409 USERNAME_TAKEN` / `EMAIL_TAKEN` — `Username already in use` / `Email already in use` (counts toward the lockout) |
+| Success | `200 { username, email }`; failure counter reset |
+
+**Lockout.** A per-user counter lives in `auth_account_edit_lockouts`. Only a wrong current
+password or a taken username/email counts toward it. After
+`CITADEL_PLACEHOLDER_ACCOUNT_EDIT_MAX_ATTEMPTS` (default `5`) consecutive failures the user is
+locked for `CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCK_MS` (default `300000`, 5 minutes); see
+[Environment variables](../../../environment-variables.md). The lock is checked before the
+password, so guessing right still gets `423`. A success resets the counter. The error codes are
+described in [Error responses](../../../architecture/backend/error-responses.md).
