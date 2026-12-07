@@ -16,9 +16,15 @@ full file before loading it. For a bare link-only table of contents instead, see
 - **[Modules](modules/)** — Per-backend-module documentation (routes, entities, events), one
   file per module (`modules/auth.md`, `modules/mail.md`, `modules/pidgey.md` and `modules/todo.md` today). Read the module's page before
   extending or consuming it.
-  - **[Auth](modules/auth.md)** — Citadel Placeholder's always-on login module: `/auth/*.json` routes, the
-    `auth_` tables, the JWT/refresh-token flow and session-lookup gate, the admin tool routes, and
-    the `user.registered` and `password-recovery.requested` events.
+  - **[Auth](modules/auth.md)** — Hub for Citadel Placeholder's always-on login module, with parts for
+    the [routes](modules/auth/routes.md), [admin user routes](modules/auth/admin-user-routes.md),
+    the `auth_` [entities](modules/auth/entities.md), the
+    [JWT/refresh-token flow](modules/auth/jwt-refresh-flow.md), the
+    [session-lookup gate](modules/auth/session-lookup-gate.md),
+    [device authorization](modules/auth/device-authorization.md),
+    [admin authorization](modules/auth/admin-authorization.md), the `user.registered` and
+    `password-recovery.requested` [events](modules/auth/events.md) and
+    [testing](modules/auth/testing.md).
   - **[User approval](modules/auth/user-approval.md)** — Account statuses (`pending` /
     `approved` / `denied`), the optional `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` flag, admin
     approve/deny, per-endpoint behavior by status and lifecycle edge cases.
