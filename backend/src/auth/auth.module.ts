@@ -22,6 +22,7 @@ import { User } from './entities/user.entity.js';
 import { PasswordRecoveryRequestedListener } from './events/password-recovery-requested.listener.js';
 import { OrganizationController } from './organization.controller.js';
 import { OrganizationService } from './organization.service.js';
+import { PasswordRecoveryAbuseGuardService } from './password-recovery-abuse-guard.service.js';
 import { PasswordResetService } from './password-reset.service.js';
 import { SessionStatusService } from './session-status.service.js';
 import { SessionService } from './session.service.js';
@@ -67,6 +68,7 @@ import { SESSION_LOOKUP } from '../core/session-lookup.js';
     AccountEditAbuseGuardService,
     AdminService,
     PasswordResetService,
+    PasswordRecoveryAbuseGuardService,
     TokenService,
     UserUpdateService,
     AuthorizationRequestService,
