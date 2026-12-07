@@ -114,6 +114,21 @@ describe('PasswordRecoveryAbuseGuardService', () => {
       expect(first.emailHash).toBe(hashToken('foo@x.com'));
       expect(second.emailHash).toBe(first.emailHash);
     });
+
+    it.each([
+      ['precomposed acute accent', 'álice@example.com'],
+      ['precomposed grave accent', 'àlice@example.com'],
+      ['upper-case accented letter', 'ÁLICE@EXAMPLE.COM'],
+      ['decomposed (combining) accent', 'álice@example.com'],
+      ['several accents', 'âlïçé@éxamplé.com'],
+      ['fullwidth letters and at sign', 'ａｌｉｃｅ＠example.com'],
+      ['fullwidth upper-case letters', 'ＡＬＩＣＥ@example.com'],
+      ['padded accented spelling', ' Álice@Example.com '],
+    ])('counts a %s variant under the plain email key', async (_label, variant) => {
+      await guard.isOverLimit(IP, variant);
+
+      expect(countWheres(repository)[1].emailHash).toBe(hashToken('alice@example.com'));
+    });
   });
 
   describe('record', () => {
@@ -123,6 +138,14 @@ describe('PasswordRecoveryAbuseGuardService', () => {
       expect(repository.save).toHaveBeenCalledTimes(1);
       expect(repository.save).toHaveBeenCalledWith({ emailHash: hashToken(EMAIL), requestIp: IP });
       expect(JSON.stringify(repository.save.mock.calls)).not.toContain('xample.com');
+    });
+
+    it('records accented and fullwidth variants under the plain email hash', async () => {
+      await guard.record(IP, 'Álice@example.com');
+      await guard.record(IP, 'ａｌｉｃｅ@example.com');
+
+      expect(repository.save).toHaveBeenNthCalledWith(1, { emailHash: hashToken('alice@example.com'), requestIp: IP });
+      expect(repository.save).toHaveBeenNthCalledWith(2, { emailHash: hashToken('alice@example.com'), requestIp: IP });
     });
   });
 });

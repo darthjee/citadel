@@ -22,8 +22,12 @@ const DEFAULT_PASSWORD_RECOVERY_WINDOW_MS = 900000;
  * only on injected repositories/services — never reads env vars or global state directly (per
  * `docs/agents/contributing.md`'s DI rule).
  *
- * The email is never persisted in plaintext: only the SHA-256 digest of its trimmed,
- * lower-cased form. That normalization applies to counting only — the user lookup is unchanged.
+ * The email is never persisted in plaintext: only the SHA-256 digest of its normalized form.
+ * The normalization mirrors the accent- and case-insensitive `utf8mb4_0900_ai_ci` collation of
+ * `auth_users.email`, so every spelling that resolves to the same user shares one count: Unicode
+ * NFKD decomposition (folding compatibility forms such as fullwidth letters), then stripping
+ * combining marks (accents), then trimming and lower-casing. It applies to counting only — the
+ * user lookup is unchanged.
  */
 @Injectable()
 export class PasswordRecoveryAbuseGuardService {
@@ -78,7 +82,9 @@ export class PasswordRecoveryAbuseGuardService {
   }
 
   #emailHash(email: string): string {
-    return hashToken(email.trim().toLowerCase());
+    const folded = email.normalize('NFKD').replace(/\p{M}/gu, '');
+
+    return hashToken(folded.trim().toLowerCase());
   }
 
   #limit(): number {

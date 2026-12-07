@@ -14,7 +14,7 @@ Each constant gets a comment naming its env var.
   2. Run two counts in parallel with `Promise.all`, never short-circuiting: one by `requestIp: ip` and one by `emailHash: hashEmail(email)`, both with `createdAt: MoreThan(windowStart)`.
   3. Return `ipCount >= limit || emailCount >= limit`.
 - `async record(ip: string, email: string): Promise<void>` saves one row with `{ emailHash, requestIp: ip }`.
-- A private `#emailHash(email)` returns `hashToken(email.trim().toLowerCase())`, using `backend/src/core/token-hash.ts`. Normalizing here applies to counting only. The user lookup does not change.
+- A private `#emailHash(email)` returns `hashToken(email.normalize('NFKD').replace(/\p{M}/gu, '').trim().toLowerCase())`, using `backend/src/core/token-hash.ts`. The NFKD decomposition and combining-mark stripping mirror the accent- and case-insensitive `utf8mb4_0900_ai_ci` collation of `auth_users.email`, so accented and fullwidth spellings that resolve to the same user share one count. Normalizing here applies to counting only. The user lookup does not change.
 - Private `#limit()` and `#windowMs()` read their values with `getNumberConfig`:
   - `#limit()`: `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_LIMIT`
   - `#windowMs()`: `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS`
