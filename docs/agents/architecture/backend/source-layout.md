@@ -1,0 +1,74 @@
+# Architecture — Backend — Source layout
+
+Part of [Architecture — Backend](../backend.md).
+
+## Layout
+
+```
+backend/src/
+├── main.ts                    # boots the app: cookie-parser, global ValidationPipe, PORT
+├── app.module.ts              # root module: ConfigModule, TypeOrmModule, JwtModule (global),
+│                               #   EventEmitterModule, AuthModule, core providers, global
+│                               #   OriginGuard + JwtGuard + OwnerContextGuard + AdminGuard,
+│                               #   CachePolicy/CacheInvalidation interceptors, HttpExceptionFilter
+├── core/                      # Core layer — always resident, independent of any feature module
+│   ├── origin.guard.ts        #   global CanActivate rejecting cross-site mutating requests (CSRF)
+│   ├── jwt.guard.ts           #   global CanActivate verifying the access-token cookie
+│   ├── public.decorator.ts    #   @Public() escape hatch from the JWT guard
+│   ├── admin.guard.ts         #   global CanActivate enforcing @AdminOnly() routes
+│   ├── admin-only.decorator.ts #  @AdminOnly() marker read by AdminGuard
+│   ├── access-token-payload.ts #  shape signed by AuthService / verified by JwtGuard
+│   ├── http-exception.filter.ts #  global APP_FILTER writing the standard error body
+│   ├── error-codes.ts         #   category/specific error codes + status → code mapping
+│   ├── locked.exception.ts    #   423 Locked HttpException
+│   ├── strict-validation.pipe.ts #  @StrictBody(): strict per-parameter body validation (unknown fields → 400)
+│   ├── string-validators.ts   #   trimString / MaxCodePoints / NO_CONTROL_CHARACTERS for DTOs
+│   ├── parse-id.ts            #   parseId / ownerNotFound: strict route id parsing, uniform 404
+│   ├── parse-org-id.ts        #   parseOrgId: strict :orgId parsing (built on parseId)
+│   ├── org-role.ts            #   OrgRole (user < admin < owner), hasMinRole, orgRoleForbidden
+│   ├── owner-context.ts       #   OwnerContext / OwnerScope types, ownerRole, ownerWhere, ownerSqlWhere
+│   ├── owner-context.guard.ts #   global CanActivate resolving request.ownerContext on @OwnerScoped() routes
+│   ├── owner-scoped.decorator.ts #  @OwnerScoped() / @OwnerScopedController(path)
+│   ├── current-owner.decorator.ts #  @CurrentOwner(): injects request.ownerContext
+│   ├── min-org-role.decorator.ts #  @MinOrgRole(role): a route's minimum organization role
+│   ├── organization-membership-lookup.ts # ORGANIZATION_MEMBERSHIP_LOOKUP port (implemented by auth/)
+│   ├── cache-invalidation.decorator.ts #  InvalidatesOwner / InvalidatesPaths / NoCacheInvalidation
+│   ├── cache-invalidation.interceptor.ts # global APP_INTERCEPTOR emitting X-Cache-Invalidate
+│   ├── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader
+│   └── tests/
+├── database/
+│   ├── data-source.ts         # TypeORM DataSource config, read once from env vars (CLI + AppModule)
+│   └── migrations/            # <timestamp>-<module>-<action>.ts
+├── health/
+│   ├── health.controller.ts   # GET /health.json (liveness) + GET /ready.json (readiness) — @Public()
+│   ├── health.service.ts      # readiness checks (database only)
+│   └── tests/
+├── auth/                      # first feature module — see docs/agents/modules/auth.md
+│   ├── auth.module.ts
+│   ├── auth.controller.ts
+│   ├── auth.service.ts
+│   ├── organization.service.ts # organizations + memberships (only membership writer) — see docs/agents/modules/auth/organizations.md
+│   ├── organization.controller.ts # /orgs.json, /orgs/:orgId.json
+│   ├── dto/
+│   ├── entities/
+│   ├── events/
+│   └── tests/
+├── mail/                      # Mail module — always-on, general-purpose transactional email sender, no HTTP surface
+│   ├── mail.module.ts
+│   ├── mail.config.ts
+│   ├── mail.service.ts
+│   ├── mail.method.ts
+│   ├── mail.tokens.ts
+│   ├── render-template.ts
+│   ├── template-registry.ts
+│   ├── templates/            # Filesystem email templates — subject.txt / body.txt / body.html per <name>/
+│   └── tests/
+└── todo/                      # Todo module — always-on, owner-scoped example (lists + items) — see docs/agents/modules/todo.md
+    ├── todo.module.ts
+    ├── todo.controller.ts     # @OwnerScopedController('todo'): /todo/... and /orgs/:orgId/todo/...
+    ├── todo.service.ts        # every rule: owner scoping, uniform 404s, 409 LIST_HAS_ITEMS
+    ├── todo-response.ts       # allowlist serializers
+    ├── dto/
+    ├── entities/
+    └── tests/
+```

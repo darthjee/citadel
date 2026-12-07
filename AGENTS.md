@@ -1,6 +1,6 @@
 # Project Instructions
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-07_
 
 Citadel Placeholder is a template for web applications: a NestJS backend and a React/Vite frontend, served
 together through the Tent reverse proxy. It ships a ready-made lightweight account layer
@@ -86,7 +86,7 @@ docker-compose run --rm citadel_placeholder_tests yarn test
 - Backend source lives under `backend/src/`, one folder per module (e.g. `backend/src/auth/`),
   following the standard module structure (`<name>.module.ts`, `.controller.ts`, `.service.ts`,
   `dto/`, `entities/`, `events/`, `tests/`) — see
-  [Backend Architecture](docs/agents/architecture/backend.md).
+  [Backend Architecture — Source layout](docs/agents/architecture/backend/source-layout.md).
   TypeORM migrations live under `backend/src/database/migrations/`.
 - Frontend JS/JSX lives under `frontend/assets/js/`, specs under `frontend/specs/`.
 - Max 300 lines per file, max complexity 10 (both backend and frontend, ESLint-enforced).

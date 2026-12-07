@@ -27,7 +27,7 @@
 | Subdirectory / File | Description |
 |---|---|
 | `src/main.ts` | Nest app bootstrap (cookie-parser, global `ValidationPipe`, `PORT`) |
-| `src/app.module.ts` | Root module — see `docs/agents/architecture/backend.md` |
+| `src/app.module.ts` | Root module — see `docs/agents/architecture/backend/source-layout.md` |
 | `src/core/` | Core layer: JWT Guard, `@Public()` decorator, cache policy/invalidation, `LazyModuleLoader` wrapper, `tests/` |
 | `src/database/` | TypeORM `DataSource` config + `migrations/` (`<timestamp>-<module>-<action>.ts`) |
 | `src/health/` | `GET /health.json` controller |

@@ -7,7 +7,7 @@ it lives next to the user entity, not inside a domain module.
 The owner-context mechanism that owner-scoped modules build on (`OwnerContextGuard`,
 `@OwnerScopedController`, `@MinOrgRole`, `ownerWhere()`, the roles matrix) is described in
 [Owner context](../../architecture/owner-context.md), summarised in
-[Backend architecture](../../architecture/backend.md#owner-context). The
+[Backend architecture](../../architecture/backend/guards.md#owner-context). The
 [Todo module](../todo.md) is the worked example of a user-or-organization-owned module built on it.
 Security rules: [Security — Owner-scoped data](../../architecture/security/owner-scoped-data.md).
 Routes: [routes/orgs.md](../../backend/routes/orgs.md).

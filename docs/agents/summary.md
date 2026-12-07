@@ -13,6 +13,16 @@ full file before loading it. For a bare link-only table of contents instead, see
 - **[Architecture](architecture.md)** — Hub page splitting the architecture by concern (proxy,
   frontend, backend, modular pattern, infra) to keep agent contexts small. Read the linked area
   page relevant to your task instead of loading everything.
+  - **[Backend architecture](architecture/backend.md)** — Hub for the NestJS + TypeORM + MySQL
+    backend, with parts for the [stack](architecture/backend/stack.md), the annotated
+    [source layout](architecture/backend/source-layout.md), the per-module
+    [owned tables](architecture/backend/owned-tables.md), the
+    [build and data source](architecture/backend/build-and-data-source.md), the global
+    [guards](architecture/backend/guards.md) (CSRF origin, health probes, JWT, admin, owner
+    context), the standard [error responses](architecture/backend/error-responses.md),
+    [validation and route ids](architecture/backend/validation-and-route-ids.md) (`.json`
+    routing, `@StrictBody()`, `parseId`, DI-only) and [testing](architecture/backend/testing.md)
+    (unit, e2e, coverage and MySQL integration specs).
 - **[Modules](modules/)** — Per-backend-module documentation (routes, entities, events), one
   file per module (`modules/auth.md`, `modules/mail.md`, `modules/pidgey.md` and `modules/todo.md` today). Read the module's page before
   extending or consuming it.

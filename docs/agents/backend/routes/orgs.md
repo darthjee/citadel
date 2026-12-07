@@ -86,7 +86,7 @@ guard checks first instead — see
 
 ## Errors
 
-Standard error body ([Error responses](../../architecture/backend.md#error-responses)):
+Standard error body ([Error responses](../../architecture/backend/error-responses.md#error-responses)):
 
 | Status | Code | Message | When |
 |---|---|---|---|
