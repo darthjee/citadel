@@ -126,12 +126,13 @@ export class AuthService {
    * `PasswordResetService#recover` — see its doc-comment for the
    * enumeration-safety contract this must uphold.
    * @param {RecoverDto} dto - Carries the email to look up.
-   * @returns {Promise<void>} Resolves once the user lookup and log lines are
-   *   done, whether or not the email matched an account — token issuance and
-   *   the event (if any) run in a deferred task afterwards.
+   * @param {string} ip - The requesting client's IP, counted by the recovery throttle.
+   * @returns {Promise<void>} Resolves once the throttle check, user lookup and
+   *   log lines are done, whether or not the email matched an account — token
+   *   issuance and the event (if any) run in a deferred task afterwards.
    */
-  async recover(dto: RecoverDto): Promise<void> {
-    return this.passwordResetService.recover(dto);
+  async recover(dto: RecoverDto, ip: string): Promise<void> {
+    return this.passwordResetService.recover(dto, ip);
   }
 
   /**

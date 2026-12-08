@@ -28,6 +28,7 @@ import { AccountEditLockout } from '../../entities/account-edit-lockout.entity.j
 import { AuthorizationRequest } from '../../entities/authorization-request.entity.js';
 import { OrganizationMembership } from '../../entities/organization-membership.entity.js';
 import { Organization } from '../../entities/organization.entity.js';
+import { PasswordRecoveryRequest } from '../../entities/password-recovery-request.entity.js';
 import { PasswordResetToken } from '../../entities/password-reset-token.entity.js';
 import { RefreshToken } from '../../entities/refresh-token.entity.js';
 import { User } from '../../entities/user.entity.js';
@@ -47,6 +48,7 @@ export interface BuildAuthTestAppResult {
   userRepo: ReturnType<typeof createInMemoryRepo<User>>;
   refreshTokenRepo: ReturnType<typeof createInMemoryRepo<RefreshToken>>;
   passwordResetTokenRepo: ReturnType<typeof createInMemoryRepo<PasswordResetToken>>;
+  passwordRecoveryRequestRepo: ReturnType<typeof createInMemoryRepo<PasswordRecoveryRequest>>;
   authorizationRequestRepo: ReturnType<typeof createInMemoryRepo<AuthorizationRequest>>;
   accountEditLockoutRepo: ReturnType<typeof createInMemoryRepo<AccountEditLockout>>;
   organizationRepo: InMemoryOrganizationRepo;
@@ -64,7 +66,7 @@ export interface BuildAuthTestAppResult {
 // `X-Cache-Invalidate`, as under the real `AppModule`),
 // and the `APP_FILTER`/`HttpExceptionFilter` provider (so error responses use
 // the standard error body, as under the real `AppModule`);
-// overrides the `User`, `RefreshToken`, `PasswordResetToken`,
+// overrides the `User`, `RefreshToken`, `PasswordResetToken`, `PasswordRecoveryRequest`,
 // `AuthorizationRequest`, and `AccountEditLockout` repository tokens with fresh
 // `createInMemoryRepo()` instances, and the `Organization`/`OrganizationMembership`
 // tokens with `createInMemoryOrganizationRepos()` (sharing a fake transaction manager); overrides `SESSION_LOOKUP` with an
@@ -104,6 +106,7 @@ export async function buildAuthTestApp({
   const userRepo = createInMemoryRepo<User>();
   const refreshTokenRepo = createInMemoryRepo<RefreshToken>();
   const passwordResetTokenRepo = createInMemoryRepo<PasswordResetToken>();
+  const passwordRecoveryRequestRepo = createInMemoryRepo<PasswordRecoveryRequest>();
   const authorizationRequestRepo = createInMemoryRepo<AuthorizationRequest>();
   const accountEditLockoutRepo = createInMemoryRepo<AccountEditLockout>();
   const { organizationRepo, membershipRepo } = createInMemoryOrganizationRepos();
@@ -134,6 +137,8 @@ export async function buildAuthTestApp({
     .useValue(refreshTokenRepo)
     .overrideProvider(getRepositoryToken(PasswordResetToken))
     .useValue(passwordResetTokenRepo)
+    .overrideProvider(getRepositoryToken(PasswordRecoveryRequest))
+    .useValue(passwordRecoveryRequestRepo)
     .overrideProvider(getRepositoryToken(AuthorizationRequest))
     .useValue(authorizationRequestRepo)
     .overrideProvider(getRepositoryToken(AccountEditLockout))
@@ -171,6 +176,7 @@ export async function buildAuthTestApp({
     userRepo,
     refreshTokenRepo,
     passwordResetTokenRepo,
+    passwordRecoveryRequestRepo,
     authorizationRequestRepo,
     accountEditLockoutRepo,
     organizationRepo,

@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, HttpCode, HttpStatus, Patch, Post, Res } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Patch, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { AccountService } from './account.service.js';
 import { respondWithSession } from './auth-response.js';
 import { AuthService } from './auth.service.js';
@@ -9,6 +9,7 @@ import type { AccessTokenPayload } from '../core/access-token-payload.js';
 import { CacheClass } from '../core/cache-class.js';
 import { NoCacheInvalidation } from '../core/cache-invalidation.decorator.js';
 import { CachePolicy } from '../core/cache-policy.decorator.js';
+import { DEFAULT_TRUSTED_PROXY_HOPS, extractClientRequestInfo } from '../core/client-request.js';
 import { CurrentUser } from '../core/current-user.decorator.js';
 import { Public } from '../core/public.decorator.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -45,7 +46,8 @@ export class AuthController {
   /**
    * @param {AuthService} authService - The Auth module's business logic.
    * @param {ConfigService} configService - Supplies the access-token TTL used
-   *   for the cookie's `maxAge`.
+   *   for the cookie's `maxAge`, and the trusted proxy hop count used to
+   *   resolve the client IP for `recover.json`'s throttling.
    * @param {AccountService} accountService - The self-service "My Account" update flow's business logic.
    * @param {SessionStatusService} sessionStatusService - Answers `status.json`.
    */
@@ -106,15 +108,20 @@ export class AuthController {
    * whether or not `dto.email` matches an account — no status, body, or
    * timing difference reveals whether the email is registered: token
    * issuance and the recovery email are deferred until after the response
-   * (see `PasswordResetService#recover`).
+   * (see `PasswordResetService#recover`). Requests are throttled per
+   * client IP and per email; a throttled request still answers
+   * `200 { sent: true }`, but mints no token and sends no email.
    * @param {RecoverDto} dto - Carries the email to look up.
+   * @param {Request} req - Used to resolve the client IP the throttle counts.
    * @returns {Promise<object>} `{ sent: true }`, always `200`.
    */
   @Public()
   @Post('recover.json')
   @HttpCode(HttpStatus.OK)
-  async recover(@Body() dto: RecoverDto): Promise<object> {
-    await this.authService.recover(dto);
+  async recover(@Body() dto: RecoverDto, @Req() req: Request): Promise<object> {
+    const { ip } = extractClientRequestInfo(req, this.#trustedProxyHops());
+
+    await this.authService.recover(dto, ip);
 
     return { sent: true };
   }
@@ -183,5 +190,9 @@ export class AuthController {
   @Post('status.json')
   async status(@Body() dto: RefreshTokenDto): Promise<object> {
     return this.sessionStatusService.status(dto.refreshToken);
+  }
+
+  #trustedProxyHops(): number {
+    return Number(this.configService.get('CITADEL_PLACEHOLDER_TRUSTED_PROXY_HOPS') ?? DEFAULT_TRUSTED_PROXY_HOPS);
   }
 }

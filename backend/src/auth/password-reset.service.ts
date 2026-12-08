@@ -10,6 +10,7 @@ import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { PasswordResetToken } from './entities/password-reset-token.entity.js';
 import { User, UserStatus } from './entities/user.entity.js';
 import { PasswordRecoveryRequestedEvent } from './events/password-recovery-requested.event.js';
+import { PasswordRecoveryAbuseGuardService } from './password-recovery-abuse-guard.service.js';
 import { LoggerService } from '../core/logger.service.js';
 import { hashToken } from '../core/token-hash.js';
 
@@ -32,6 +33,7 @@ export class PasswordResetService {
   private readonly eventEmitter: EventEmitter2;
   private readonly configService: ConfigService;
   private readonly logger: LoggerService;
+  private readonly abuseGuard: PasswordRecoveryAbuseGuardService;
 
   /**
    * @param {Repository<User>} userRepository - The Auth module's user repository.
@@ -41,6 +43,8 @@ export class PasswordResetService {
    * @param {ConfigService} configService - Supplies `FRONTEND_BASE_URL` and
    *   the password-reset-token TTL.
    * @param {LoggerService} logger - The injected Core logger.
+   * @param {PasswordRecoveryAbuseGuardService} abuseGuard - Throttles `recover`
+   *   per client IP and per email.
    */
   constructor(
     @InjectRepository(User) userRepository: Repository<User>,
@@ -48,32 +52,48 @@ export class PasswordResetService {
       eventEmitter: EventEmitter2,
       configService: ConfigService,
       logger: LoggerService,
+      abuseGuard: PasswordRecoveryAbuseGuardService,
   ) {
     this.userRepository = userRepository;
     this.passwordResetTokenRepository = passwordResetTokenRepository;
     this.eventEmitter = eventEmitter;
     this.configService = configService;
     this.logger = logger;
+    this.abuseGuard = abuseGuard;
   }
 
   /**
-   * Starts a self-service password recovery: when `dto.email` matches an
-   * approved or pending account, a single-use `PasswordResetToken` is
-   * created and a `password-recovery.requested` event is fired — both in a
-   * task deferred with `setImmediate`, i.e. **after** `recover()` resolves.
-   * On the request path every email gets the same work (the user lookup and
-   * a log line), so neither the response nor its timing depends on whether
-   * the email matched, per the enumeration-safety contract (see
-   * `docs/agents/product.md`). A failure inside the deferred task is caught
-   * and logged, never surfaced to the caller. A **denied** user is treated
-   * exactly like an unknown email (same log line, no token, no event).
+   * Starts a self-service password recovery. Every request is first checked
+   * against the per-IP/per-email throttle (`PasswordRecoveryAbuseGuardService`),
+   * before the user lookup and whether or not the email has an account: a
+   * throttled request is logged (without the email) and dropped — no lookup,
+   * no request-log row, no token, no event. Otherwise the request is logged
+   * in the request log and, when `dto.email` matches an approved or pending
+   * account, a single-use `PasswordResetToken` is created and a
+   * `password-recovery.requested` event is fired — both in a task deferred
+   * with `setImmediate`, i.e. **after** `recover()` resolves. On the request
+   * path every email gets the same work (the throttle check, the request-log
+   * row, the user lookup and a log line), so neither the response nor its
+   * timing depends on whether the email matched, per the enumeration-safety
+   * contract (see `docs/agents/product.md`). A failure inside the deferred
+   * task is caught and logged, never surfaced to the caller. A **denied**
+   * user is treated exactly like an unknown email (same log line, no token,
+   * no event).
    * @param {RecoverDto} dto - Carries the email to look up.
-   * @returns {Promise<void>} Resolves once the lookup and log lines are done
-   *   (token issuance, if any, is still pending), whether or not the email
-   *   matched an account.
+   * @param {string} ip - The requesting client's IP, counted by the throttle.
+   * @returns {Promise<void>} Resolves once the throttle check, lookup and log
+   *   lines are done (token issuance, if any, is still pending), whether or
+   *   not the email matched an account or the request was throttled.
    */
-  async recover(dto: RecoverDto): Promise<void> {
+  async recover(dto: RecoverDto, ip: string): Promise<void> {
     this.logger.info('password recovery requested', { context: 'PasswordResetService' });
+
+    if (await this.abuseGuard.isOverLimit(ip, dto.email)) {
+      this.logger.info('password recovery throttled', { context: 'PasswordResetService' });
+      return;
+    }
+
+    await this.abuseGuard.record(ip, dto.email);
 
     const user = await this.userRepository.findOneBy({ email: dto.email });
 

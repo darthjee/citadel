@@ -124,6 +124,24 @@ response time does not reveal whether it matched. A failed token insert is logge
 answers `200 { sent: true }` (see `docs/agents/architecture/security/session-lookup-gate.md`,
 section `Non-disclosure`).
 
+**Rate limiting.** Requests are counted per client IP (resolved with
+`CITADEL_PLACEHOLDER_TRUSTED_PROXY_HOPS`, like `authorization-requests.json`) and, separately,
+per normalized email (stored only as a SHA-256 hash) inside a sliding window, in `auth_password_recovery_requests` (see `PasswordRecoveryAbuseGuardService`). Once
+either count reaches the limit, the endpoint still answers `200 { sent: true }` but mints no
+token, sends no email and records no row — so a blocked caller regains access as old rows leave
+the window. The check runs for every email, before the user lookup, so being throttled reveals
+nothing about whether the account exists. Tune it with
+[`CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_LIMIT` and `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS`](../../../environment-variables.md)
+(defaults: `5` requests per `15` minutes). Admin-issued recovery links and emails are not
+throttled.
+
+The email normalization follows the accent- and case-insensitive `utf8mb4_0900_ai_ci` collation
+of `auth_users.email`: Unicode NFKD decomposition (folding compatibility forms such as fullwidth
+letters), then stripping combining marks (accents), then trimming and lower-casing. So
+`alice@example.com`, `Álice@example.com` and `ａｌｉｃｅ@example.com` share one count, just as
+they resolve to the same user. The normalization applies to counting only; the user lookup is
+unchanged.
+
 ## `POST /auth/reset-password.json`
 
 | Property | Value |
