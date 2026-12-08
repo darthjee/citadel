@@ -13,8 +13,7 @@ a web application (frontend + backend) template.
 - `proxy/prod_configuration/` — PHP routing rules for production (uploaded during release)
 - `proxy/extension/lib/` — custom PHP middleware/handler/support classes
 - `proxy/extension/tests/` — PHPUnit tests for the extension
-- `phpcs.xml` (repository root) — the PSR-12 PHPCS ruleset for `proxy/` (it also enforces the
-  300-line file ceiling), read by Codacy and the `proxy_lint` CI job
+- `phpcs.xml` (repository root) — the PSR-12 PHPCS ruleset for `proxy/`, also read by Codacy
 - The `proxy_lint` docker-compose service — owned by this agent, but infra still makes the actual
   edits in `docker-compose.yml`
 
@@ -112,10 +111,8 @@ PHPUnit invocation: `vendor/bin/phpunit --bootstrap
 
 ## Local development checks
 
-Proxy PHP follows **PSR-12**, enforced by the root `phpcs.xml` (read by Codacy, the
-`proxy_lint` CI job and the local `proxy_lint` service). The same ruleset also enforces the
-300-line file ceiling (`SlevomatCodingStandard.Files.FileLength`, every physical line counted).
-Run all proxy checks:
+Proxy PHP follows **PSR-12**, enforced by the root `phpcs.xml` (read by both Codacy and the
+local-only `proxy_lint` service). Run all proxy checks:
 
 ```bash
 # Lint all PHP files
