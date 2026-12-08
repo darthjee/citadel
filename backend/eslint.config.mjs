@@ -43,7 +43,7 @@ export default [
       'no-multi-spaces': ['error', { ignoreEOLComments: true }],
 
       complexity: ['warn', { max: 10 }],
-      'max-lines': ['warn', { max: 300 }],
+      'max-lines': ['error', { max: 300 }],
       'max-depth': ['warn', { max: 4 }],
 
       indent: ['error', 2, { SwitchCase: 1 }],
@@ -108,7 +108,7 @@ export default [
       'no-multi-spaces': ['error', { ignoreEOLComments: true }],
 
       complexity: ['warn', { max: 10 }],
-      'max-lines': ['warn', { max: 300 }],
+      'max-lines': ['error', { max: 300 }],
       'max-depth': ['warn', { max: 4 }],
 
       indent: ['error', 2, { SwitchCase: 1 }],
