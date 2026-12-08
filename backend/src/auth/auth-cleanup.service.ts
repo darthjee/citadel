@@ -34,6 +34,11 @@ const DEFAULT_REFRESH_TOKEN_RETENTION_MS = 604800000;
 // `CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS` is unset.
 const DEFAULT_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = 604800000;
 
+// Minimum effective `auth_account_edit_lockouts` retention (1 day, in milliseconds): a shorter
+// retention would let every cleanup run reset a user's failed-attempt counter, so an attacker
+// could try MAX_ATTEMPTS-1 passwords per run without ever being locked.
+const MIN_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = 86400000;
+
 /** The `SchedulerRegistry` name of the cleanup cron job. */
 export const AUTH_CLEANUP_JOB_NAME = 'auth-cleanup';
 
@@ -182,7 +187,7 @@ export class AuthCleanupService implements OnModuleInit {
 
   #prunePasswordRecoveryRequests(now: Date): Promise<number> {
     const age = Math.max(
-      this.#ms('CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS', DEFAULT_PASSWORD_RECOVERY_REQUEST_RETENTION_MS),
+      this.#retention('CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS', DEFAULT_PASSWORD_RECOVERY_REQUEST_RETENTION_MS),
       this.#ms('CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS', DEFAULT_PASSWORD_RECOVERY_WINDOW_MS),
     );
 
@@ -192,7 +197,7 @@ export class AuthCleanupService implements OnModuleInit {
   }
 
   #prunePasswordResetTokens(now: Date): Promise<number> {
-    const age = this.#ms('CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_RETENTION_MS', DEFAULT_PASSWORD_RESET_TOKEN_RETENTION_MS);
+    const age = this.#retention('CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_RETENTION_MS', DEFAULT_PASSWORD_RESET_TOKEN_RETENTION_MS);
 
     return this.#deleteWhere(this.passwordResetTokenRepository, '(expires_at < :cutoff OR used_at < :cutoff)', {
       cutoff: this.#cutoff(now, age),
@@ -201,7 +206,7 @@ export class AuthCleanupService implements OnModuleInit {
 
   #pruneAuthorizationRequests(now: Date): Promise<number> {
     const age = Math.max(
-      this.#ms('CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS', DEFAULT_AUTHORIZATION_REQUEST_RETENTION_MS),
+      this.#retention('CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS', DEFAULT_AUTHORIZATION_REQUEST_RETENTION_MS),
       this.#ms('CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS', DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS),
     );
 
@@ -213,13 +218,16 @@ export class AuthCleanupService implements OnModuleInit {
   }
 
   #pruneRefreshTokens(now: Date): Promise<number> {
-    const age = this.#ms('CITADEL_PLACEHOLDER_REFRESH_TOKEN_RETENTION_MS', DEFAULT_REFRESH_TOKEN_RETENTION_MS);
+    const age = this.#retention('CITADEL_PLACEHOLDER_REFRESH_TOKEN_RETENTION_MS', DEFAULT_REFRESH_TOKEN_RETENTION_MS);
 
     return this.#deleteWhere(this.refreshTokenRepository, 'expires_at < :cutoff', { cutoff: this.#cutoff(now, age) });
   }
 
   #pruneAccountEditLockouts(now: Date): Promise<number> {
-    const age = this.#ms('CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS', DEFAULT_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS);
+    const age = Math.max(
+      this.#retention('CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS', DEFAULT_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS),
+      MIN_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS,
+    );
 
     return this.#deleteWhere(
       this.accountEditLockoutRepository,
@@ -244,6 +252,15 @@ export class AuthCleanupService implements OnModuleInit {
 
   #ms(key: string, fallback: number): number {
     return getNumberConfig(this.configService, key, fallback);
+  }
+
+  // A retention that is not a positive finite number (0 — including a blank env var —,
+  // negative, NaN, Infinity) falls back to its default: a non-positive retention would put the
+  // cutoff at or after `now` and delete rows still in use (unexpired refresh/reset tokens).
+  #retention(key: string, fallback: number): number {
+    const value = this.#ms(key, fallback);
+
+    return Number.isFinite(value) && value > 0 ? value : fallback;
   }
 
   #cronExpression(): string {

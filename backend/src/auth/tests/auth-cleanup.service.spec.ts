@@ -269,6 +269,54 @@ describe('AuthCleanupService', () => {
 
       expect(lockouts.calls[0].parameters.cutoff).toEqual(ago(DAY_MS));
     });
+
+    it('keeps a configured retention above the 1-day minimum', async () => {
+      config.CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = String(2 * DAY_MS);
+
+      await service.run(NOW);
+
+      expect(lockouts.calls[0].parameters.cutoff).toEqual(ago(2 * DAY_MS));
+    });
+
+    it.each(['60000', '1', String(DAY_MS - 1)])(
+      'raises a configured retention of %p ms to the 1-day minimum',
+      async (value) => {
+        config.CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS = value;
+
+        await service.run(NOW);
+
+        expect(lockouts.calls[0].parameters.cutoff).toEqual(ago(DAY_MS));
+      },
+    );
+  });
+
+  describe('non-positive retentions', () => {
+    const retentions: Array<[string, string, () => RepoMock]> = [
+      ['CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS', 'auth_password_recovery_requests', () => recoveryRequests],
+      ['CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_RETENTION_MS', 'auth_password_reset_tokens', () => resetTokens],
+      ['CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_RETENTION_MS', 'auth_authorization_requests', () => authorizationRequests],
+      ['CITADEL_PLACEHOLDER_REFRESH_TOKEN_RETENTION_MS', 'auth_refresh_tokens', () => refreshTokens],
+      ['CITADEL_PLACEHOLDER_ACCOUNT_EDIT_LOCKOUT_RETENTION_MS', 'auth_account_edit_lockouts', () => lockouts],
+    ];
+    const values = ['0', '-1', String(-WEEK_MS), '', '   ', 'Infinity', '-Infinity'];
+
+    describe.each(retentions)('%s (%s)', (key, _table, repo) => {
+      it.each(values)('falls back to the 7-day default when the env var is %p', async (value) => {
+        config[key] = value;
+
+        await service.run(NOW);
+
+        expect(repo().calls[0].parameters.cutoff).toEqual(ago(WEEK_MS));
+      });
+
+      it('falls back to the 7-day default when the value is the number 0', async () => {
+        config[key] = 0;
+
+        await service.run(NOW);
+
+        expect(repo().calls[0].parameters.cutoff).toEqual(ago(WEEK_MS));
+      });
+    });
   });
 
   describe('onModuleInit', () => {
