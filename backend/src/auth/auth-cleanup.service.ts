@@ -109,7 +109,7 @@ export class AuthCleanupService implements OnModuleInit {
 
   /**
    * Registers and starts the cleanup cron job, unless `CITADEL_PLACEHOLDER_AUTH_CLEANUP_CRON`
-   * is `off`.
+   * is `off`. Within one instance, a tick never overlaps a run still in progress.
    * @returns {void}
    */
   onModuleInit(): void {
@@ -122,6 +122,8 @@ export class AuthCleanupService implements OnModuleInit {
     const job = CronJob.from({
       cronTime: expression,
       onTick: async (): Promise<void> => this.#runSafely(),
+      // A tick arriving while the previous run is still in progress is skipped.
+      waitForCompletion: true,
     });
 
     this.schedulerRegistry.addCronJob(AUTH_CLEANUP_JOB_NAME, job);
