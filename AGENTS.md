@@ -89,7 +89,8 @@ docker-compose run --rm citadel_placeholder_tests yarn test
   [Backend Architecture — Source layout](docs/agents/architecture/backend/source-layout.md).
   TypeORM migrations live under `backend/src/database/migrations/`.
 - Frontend JS/JSX lives under `frontend/assets/js/`, specs under `frontend/specs/`.
-- Max 300 lines per file, max complexity 10 (both backend and frontend, ESLint-enforced).
+- Max 300 lines per file (ESLint-enforced for backend and frontend, phpcs-enforced for the proxy),
+  max complexity 10 (backend and frontend, ESLint-enforced).
 - Keep backend controllers thin — business logic belongs in each module's service, not the
   controller, unless a change explicitly documents why an exception is warranted.
 - The backend image family (`citadel_placeholder`, `circleci_citadel_placeholder-base`, `production_citadel_placeholder-base`) is

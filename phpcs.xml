@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <!-- See issue #240: replaces Codacy's default Squiz/PEAR standards with PSR-12. -->
+<!-- See issue #80: enforces the 300-line file ceiling (every physical line counts). -->
 <ruleset name="Citadel Placeholder Proxy">
-    <description>PSR-12 coding standard for the Citadel Placeholder proxy PHP code (Tent extension and routing configuration), used by Codacy and the local proxy_lint service instead of the conflicting Squiz/PEAR defaults.</description>
+    <description>PSR-12 coding standard and 300-line file ceiling for the Citadel Placeholder proxy PHP code (Tent extension and routing configuration), used by Codacy, the proxy_lint CI job and the local proxy_lint service instead of the conflicting Squiz/PEAR defaults.</description>
 
     <arg name="extensions" value="php"/>
 
@@ -11,4 +12,12 @@
     <file>proxy/prod_configuration</file>
 
     <rule ref="PSR12"/>
+
+    <rule ref="SlevomatCodingStandard.Files.FileLength">
+        <properties>
+            <property name="maxLinesLength" value="300"/>
+            <property name="includeComments" value="true"/>
+            <property name="includeWhitespace" value="true"/>
+        </properties>
+    </rule>
 </ruleset>

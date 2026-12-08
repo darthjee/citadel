@@ -46,6 +46,8 @@ workflows:
           filters: *all_tags
       - proxy_extension_tests:
           filters: *all_tags
+      - proxy_lint:
+          filters: *all_tags
       - coverage-final:
           requires: [backend_tests, jasmine]
           filters: *all_tags
@@ -57,6 +59,7 @@ workflows:
             - jasmine
             - frontend-checks
             - proxy_extension_tests
+            - proxy_lint
             - release-production_citadel_placeholder-base
             - release-production_citadel_placeholder-base-arm64
           filters: &tags_only
@@ -65,7 +68,7 @@ workflows:
             branches:
               ignore: /.*/
       - upload_proxy_files:
-          requires: [backend_tests, backend_integration, backend_checks, jasmine, frontend-checks, proxy_extension_tests]
+          requires: [backend_tests, backend_integration, backend_checks, jasmine, frontend-checks, proxy_extension_tests, proxy_lint]
           filters: *tags_only
       - upload_fe_files:
           requires:
@@ -75,6 +78,7 @@ workflows:
             - jasmine
             - frontend-checks
             - proxy_extension_tests
+            - proxy_lint
             - release-vite_citadel_placeholder-base
             - release-vite_citadel_placeholder-base-arm64
           filters: *tags_only
@@ -124,7 +128,7 @@ commands:
           name: Yarn install
           command: yarn install
 jobs:
-  # Minimal bootstrap CI: backend, frontend and proxy-extension tests/lint. The release chain
+  # Minimal bootstrap CI: backend, frontend and proxy tests/lint. The release chain
   # (build/upload/deploy) lives further down in this same file, gated to semver tag pushes only.
   #
   # Backend/frontend tests and lint are all instances of this one job (see the workflow entries
@@ -219,6 +223,20 @@ jobs:
       - run:
           name: Tests
           command: vendor/bin/phpunit --bootstrap /var/www/html/extension/tests/bootstrap.php /var/www/html/extension/tests
+
+  # PSR-12 and the 300-line file ceiling for proxy PHP (ruleset: root phpcs.xml), mirroring the
+  # docker-compose proxy_lint service. phpcs.xml's <file> entries resolve relative to the ruleset,
+  # so the full repo is checked out alongside it; phpcs ships in the image's vendor/.
+  proxy_lint:
+    docker:
+      - image: darthjee/tent-test:1.4.0
+    working_directory: /home/app/app
+    steps:
+      - checkout:
+          path: /tmp/checkout
+      - run:
+          name: PHPCS
+          command: vendor/bin/phpcs --standard=/tmp/checkout/phpcs.xml
 
   # Multi-arch (amd64 + arm64) publish of Citadel Placeholder's 4 base images. Instantiated once via a workflow `matrix` (image x suffix). Runs on
   # tag builds only — bin/image.sh's skip_if_not_tag/skip_if_unchanged decide whether to actually
