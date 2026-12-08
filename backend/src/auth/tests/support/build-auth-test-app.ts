@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { JwtModule } from '@nestjs/jwt';
+import { ScheduleModule } from '@nestjs/schedule';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import cookieParser from 'cookie-parser';
@@ -56,7 +57,8 @@ export interface BuildAuthTestAppResult {
 }
 
 // Builds a fresh app instance wired the same way across every auth e2e spec
-// file: registers `ConfigModule`, `EventEmitterModule`, `JwtModule`,
+// file: registers `ConfigModule`, `EventEmitterModule`, `ScheduleModule` (needed by
+// `AuthModule`'s `AuthCleanupService`), `JwtModule`,
 // `LoggingModule`, `AuthModule`, the `APP_GUARD`/`OriginGuard` provider (first,
 // as in `AppModule`, so CSRF rejections answer `403` before authentication),
 // the `APP_GUARD`/`JwtGuard` provider, and the
@@ -115,6 +117,7 @@ export async function buildAuthTestApp({
     imports: [
       ConfigModule.forRoot({ isGlobal: true }),
       EventEmitterModule.forRoot(),
+      ScheduleModule.forRoot(),
       JwtModule.register({ global: true, secret: 'test-secret', signOptions: { expiresIn: '15m' } }),
       LoggingModule,
       AuthModule,

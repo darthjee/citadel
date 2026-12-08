@@ -5,6 +5,7 @@ import { AccountEditAbuseGuardService } from './account-edit-abuse-guard.service
 import { AccountService } from './account.service.js';
 import { AdminController } from './admin.controller.js';
 import { AdminService } from './admin.service.js';
+import { AuthCleanupService } from './auth-cleanup.service.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { AuthorizationRequestAbuseGuardService } from './authorization-request-abuse-guard.service.js';
@@ -46,6 +47,10 @@ import { SESSION_LOOKUP } from '../core/session-lookup.js';
  * modules read memberships) and provides Core's
  * `ORGANIZATION_MEMBERSHIP_LOOKUP` port with it, so the global
  * `OwnerContextGuard` resolves the member's role without `core/` importing `auth/`.
+ *
+ * Provides the unexported `AuthCleanupService`, a cron job pruning stale auth rows. It needs
+ * the global `SchedulerRegistry`, so `ScheduleModule.forRoot()` must be registered next to
+ * this module (as `AppModule` does).
  */
 @Module({
   imports: [
@@ -67,6 +72,7 @@ import { SESSION_LOOKUP } from '../core/session-lookup.js';
     AccountService,
     AccountEditAbuseGuardService,
     AdminService,
+    AuthCleanupService,
     PasswordResetService,
     PasswordRecoveryAbuseGuardService,
     TokenService,

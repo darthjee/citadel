@@ -11,8 +11,9 @@ import { AuthorizationRequest } from './entities/authorization-request.entity.js
 const DEFAULT_AUTHORIZATION_REQUEST_CREATE_LIMIT = 5;
 
 // Default `create` rate-limit sliding window (1 minute, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS` is unset.
-const DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS = 60000;
+// `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS` is unset. Exported so
+// `AuthCleanupService` never prunes a row this guard still counts.
+export const DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS = 60000;
 
 // Default cap on a resolved user's simultaneous `open` requests used when
 // `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_MAX_OPEN_PER_USER` is unset.
