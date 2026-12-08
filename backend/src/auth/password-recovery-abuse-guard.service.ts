@@ -11,8 +11,9 @@ import { PasswordRecoveryRequest } from './entities/password-recovery-request.en
 const DEFAULT_PASSWORD_RECOVERY_LIMIT = 5;
 
 // Default `recover` rate-limit sliding window (15 minutes, in milliseconds) used when
-// `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS` is unset.
-const DEFAULT_PASSWORD_RECOVERY_WINDOW_MS = 900000;
+// `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_WINDOW_MS` is unset. Exported so `AuthCleanupService`
+// never prunes a row this guard still counts.
+export const DEFAULT_PASSWORD_RECOVERY_WINDOW_MS = 900000;
 
 /**
  * Rate-limiting logic for `POST /auth/recover.json`: counts recent unthrottled requests per
