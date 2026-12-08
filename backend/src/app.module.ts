@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { JwtModule } from '@nestjs/jwt';
+import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { AdminGuard } from './core/admin.guard.js';
@@ -85,11 +86,17 @@ export function buildJwtSignOptions(configService: ConfigService): { expiresIn: 
  * `ValidationPipe` failures, guard rejections and unexpected exceptions —
  * into the standard `{ error: { code, message, details? }, statusCode,
  * timestamp }` body.
+ *
+ * `ScheduleModule.forRoot()` (from `@nestjs/schedule`) is the shared
+ * scheduling setup: it lets any provider declare periodic jobs with
+ * `@Cron`/`@Interval`/`@Timeout` (e.g. the auth module's
+ * `AuthCleanupService`). Future periodic jobs reuse it as-is.
  */
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     EventEmitterModule.forRoot(),
+    ScheduleModule.forRoot(),
     AuthModule,
     LoggingModule,
     MailModule,
