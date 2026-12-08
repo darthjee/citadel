@@ -69,12 +69,14 @@ every request).
 ## Coding style
 
 Proxy PHP follows **PSR-12**. The root `phpcs.xml` enforces it for `proxy/extension/lib`,
-`proxy/extension/tests`, `proxy/dev_configuration` and `proxy/prod_configuration`. Codacy reads
-the same ruleset, and you can check locally with `docker-compose run --rm proxy_lint`.
+`proxy/extension/tests`, `proxy/dev_configuration` and `proxy/prod_configuration`. Codacy and
+the `proxy_lint` CI job read the same ruleset, and you can check locally with
+`docker-compose run --rm proxy_lint`.
 
-**Size ceiling:** 300 lines per file under `proxy/extension/lib`. It is a review criterion, as
-PHPCS checks style only (an automated check is tracked in #80): a class that exceeds it is split by
-responsibility.
+**Size ceiling:** 300 lines per file under `proxy/extension/lib`. The root `phpcs.xml` enforces it
+through `SlevomatCodingStandard.Files.FileLength`, counting every physical line (comments and
+blank lines included), so `proxy_lint` locally, the `proxy_lint` CI job and Codacy all fail an
+oversized file. A class that exceeds it is split by responsibility.
 
 ## Extension testing
 
@@ -84,9 +86,9 @@ class per behaviour. Shared setup (traits, abstract test cases, data provider cl
 doubles) lives in `tests/support/`, which has no autoloader: every new file there needs its own
 `require_once` in `tests/bootstrap.php`, traits before their users and parents before children.
 
-**Size ceiling:** 300 lines per file under `proxy/extension/tests` (support files included), and
-400 per integration-test file. It is a review criterion, with no automated check: a file that
-exceeds it is split by behaviour, with the shared scaffolding moved to `tests/support/`.
+**Size ceiling:** 300 lines per file under `proxy/extension/tests` (support and integration-test
+files included), enforced by the same `phpcs.xml` rule: a file that exceeds it is split by
+behaviour, with the shared scaffolding moved to `tests/support/`.
 
 ## Backend rule: opt-in, per-caller cache
 
