@@ -1,5 +1,5 @@
 ARG BASE_VERSION=latest
-FROM darthjee/scripts:0.8.0 as scripts
+FROM darthjee/node:0.16.0 as scripts
 FROM darthjee/citadel_placeholder-base:${BASE_VERSION} as base
 
 COPY --chown=node:node \
