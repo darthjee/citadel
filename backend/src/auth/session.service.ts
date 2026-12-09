@@ -16,7 +16,7 @@ import { User, UserStatus } from './entities/user.entity.js';
  * authenticated: a pending or denied user's session resolves to `null` (the
  * guard's plain `401`), whatever the approval flag, and an approval lets the
  * **same** access token pass on the next request. Ported from Kerghan's
- * https://github.com/darthjee/kerghan/blob/main/backend/src/auth/session.service.ts
+ * https://github.com/darthjee/citadel_placeholder/blob/main/backend/src/auth/session.service.ts
  * (only `findActiveSessionUser`; Citadel has no session list/revoke endpoints).
  */
 @Injectable()
