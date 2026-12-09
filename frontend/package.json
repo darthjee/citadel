@@ -1,7 +1,7 @@
 {
   "name": "citadel-placeholder-frontend",
   "type": "module",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Citadel Placeholder frontend",
   "main": "index.js",
   "scripts": {
