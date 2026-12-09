@@ -6,9 +6,9 @@ A template for web applications (NestJS backend + React frontend)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/ace1d589a25b47c58ea5e17ebe145941)](https://app.codacy.com/gh/darthjee/citadel/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![Codacy Badge](https://app.codacy.com/project/badge/Coverage/ace1d589a25b47c58ea5e17ebe145941)](https://app.codacy.com/gh/darthjee/citadel/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_coverage)
 
-**Current Version:** [0.3.0](https://github.com/darthjee/citadel/releases/tag/0.3.0)
+**Current Version:** [0.3.1](https://github.com/darthjee/citadel/releases/tag/0.3.1)
 
-**Next Release:** [0.3.1](https://github.com/darthjee/citadel/compare/0.3.0...main)
+**Next Release:** [0.3.2](https://github.com/darthjee/citadel/compare/0.3.1...main)
 
 ## About
 

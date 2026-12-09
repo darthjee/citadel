@@ -141,7 +141,7 @@ is not locked out when it pulls the change. Seed migrations running after it mus
 ## Reference
 
 Ported from Kerghan's user-approval flow
-([feature page](https://github.com/darthjee/kerghan/blob/main/docs/agents/modules/auth/user-approval.md)).
+([feature page](https://github.com/darthjee/citadel_placeholder/blob/main/docs/agents/modules/auth/user-approval.md)).
 
 Citadel adaptations: the refresh token travels in the request body and lives in `localStorage`
 (no cookie), there is no default user, and env vars use the `CITADEL_PLACEHOLDER_` prefix.
