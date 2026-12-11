@@ -5186,10 +5186,10 @@ picomatch@^4.0.4:
   resolved "https://registry.yarnpkg.com/picomatch/-/picomatch-4.0.7.tgz#6313360034ccb36b3dc61ecbdff78121f90fe21f"
   integrity sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==
 
-pidgey-client@0.1.0:
-  version "0.1.0"
-  resolved "https://registry.yarnpkg.com/pidgey-client/-/pidgey-client-0.1.0.tgz#efaf396743ae793c26cdeb0aec972860fee128a3"
-  integrity sha512-WmCUDXMwubq9NUWn7lzxGgqkj4oihKnRy7o5srZ9wCnEYmx+2HfsZgkt+QWjIM9E6gjGR7aCxaglvsYFvGStLg==
+pidgey-client@0.2.0:
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/pidgey-client/-/pidgey-client-0.2.0.tgz#91a797757621e00edb04b4700c493a5a97d81103"
+  integrity sha512-R7w5wkIFqnv7Z6gqUMGU9ewsTwnpcHGPfPo6fISQSj1x4948dIZpy8+hM9qwzH0t3yMlKItX9maOo3fmcNlBuQ==
 
 pirates@^4.0.4:
   version "4.0.7"

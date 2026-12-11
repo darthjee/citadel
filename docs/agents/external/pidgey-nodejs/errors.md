@@ -16,7 +16,7 @@ What each code of the server means is listed in [errors of the API guide](../pid
 
 ## Quick Start
 
-Catch `PidgeyError` and read `code`. Here the organization of the token has no active SMTP connection:
+Catch `PidgeyError` and read `code`. Here no SMTP connection is available for the token:
 
 ```js
 import { PidgeyClient, PidgeyError } from 'pidgey-client';
@@ -29,21 +29,23 @@ try {
   if (!(error instanceof PidgeyError)) throw error;
   console.log(error.statusCode, error.code, error.possiblySent);
   console.log(error.message);
-  console.log(JSON.stringify(error)); // no body, no bodyTruncated, no message
+  console.log(JSON.stringify(error)); // no body, no bodyTruncated
   console.log(error.body); // read on purpose
   console.log(error.bodyTruncated);
 }
 ```
 
-Expected output (with `PIDGEY_TOKEN` holding a token of an organization without an active SMTP connection):
+Expected output (with `PIDGEY_TOKEN` holding a token with no SMTP connection available, for example of an organization without an active one):
 
 ```text
 409 NO_SMTP_CONNECTION false
-The organization has no active SMTP connection
-{"name":"PidgeyError","code":"NO_SMTP_CONNECTION","possiblySent":false,"statusCode":409}
-{"error":{"code":"NO_SMTP_CONNECTION","message":"The organization has no active SMTP connection"},"statusCode":409,"timestamp":"2026-12-02T22:55:58.845Z"}
+No SMTP connection is available for this API token
+{"message":"No SMTP connection is available for this API token","name":"PidgeyError","code":"NO_SMTP_CONNECTION","possiblySent":false,"statusCode":409}
+{"error":{"code":"NO_SMTP_CONNECTION","message":"No SMTP connection is available for this API token"},"statusCode":409,"timestamp":"2026-12-02T22:55:58.845Z"}
 false
 ```
+
+A send that names an [`integration`](./sending.md#the-send-call) your token is not linked to rejects with `statusCode` `422` and the code `UNKNOWN_INTEGRATION`. It is never retried.
 
 **Do not:** branch on `error.message`; branch on `error.code`.
 
@@ -62,7 +64,7 @@ false
 
 An optional field that does not apply is absent from the object, not set to `undefined`.
 
-`code`, `statusCode`, `details`, `smtp` and `possiblySent` are enumerable, and so is `name`. `message` is the standard message of an `Error`, which is **not** enumerable: `JSON.stringify(error)` and `{ ...error }` leave it out, so add `error.message` yourself when you log the fields.
+`message`, `code`, `statusCode`, `details`, `smtp`, `possiblySent` and `name` are enumerable, so `JSON.stringify(error)` and `{ ...error }` keep the message, while `body` and `bodyTruncated` are not.
 
 Two more fields are deliberately **not** enumerable, so `JSON.stringify(error)` and loggers that list the fields of an object leave them out. Reading them is a deliberate act. Both are read-only and set only when the text of a response was read:
 
@@ -84,7 +86,7 @@ try {
   await client.send({ to: 'not-an-address', subject: 'Hello', text: 'Hi!' });
 } catch (error) {
   if (!(error instanceof PidgeyError)) throw error;
-  console.log({ ...error, message: error.message });
+  console.log({ ...error });
 }
 ```
 
@@ -92,12 +94,12 @@ Expected output:
 
 ```text
 {
+  message: 'to must be an email',
   name: 'PidgeyError',
   code: 'VALIDATION_FAILED',
   possiblySent: false,
   statusCode: 400,
-  details: [ 'to must be an email' ],
-  message: 'to must be an email'
+  details: [ 'to must be an email' ]
 }
 ```
 
@@ -148,7 +150,7 @@ try {
   await client.send({ to: 'alice@example.com', subject: 'Hello', text: 'Hi!' }, { signal: AbortSignal.abort() });
 } catch (error) {
   if (!(error instanceof PidgeyError)) throw error;
-  console.log({ ...error, message: error.message });
+  console.log({ ...error });
 }
 ```
 
@@ -156,10 +158,10 @@ Expected output:
 
 ```text
 {
+  message: 'The call was aborted before any request was made.',
   name: 'PidgeyError',
   code: 'ABORTED',
-  possiblySent: false,
-  message: 'The call was aborted before any request was made.'
+  possiblySent: false
 }
 ```
 
