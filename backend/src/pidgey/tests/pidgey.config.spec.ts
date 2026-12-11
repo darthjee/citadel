@@ -13,8 +13,9 @@ const BASE_URL = 'CITADEL_PLACEHOLDER_PIDGEY_BASE_URL';
 const TOKEN = 'CITADEL_PLACEHOLDER_PIDGEY_TOKEN';
 const TIMEOUT = 'CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS';
 const RETRIES = 'CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES';
+const INTEGRATION = 'CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION';
 
-const valid = {
+const valid: Record<string, string> = {
   [BASE_URL]: 'https://pidgey.example.com',
   [TOKEN]: 'secret-token',
 };
@@ -35,6 +36,7 @@ describe('buildPidgeyConfig', () => {
       const keys = configService.get.mock.calls.map(([key]) => key);
 
       expect(keys.filter((key) => key.startsWith('CITADEL_PLACEHOLDER_PIDGEY_'))).toEqual([]);
+      expect(keys).not.toContain(INTEGRATION);
     });
   });
 
@@ -54,8 +56,32 @@ describe('buildPidgeyConfig', () => {
         token: 'secret-token',
         timeoutMs: 5000,
         maxRetries: 3,
+        integration: null,
       });
       expect(Object.isFrozen(config)).toBe(true);
+    });
+
+    describe('integration', () => {
+      it.each([
+        ['unset', undefined],
+        ['blank', '   '],
+      ])('is null when %s', (_label, value) => {
+        expect(build({ ...valid, [INTEGRATION]: value })?.integration).toBeNull();
+      });
+
+      it('is trimmed when set', () => {
+        expect(build({ ...valid, [INTEGRATION]: '  my-integration  ' })?.integration).toBe(
+          'my-integration',
+        );
+      });
+
+      it('is not validated locally', () => {
+        expect(build({ ...valid, [INTEGRATION]: 'Not A Slug!' })?.integration).toBe('Not A Slug!');
+      });
+
+      it('keeps the config frozen when set', () => {
+        expect(Object.isFrozen(build({ ...valid, [INTEGRATION]: 'x' }))).toBe(true);
+      });
     });
 
     it.each([

@@ -72,9 +72,11 @@ export function createPidgeyClient(config: PidgeyConfig | null): Pick<PidgeyClie
     },
     {
       provide: PIDGEY_EMAIL_METHOD,
-      inject: [PIDGEY_CLIENT],
-      useFactory: (client: Pick<PidgeyClient, 'send'> | null): PidgeyEmailMethod =>
-        new PidgeyEmailMethod(client),
+      inject: [PIDGEY_CLIENT, PIDGEY_CONFIG],
+      useFactory: (
+        client: Pick<PidgeyClient, 'send'> | null,
+        config: PidgeyConfig | null,
+      ): PidgeyEmailMethod => new PidgeyEmailMethod(client, config?.integration ?? null),
     },
   ],
 })

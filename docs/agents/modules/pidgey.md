@@ -62,7 +62,7 @@ together, so no release accepts a method it cannot register.
 
 ## Configuration
 
-Four variables, resolved once at boot by `pidgey.config.ts`'s `buildPidgeyConfig`. The exact rules
+Five variables, resolved once at boot by `pidgey.config.ts`'s `buildPidgeyConfig`. The exact rules
 live in [`environment-variables.md`](../environment-variables.md).
 
 - `CITADEL_PLACEHOLDER_PIDGEY_BASE_URL` (required): an absolute `https://` URL; no `http://`, not even
@@ -71,6 +71,8 @@ live in [`environment-variables.md`](../environment-variables.md).
 - `CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS` (optional, default `10000`): an integer from `1` to
   `2147483647`.
 - `CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES` (optional, default `1`): an integer from `0` to `5`.
+- `CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION` (optional): the slug of the Pidgey integration to send
+  through. Trimmed, blank is unset, and it is not format-checked locally.
 
 They are read only when `CITADEL_PLACEHOLDER_EMAILS_ENABLED=true` and the method is `pidgey`;
 otherwise they are ignored. Blank counts as unset. An invalid value makes boot throw, naming every
@@ -78,7 +80,12 @@ offending variable (never the values).
 
 ## Sending
 
-`to`, `subject`, `text` and `html` (when present) are passed to the Pidgey client. `from` is
+`to`, `subject`, `text` and `html` (when present) are passed to the Pidgey client, plus
+`integration` when `CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION` is set (the key is absent otherwise,
+so Pidgey picks the usable integration with the lowest id). `integration` is a per-send field, not a
+client option. Pidgey is the only validator of the slug: a malformed one fails with
+`VALIDATION_FAILED` (400) and one the token is not linked to with `UNKNOWN_INTEGRATION` (422),
+which the client never retries; both surface through the redacted failure message below. `from` is
 dropped: the sender (`From:`) is decided by the Pidgey SMTP connection, so
 `CITADEL_PLACEHOLDER_EMAIL_FROM` and `SendEmailParams.from` have no effect with this method. A
 successful send resolves to `{}`: Pidgey promises no message id. A replayed answer
@@ -123,7 +130,7 @@ the redaction described in **Failures**:
 
 ## Dependency
 
-- `pidgey-client` is pinned to exactly `0.1.0` in
+- `pidgey-client` is pinned to exactly `0.2.0` in
   [`backend/package.json`](../../../backend/package.json) and imported only under
   `backend/src/pidgey/`.
 - It is ESM-only, so [`backend/jest.config.mjs`](../../../backend/jest.config.mjs) adds a `.js`

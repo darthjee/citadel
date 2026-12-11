@@ -10,12 +10,13 @@ const UNKNOWN_CODE = 'UNKNOWN';
 /** Shape of a code that may be echoed: upper-case identifier, at most 64 chars. Not a list of known codes. */
 const CODE_SHAPE = /^[A-Z][A-Z0-9_]{0,63}$/;
 
-/** The four fields `client.send` understands; `from` is deliberately absent. */
+/** The fields `client.send` understands; `from` is deliberately absent. */
 interface PidgeySendPayload {
   to: string;
   subject: string;
   text: string;
   html?: string;
+  integration?: string;
 }
 
 /**
@@ -26,19 +27,24 @@ interface PidgeySendPayload {
  */
 export class PidgeyEmailMethod implements EmailMethod {
   private readonly client: Pick<PidgeyClient, 'send'> | null;
+  private readonly integration: string | null;
 
   /**
    * @param {Pick<PidgeyClient, 'send'> | null} client - The Pidgey client, or
    *   `null` when none was built (the method is then registered but not
    *   configured).
+   * @param {string | null} [integration] - The Pidgey integration slug sent as
+   *   the `integration` field; `null` (the default) omits the field.
    */
-  constructor(client: Pick<PidgeyClient, 'send'> | null) {
+  constructor(client: Pick<PidgeyClient, 'send'> | null, integration: string | null = null) {
     this.client = client;
+    this.integration = integration;
   }
 
   /**
    * @param {EmailMethodMessage} message - The resolved from/to/subject/bodies.
-   *   `from` is not forwarded: the sender is decided by Pidgey.
+   *   `from` is not forwarded: the sender is decided by Pidgey. The configured
+   *   `integration` slug, when set, is sent along.
    * @returns {Promise<EmailMethodResult>} `{}`; Pidgey promises no message id,
    *   and a replayed send counts as sent.
    * @throws {Error} `mail: pidgey method is not configured` when the client is
@@ -55,6 +61,7 @@ export class PidgeyEmailMethod implements EmailMethod {
       subject: message.subject,
       text: message.text,
       ...(message.html === undefined ? {} : { html: message.html }),
+      ...(this.integration === null ? {} : { integration: this.integration }),
     };
 
     try {

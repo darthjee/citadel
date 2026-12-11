@@ -6,7 +6,7 @@ import { MailService } from '../../mail/mail.service.js';
 import { PidgeyEmailMethod } from '../pidgey-email.method.js';
 import type { PidgeyConfig } from '../pidgey.config.js';
 import { buildPidgeyClientOptions, createPidgeyClient, PidgeyModule } from '../pidgey.module.js';
-import { PIDGEY_CLIENT } from '../pidgey.tokens.js';
+import { PIDGEY_CLIENT, PIDGEY_EMAIL_METHOD } from '../pidgey.tokens.js';
 
 const TOKEN = 'secret-token-do-not-log';
 
@@ -15,6 +15,7 @@ const config: PidgeyConfig = {
   token: TOKEN,
   timeoutMs: 5000,
   maxRetries: 2,
+  integration: 'my-integration',
 };
 
 function fakeLogger() {
@@ -38,6 +39,7 @@ describe('buildPidgeyClientOptions', () => {
       maxRetries: 2,
     });
     expect(Object.keys(options).sort()).toEqual(['baseUrl', 'maxRetries', 'timeoutMs', 'token']);
+    expect(options).not.toHaveProperty('integration');
     expect(options).not.toHaveProperty('allowInsecureHttp');
     expect(options).not.toHaveProperty('retryAmbiguous');
   });
@@ -127,15 +129,15 @@ describe('PidgeyModule DI boot', () => {
     CITADEL_PLACEHOLDER_EMAIL_FROM: 'no-reply@citadel-placeholder.local',
   };
 
-  async function boot(values: Record<string, string | undefined>) {
+  async function boot(values: Record<string, string | undefined>, client?: { send: jest.Mock }) {
     const all = { CITADEL_PLACEHOLDER_LOG_LEVEL: 'error', ...values };
     const configService = { get: jest.fn((key: string, fallback?: unknown) => all[key as keyof typeof all] ?? fallback) };
-    const moduleRef = await Test.createTestingModule({
+    const builder = Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }), LoggingModule, MailModule, PidgeyModule],
     })
       .overrideProvider(ConfigService)
-      .useValue(configService)
-      .compile();
+      .useValue(configService);
+    const moduleRef = await (client ? builder.overrideProvider(PIDGEY_CLIENT).useValue(client) : builder).compile();
 
     await moduleRef.init();
     return moduleRef;
@@ -168,6 +170,40 @@ describe('PidgeyModule DI boot', () => {
     expect(typeof client.send).toBe('function');
     expect(registeredMethods(moduleRef.get(MailService)).has('pidgey')).toBe(true);
     await moduleRef.close();
+  });
+
+  describe('integration slug', () => {
+    const enabled = {
+      CITADEL_PLACEHOLDER_EMAILS_ENABLED: 'true',
+      CITADEL_PLACEHOLDER_EMAIL_METHOD: 'pidgey',
+      ...pidgeyVars,
+    };
+    const email = { from: 'x', to: 'a@example.com', subject: 's', text: 'b' };
+
+    it('builds the method with the configured slug', async () => {
+      const client = { send: jest.fn().mockResolvedValue({}) };
+      const moduleRef = await boot({ ...enabled, CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION: ' my-integration ' }, client);
+
+      await moduleRef.get<PidgeyEmailMethod>(PIDGEY_EMAIL_METHOD, { strict: false }).deliver(email);
+
+      expect(client.send).toHaveBeenCalledWith({
+        to: 'a@example.com',
+        subject: 's',
+        text: 'b',
+        integration: 'my-integration',
+      });
+      await moduleRef.close();
+    });
+
+    it.each([['unset', undefined], ['blank', '  ']])('sends no integration when it is %s', async (_label, value) => {
+      const client = { send: jest.fn().mockResolvedValue({}) };
+      const moduleRef = await boot({ ...enabled, CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION: value }, client);
+
+      await moduleRef.get<PidgeyEmailMethod>(PIDGEY_EMAIL_METHOD, { strict: false }).deliver(email);
+
+      expect(client.send.mock.calls[0][0]).not.toHaveProperty('integration');
+      await moduleRef.close();
+    });
   });
 
   it('rejects compile when PIDGEY_BASE_URL is missing', async () => {
