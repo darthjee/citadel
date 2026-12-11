@@ -27,6 +27,8 @@ export interface PidgeyConfig {
   token: string;
   timeoutMs: number;
   maxRetries: number;
+  /** Optional Pidgey integration slug sent with every email; `null` lets Pidgey choose. */
+  integration: string | null;
 }
 
 /**
@@ -52,6 +54,8 @@ export function buildPidgeyConfig(
   const timeoutRaw = readTrimmed(configService, 'CITADEL_PLACEHOLDER_PIDGEY_TIMEOUT_MS');
   const retriesRaw = readTrimmed(configService, 'CITADEL_PLACEHOLDER_PIDGEY_MAX_RETRIES');
 
+  const integration = blankToNull(readTrimmed(configService, 'CITADEL_PLACEHOLDER_PIDGEY_INTEGRATION'));
+
   const timeoutMs = parseStrictInteger(timeoutRaw, DEFAULT_PIDGEY_TIMEOUT_MS);
   const maxRetries = parseStrictInteger(retriesRaw, DEFAULT_PIDGEY_MAX_RETRIES);
 
@@ -72,7 +76,22 @@ export function buildPidgeyConfig(
 
   throwIfInvalid(true, invalid);
 
-  return Object.freeze({ baseUrl, token, timeoutMs, maxRetries });
+  return Object.freeze({
+    baseUrl,
+    token,
+    timeoutMs,
+    maxRetries,
+    integration,
+  });
+}
+
+/**
+ * Maps a blank (already-trimmed) value to `null`.
+ * @param {string} value - The already-trimmed raw value (`''` when unset).
+ * @returns {string | null} `null` when blank, `value` otherwise.
+ */
+function blankToNull(value: string): string | null {
+  return value === '' ? null : value;
 }
 
 /**

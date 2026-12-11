@@ -57,6 +57,45 @@ describe('PidgeyEmailMethod', () => {
       ]);
     });
 
+    it('adds integration to the payload when set', async () => {
+      const { send, client } = fakeClient();
+
+      await new PidgeyEmailMethod(client, 'my-integration').deliver(message());
+
+      expect(send.mock.calls[0]).toStrictEqual([
+        {
+          to: 'user@example.com',
+          subject: 'Password recovery',
+          text: 'plain body',
+          html: '<p>html body</p>',
+          integration: 'my-integration',
+        },
+      ]);
+    });
+
+    it('has no integration key at all when it is null', async () => {
+      const { send, client } = fakeClient();
+
+      await new PidgeyEmailMethod(client, null).deliver(message());
+
+      expect(send.mock.calls[0]).toStrictEqual([
+        {
+          to: 'user@example.com',
+          subject: 'Password recovery',
+          text: 'plain body',
+          html: '<p>html body</p>',
+        },
+      ]);
+    });
+
+    it('still does not forward from when integration is set', async () => {
+      const { send, client } = fakeClient();
+
+      await new PidgeyEmailMethod(client, 'my-integration').deliver(message());
+
+      expect(send.mock.calls[0][0]).not.toHaveProperty('from');
+    });
+
     it('omits html when it is undefined', async () => {
       const { send, client } = fakeClient();
 
@@ -128,6 +167,18 @@ describe('PidgeyEmailMethod', () => {
       );
 
       expect(error.message).toBe('mail: pidgey send failed: NO_SMTP_CONNECTION (status 409, possiblySent false)');
+    });
+
+    it('maps an UNKNOWN_INTEGRATION failure without echoing the slug', async () => {
+      const { send, client } = fakeClient();
+      send.mockRejectedValue(
+        new PidgeyError('boom', { code: 'UNKNOWN_INTEGRATION', statusCode: 422, possiblySent: false }),
+      );
+
+      const error = await captureError(new PidgeyEmailMethod(client, 'my-integration').deliver(message()));
+
+      expect(error.message).toBe('mail: pidgey send failed: UNKNOWN_INTEGRATION (status 422, possiblySent false)');
+      expect(error.message).not.toContain('my-integration');
     });
 
     it('omits the status when the error has none', async () => {
