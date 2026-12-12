@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { MIGRATIONS } from './test-data-source.js';
 
 describe('integration migration registry', () => {
-  const migrationsDir = join(__dirname, '..', '..', 'migrations');
+  const migrationsDir = join(__dirname, '..', '..', '..', 'database', 'migrations');
   const files = readdirSync(migrationsDir)
     .filter((file) => /^\d+-.*\.ts$/.test(file))
     .map((file) => file.replace(/\.ts$/, ''))

@@ -1,6 +1,6 @@
 import type { Table } from 'typeorm';
 import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
-import { AuthCreateOrganizations20261107120015 } from '../migrations/20261107120015-auth-create-organizations.js';
+import { AuthCreateOrganizations20261107120015 } from '../../database/migrations/20261107120015-auth-create-organizations.js';
 
 describe('AuthCreateOrganizations20261107120015', () => {
   const migration = new AuthCreateOrganizations20261107120015();

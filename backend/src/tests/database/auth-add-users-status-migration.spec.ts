@@ -1,6 +1,6 @@
 import type { TableColumn } from 'typeorm';
 import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
-import { AuthAddUsersStatus20261019120014 } from '../migrations/20261019120014-auth-add-users-status.js';
+import { AuthAddUsersStatus20261019120014 } from '../../database/migrations/20261019120014-auth-add-users-status.js';
 
 describe('AuthAddUsersStatus20261019120014', () => {
   const migration = new AuthAddUsersStatus20261019120014();
