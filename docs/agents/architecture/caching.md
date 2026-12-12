@@ -47,7 +47,7 @@ How to pick one:
 - When in doubt, choose `never`.
 
 **Enforcement:** a backend spec walks every registered controller route and fails when a route
-declares no class (`backend/src/core/tests/cache-policy.coverage.spec.ts`).
+declares no class (`backend/src/tests/core/cache-policy.coverage.spec.ts`).
 An undeclared route would send no cache header at all: Tent would not store it, but nobody would
 have decided its cacheability, and browsers would get no `Cache-Control`. The `cache` agent also
 reviews, read-only, that every endpoint declares a class, that `never` endpoints send
@@ -173,7 +173,7 @@ on create). A new `user-scoped` read exposing data they write must revisit that 
 
 ### Coverage: fail closed
 
-`backend/src/core/tests/cache-invalidation.coverage.spec.ts` fails the build when:
+`backend/src/tests/core/cache-invalidation.coverage.spec.ts` fails the build when:
 
 - **any** non-GET/HEAD route in the app, owner-scoped or not, declares none of
   `InvalidatesOwner()`, `InvalidatesPaths(build)` or `NoCacheInvalidation()`;

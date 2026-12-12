@@ -55,7 +55,7 @@ ownership model for modules, tests) is in [Owner context](../owner-context.md).
 
 - **Chain.** Global `APP_GUARD`s run in registration order: `OriginGuard` -> `JwtGuard` ->
   `OwnerContextGuard` -> `AdminGuard`. `OwnerContextGuard` needs `request.user`, so it stays right
-  after `JwtGuard` (`core/tests/app.module.spec.ts` asserts the order). It is a no-op on routes
+  after `JwtGuard` (`tests/core/app.module.spec.ts` asserts the order). It is a no-op on routes
   without `@OwnerScoped()`.
 - **Contract.** Every resolution failure (no user, malformed `:orgId`, unknown, foreign or
   non-member organization, **global admins included**) is the uniform 404; a role below
