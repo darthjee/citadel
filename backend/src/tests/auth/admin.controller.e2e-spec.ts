@@ -1,0 +1,244 @@
+import request from 'supertest';
+import { loginCookie, registerUser, useTestApp } from './auth.controller.e2e-test-support.js';
+import { adminWithTarget, seedUser } from './support/admin-review.js';
+import { expectErrorBody } from './support/error-body.js';
+import { UserStatus } from '../../auth/entities/user.entity.js';
+import { ErrorCodes } from '../../core/error-codes.js';
+
+describe('AdminController (e2e)', () => {
+  const ctx = useTestApp({ adminGuard: true, registerDefaultUser: false });
+
+  async function registerAndLogin(username: string, email: string): Promise<string> {
+    await registerUser(ctx.app, { username, email });
+
+    return loginCookie(ctx.app, username);
+  }
+
+  describe('when the caller is unauthenticated', () => {
+    it('rejects users/search.json with 401', async () => {
+      await request(ctx.app.getHttpServer()).post('/admin/users/search.json').send({}).expect(401);
+    });
+
+    it('rejects recovery-link.json with 401', async () => {
+      await request(ctx.app.getHttpServer()).post('/admin/users/1/recovery-link.json').expect(401);
+    });
+
+    it('rejects send-recovery-email.json with 401', async () => {
+      await request(ctx.app.getHttpServer()).post('/admin/users/1/send-recovery-email.json').expect(401);
+    });
+
+    it('rejects edit.json with 401', async () => {
+      await request(ctx.app.getHttpServer())
+        .post('/admin/users/1/edit.json')
+        .send({ username: 'new-username' })
+        .expect(401);
+    });
+
+    it('rejects approve.json with 401', async () => {
+      await request(ctx.app.getHttpServer()).post('/admin/users/1/approve.json').expect(401);
+    });
+
+    it('rejects deny.json with 401', async () => {
+      await request(ctx.app.getHttpServer()).post('/admin/users/1/deny.json').expect(401);
+    });
+  });
+
+  describe('when the caller is authenticated but not an admin', () => {
+    let cookie: string;
+
+    beforeEach(async () => {
+      cookie = await registerAndLogin('darthjee', 'darthjee@example.com');
+    });
+
+    it('rejects users/search.json with 403 FORBIDDEN', async () => {
+      const response = await request(ctx.app.getHttpServer())
+        .post('/admin/users/search.json')
+        .set('Cookie', [cookie])
+        .send({});
+
+      expectErrorBody(response, { status: 403, code: ErrorCodes.FORBIDDEN, message: 'Admin access required' });
+    });
+
+    it('rejects recovery-link.json with 403', async () => {
+      await request(ctx.app.getHttpServer())
+        .post('/admin/users/1/recovery-link.json')
+        .set('Cookie', [cookie])
+        .expect(403);
+    });
+
+    it('rejects send-recovery-email.json with 403', async () => {
+      await request(ctx.app.getHttpServer())
+        .post('/admin/users/1/send-recovery-email.json')
+        .set('Cookie', [cookie])
+        .expect(403);
+    });
+
+    it('rejects edit.json with 403', async () => {
+      await request(ctx.app.getHttpServer())
+        .post('/admin/users/1/edit.json')
+        .set('Cookie', [cookie])
+        .send({ username: 'new-username' })
+        .expect(403);
+    });
+
+    async function expectForbiddenForPendingTarget(route: string): Promise<void> {
+      await registerUser(ctx.app, { username: 'darth-pending', email: 'pending@example.com' });
+      const target = ctx.userRepo.rows.find((row) => row.username === 'darth-pending')!;
+      target.status = UserStatus.PENDING;
+
+      await request(ctx.app.getHttpServer())
+        .post(`/admin/users/${target.id}/${route}`)
+        .set('Cookie', [cookie])
+        .expect(403);
+
+      expect(target.status).toBe(UserStatus.PENDING);
+    }
+
+    it('rejects approve.json with 403, changing nothing', async () => {
+      await expectForbiddenForPendingTarget('approve.json');
+    });
+
+    it('rejects deny.json with 403, changing nothing', async () => {
+      await expectForbiddenForPendingTarget('deny.json');
+    });
+  });
+
+  describe('when the caller is an admin', () => {
+    let adminCookie: string;
+    let targetUserId: number;
+
+    beforeEach(async () => {
+      ({ adminCookie, targetUserId } = await adminWithTarget(ctx));
+    });
+
+    describe('POST /admin/users/:id/recovery-link.json', () => {
+      describe('for an existing user', () => {
+        let response: request.Response;
+
+        beforeEach(async () => {
+          response = await request(ctx.app.getHttpServer())
+            .post(`/admin/users/${targetUserId}/recovery-link.json`)
+            .set('Cookie', [adminCookie])
+            .expect(201);
+        });
+
+        it('mints a fresh recovery link', () => {
+          expect(response.body).toEqual({
+            resetUrl: expect.stringMatching(/\/#\/recover-password\?token=.+$/),
+          });
+        });
+
+        it('sets the X-Skip-Cache header', () => {
+          expect(response.headers['x-skip-cache']).toBe('true');
+        });
+      });
+
+      it('responds 404 for an unknown user id', async () => {
+        await request(ctx.app.getHttpServer())
+          .post('/admin/users/999999/recovery-link.json')
+          .set('Cookie', [adminCookie])
+          .expect(404);
+      });
+    });
+
+    describe('POST /admin/users/:id/send-recovery-email.json', () => {
+      describe('for an existing user', () => {
+        let response: request.Response;
+
+        beforeEach(async () => {
+          response = await request(ctx.app.getHttpServer())
+            .post(`/admin/users/${targetUserId}/send-recovery-email.json`)
+            .set('Cookie', [adminCookie])
+            .expect(201);
+        });
+
+        it('responds with a sent boolean', () => {
+          expect(response.body).toEqual({ sent: expect.any(Boolean) });
+        });
+
+        it('sets the X-Skip-Cache header', () => {
+          expect(response.headers['x-skip-cache']).toBe('true');
+        });
+      });
+
+      it('responds 404 for an unknown user id', async () => {
+        await request(ctx.app.getHttpServer())
+          .post('/admin/users/999999/send-recovery-email.json')
+          .set('Cookie', [adminCookie])
+          .expect(404);
+      });
+    });
+
+    describe('POST /admin/users/:id/edit.json', () => {
+      describe('for an existing user', () => {
+        let response: request.Response;
+
+        beforeEach(async () => {
+          response = await request(ctx.app.getHttpServer())
+            .post(`/admin/users/${targetUserId}/edit.json`)
+            .set('Cookie', [adminCookie])
+            .send({
+              username: 'darthjee-renamed',
+              email: 'darthjee-renamed@example.com',
+              newPassword: 'brand-new-password',
+            })
+            .expect(201);
+        });
+
+        it('updates the username, email, and password', () => {
+          expect(response.body).toEqual({
+            user: expect.objectContaining({
+              id: targetUserId,
+              username: 'darthjee-renamed',
+              email: 'darthjee-renamed@example.com',
+              isAdmin: false,
+              createdAt: expect.any(String),
+              status: 'approved',
+            }),
+          });
+        });
+
+        it('sets the X-Skip-Cache header', () => {
+          expect(response.headers['x-skip-cache']).toBe('true');
+        });
+      });
+
+      it('carries the status of the edited user', async () => {
+        await seedUser(ctx, 'darth-denied', 'denied@example.com', UserStatus.DENIED);
+        const deniedId = ctx.userRepo.rows.find((row) => row.username === 'darth-denied')!.id;
+
+        const response = await request(ctx.app.getHttpServer())
+          .post(`/admin/users/${deniedId}/edit.json`)
+          .set('Cookie', [adminCookie])
+          .send({ username: 'vader' })
+          .expect(201);
+
+        expect(response.body.user).toEqual(expect.objectContaining({ username: 'vader', status: UserStatus.DENIED }));
+      });
+
+      it('responds 404 for an unknown user id', async () => {
+        await request(ctx.app.getHttpServer())
+          .post('/admin/users/999999/edit.json')
+          .set('Cookie', [adminCookie])
+          .send({ username: 'new-username' })
+          .expect(404);
+      });
+
+      it('responds 400 without applying changes when no field is given', async () => {
+        await request(ctx.app.getHttpServer())
+          .post(`/admin/users/${targetUserId}/edit.json`)
+          .set('Cookie', [adminCookie])
+          .send({})
+          .expect(400);
+      });
+
+      it('responds 400 (not a raw 500) when newPassword is shorter than 8 characters', async () => {
+        await request(ctx.app.getHttpServer())
+          .post(`/admin/users/${targetUserId}/edit.json`)
+          .set('Cookie', [adminCookie])
+          .send({ newPassword: 'short' })
+          .expect(400);
+      });
+    });
+  });
+});
