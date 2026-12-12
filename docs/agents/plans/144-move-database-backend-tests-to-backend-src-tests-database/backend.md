@@ -25,7 +25,7 @@ same shape as #141 (health/pidgey) and #142 (mail).
 - [03 — Update docs and the integration config comment](backend/03-update-docs.md)
 
 ## CI Checks
-- `backend`: `docker-compose run --rm citadel_placeholder_tests yarn lint` (CI: `backend_lint`, via `yarn_project`)
+- `backend`: `docker-compose run --rm citadel_placeholder_tests yarn lint` (CI: `backend_checks`, via `yarn_project`)
 - `backend`: `docker-compose run --rm citadel_placeholder_tests yarn coverage` (CI: `backend_tests`, via `yarn_project`)
 - `backend`: `docker-compose run --rm citadel_placeholder_tests yarn test:integration` (CI: `backend_integration`)
 
