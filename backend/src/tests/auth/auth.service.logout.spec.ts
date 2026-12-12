@@ -1,8 +1,8 @@
 import { IsNull } from 'typeorm';
-import { AuthService } from '../auth.service.js';
-import { RevokedReason } from '../entities/refresh-token.entity.js';
 import { ACTIVE_REFRESH_TOKEN } from './support/auth-fixtures.js';
 import { AuthServiceHarness, buildAuthService } from './support/auth-service.js';
+import { AuthService } from '../../auth/auth.service.js';
+import { RevokedReason } from '../../auth/entities/refresh-token.entity.js';
 
 describe('AuthService', () => {
   let service: AuthService;

@@ -1,10 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/error-codes.js';
-import { AdminService, CANNOT_DENY_SELF_MESSAGE } from '../admin.service.js';
-import { RevokedReason } from '../entities/refresh-token.entity.js';
-import { User, UserStatus } from '../entities/user.entity.js';
 import { AdminServiceHarness, buildAdminService } from './support/admin-service.js';
 import { expectHttpError } from './support/expectations.js';
+import { AdminService, CANNOT_DENY_SELF_MESSAGE } from '../../auth/admin.service.js';
+import { RevokedReason } from '../../auth/entities/refresh-token.entity.js';
+import { User, UserStatus } from '../../auth/entities/user.entity.js';
+import { ErrorCodes } from '../../core/error-codes.js';
 
 describe('AdminService', () => {
   let service: AdminService;

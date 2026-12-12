@@ -3,7 +3,7 @@ import {
   organizationCreateInvalidation,
   organizationMembershipInvalidation,
   organizationRenameInvalidation,
-} from '../organization-invalidation.js';
+} from '../../auth/organization-invalidation.js';
 
 const requestWith = (orgId: unknown): Request => ({ params: { orgId } }) as unknown as Request;
 

@@ -2,7 +2,7 @@ import request from 'supertest';
 import { useTestApp } from './auth.controller.e2e-test-support.js';
 import { adminWithTarget, seedUser } from './support/admin-review.js';
 import { expectValidationErrorBody } from './support/error-body.js';
-import { UserStatus } from '../entities/user.entity.js';
+import { UserStatus } from '../../auth/entities/user.entity.js';
 
 describe('AdminController (e2e)', () => {
   const ctx = useTestApp({ adminGuard: true, registerDefaultUser: false });

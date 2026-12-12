@@ -1,8 +1,8 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
-import { ownerNotFound } from '../../core/parse-org-id.js';
-import { MembershipRole, type OrganizationMembership } from '../entities/organization-membership.entity.js';
-import { OrganizationService } from '../organization.service.js';
 import { createInMemoryOrganizationRepos } from './support/in-memory-organization-repos.js';
+import { MembershipRole, type OrganizationMembership } from '../../auth/entities/organization-membership.entity.js';
+import { OrganizationService } from '../../auth/organization.service.js';
+import { ownerNotFound } from '../../core/parse-org-id.js';
 
 describe('OrganizationService', () => {
   let repos: ReturnType<typeof createInMemoryOrganizationRepos>;

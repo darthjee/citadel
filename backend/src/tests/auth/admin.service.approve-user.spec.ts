@@ -1,9 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
-import { ErrorCodes } from '../../core/error-codes.js';
-import { AdminService, USER_NOT_PENDING_MESSAGE } from '../admin.service.js';
-import { User, UserStatus } from '../entities/user.entity.js';
 import { AdminServiceHarness, buildAdminService } from './support/admin-service.js';
 import { expectHttpError } from './support/expectations.js';
+import { AdminService, USER_NOT_PENDING_MESSAGE } from '../../auth/admin.service.js';
+import { User, UserStatus } from '../../auth/entities/user.entity.js';
+import { ErrorCodes } from '../../core/error-codes.js';
 
 describe('AdminService', () => {
   let service: AdminService;

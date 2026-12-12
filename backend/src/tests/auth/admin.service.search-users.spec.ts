@@ -1,7 +1,7 @@
 import { ILike } from 'typeorm';
-import { AdminService } from '../admin.service.js';
-import { User, UserStatus } from '../entities/user.entity.js';
 import { AdminServiceHarness, buildAdminService } from './support/admin-service.js';
+import { AdminService } from '../../auth/admin.service.js';
+import { User, UserStatus } from '../../auth/entities/user.entity.js';
 
 describe('AdminService', () => {
   let service: AdminService;

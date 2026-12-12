@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { DataSource, Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from '../../../tests/database/integration/test-data-source.js';
-import { RefreshToken, RevokedReason } from '../../entities/refresh-token.entity.js';
-import { User, UserStatus } from '../../entities/user.entity.js';
-import { TokenService } from '../../token.service.js';
+import { RefreshToken, RevokedReason } from '../../../auth/entities/refresh-token.entity.js';
+import { User, UserStatus } from '../../../auth/entities/user.entity.js';
+import { TokenService } from '../../../auth/token.service.js';
+import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
 
 const RACE_ROUNDS = 5;
 

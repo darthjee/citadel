@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { assertAnyFieldPresent } from '../assert-any-field-present.js';
+import { assertAnyFieldPresent } from '../../auth/assert-any-field-present.js';
 
 describe('assertAnyFieldPresent', () => {
   it('throws BadRequestException when username, email, and newPassword are all absent', () => {

@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import request from 'supertest';
-import { UserStatus } from '../../entities/user.entity.js';
+import { UserStatus } from '../../../auth/entities/user.entity.js';
 import type { TestAppContext } from '../auth.controller.e2e-test-support.js';
 
 // Issues `POST /auth/recover.json` with `{ email }` against `app`. Returns the un-awaited supertest

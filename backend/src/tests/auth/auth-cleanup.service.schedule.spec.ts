@@ -1,7 +1,7 @@
 import { CronExpression } from '@nestjs/schedule';
 import { CronJob } from 'cron';
-import { AUTH_CLEANUP_JOB_NAME } from '../auth-cleanup.service.js';
 import { useAuthCleanupHarness } from './support/auth-cleanup.js';
+import { AUTH_CLEANUP_JOB_NAME } from '../../auth/auth-cleanup.service.js';
 
 describe('AuthCleanupService', () => {
   const cleanup = useAuthCleanupHarness();

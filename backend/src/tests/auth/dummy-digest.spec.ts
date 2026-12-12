@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { compareOrDummy, DUMMY_DIGEST } from '../dummy-digest.js';
+import { compareOrDummy, DUMMY_DIGEST } from '../../auth/dummy-digest.js';
 
 describe('compareOrDummy', () => {
   it('resolves to true when digest is provided and password matches it', async () => {

@@ -1,11 +1,11 @@
 import { ForbiddenException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
-import { ErrorCodes } from '../../core/error-codes.js';
-import { AuthService, USER_DENIED_MESSAGE } from '../auth.service.js';
-import { User, UserStatus } from '../entities/user.entity.js';
 import { userRow } from './support/auth-fixtures.js';
 import { AuthServiceHarness, buildAuthService } from './support/auth-service.js';
 import { expectHttpError, expectUnauthorized } from './support/expectations.js';
+import { AuthService, USER_DENIED_MESSAGE } from '../../auth/auth.service.js';
+import { User, UserStatus } from '../../auth/entities/user.entity.js';
+import { ErrorCodes } from '../../core/error-codes.js';
 
 describe('AuthService', () => {
   let service: AuthService;

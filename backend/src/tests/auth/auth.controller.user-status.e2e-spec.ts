@@ -4,8 +4,8 @@ import { loginAs, registerUser, useTestApp } from './auth.controller.e2e-test-su
 import { createAuthorizationRequest } from './authorization-request.controller.e2e-test-support.js';
 import { buildAuthTestApp } from './support/build-auth-test-app.js';
 import { expectErrorBody } from './support/error-body.js';
+import { User, UserStatus } from '../../auth/entities/user.entity.js';
 import { ErrorCodes } from '../../core/error-codes.js';
-import { User, UserStatus } from '../entities/user.entity.js';
 
 const INVALID = { status: 401, code: ErrorCodes.UNAUTHORIZED, message: 'Invalid or expired access token' };
 const USER_KEYS = ['email', 'id', 'isAdmin', 'username'];

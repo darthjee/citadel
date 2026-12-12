@@ -1,5 +1,5 @@
-import { AuthService } from '../auth.service.js';
 import { AuthServiceHarness, buildAuthService } from './support/auth-service.js';
+import { AuthService } from '../../auth/auth.service.js';
 
 describe('AuthService', () => {
   let service: AuthService;

@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
-import { User, UserStatus } from '../entities/user.entity.js';
-import { UserUpdateService } from '../user-update.service.js';
+import { User, UserStatus } from '../../auth/entities/user.entity.js';
+import { UserUpdateService } from '../../auth/user-update.service.js';
 
 type RepoMock<T extends object> = {
   save: jest.Mock;

@@ -9,9 +9,9 @@ import {
 import { expectErrorBody } from './support/error-body.js';
 import { refresh } from './support/session-requests.js';
 import { tokenRowsOfUser } from './support/token-rows.js';
+import { UserStatus } from '../../auth/entities/user.entity.js';
+import { TokenService } from '../../auth/token.service.js';
 import { ErrorCodes } from '../../core/error-codes.js';
-import { UserStatus } from '../entities/user.entity.js';
-import { TokenService } from '../token.service.js';
 
 const GATE_401 = { status: 401, code: ErrorCodes.UNAUTHORIZED, message: 'Invalid or expired access token' };
 const NOT_PENDING = { status: 422, code: ErrorCodes.USER_NOT_PENDING, message: 'Only pending users can be approved' };

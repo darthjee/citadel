@@ -1,7 +1,7 @@
-import { ErrorCodes } from '../../core/error-codes.js';
-import { AuthService } from '../auth.service.js';
 import { AuthServiceHarness, buildAuthService } from './support/auth-service.js';
 import { expectHttpError } from './support/expectations.js';
+import { AuthService } from '../../auth/auth.service.js';
+import { ErrorCodes } from '../../core/error-codes.js';
 
 describe('AuthService', () => {
   let service: AuthService;

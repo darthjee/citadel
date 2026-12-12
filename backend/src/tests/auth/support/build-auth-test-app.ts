@@ -15,6 +15,15 @@ import {
 } from './in-memory-organization-repos.js';
 import { createInMemoryRepo } from './in-memory-repo.js';
 import { InMemorySessionLookup } from './in-memory-session-lookup.js';
+import { AuthModule } from '../../../auth/auth.module.js';
+import { AccountEditLockout } from '../../../auth/entities/account-edit-lockout.entity.js';
+import { AuthorizationRequest } from '../../../auth/entities/authorization-request.entity.js';
+import { OrganizationMembership } from '../../../auth/entities/organization-membership.entity.js';
+import { Organization } from '../../../auth/entities/organization.entity.js';
+import { PasswordRecoveryRequest } from '../../../auth/entities/password-recovery-request.entity.js';
+import { PasswordResetToken } from '../../../auth/entities/password-reset-token.entity.js';
+import { RefreshToken } from '../../../auth/entities/refresh-token.entity.js';
+import { User } from '../../../auth/entities/user.entity.js';
 import { AdminGuard } from '../../../core/admin.guard.js';
 import { CacheInvalidationInterceptor } from '../../../core/cache-invalidation.interceptor.js';
 import { CachePolicyInterceptor } from '../../../core/cache-policy.interceptor.js';
@@ -24,15 +33,6 @@ import { LoggingModule } from '../../../core/logging.module.js';
 import { OriginGuard } from '../../../core/origin.guard.js';
 import { OwnerContextGuard } from '../../../core/owner-context.guard.js';
 import { SESSION_LOOKUP } from '../../../core/session-lookup.js';
-import { AuthModule } from '../../auth.module.js';
-import { AccountEditLockout } from '../../entities/account-edit-lockout.entity.js';
-import { AuthorizationRequest } from '../../entities/authorization-request.entity.js';
-import { OrganizationMembership } from '../../entities/organization-membership.entity.js';
-import { Organization } from '../../entities/organization.entity.js';
-import { PasswordRecoveryRequest } from '../../entities/password-recovery-request.entity.js';
-import { PasswordResetToken } from '../../entities/password-reset-token.entity.js';
-import { RefreshToken } from '../../entities/refresh-token.entity.js';
-import { User } from '../../entities/user.entity.js';
 
 export interface BuildAuthTestAppOptions {
   adminGuard?: boolean;

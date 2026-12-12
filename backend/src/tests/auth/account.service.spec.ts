@@ -1,11 +1,11 @@
 import { BadRequestException, ConflictException, HttpException, UnauthorizedException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
+import { AccountEditAbuseGuardService } from '../../auth/account-edit-abuse-guard.service.js';
+import { AccountService } from '../../auth/account.service.js';
+import { AuthService } from '../../auth/auth.service.js';
+import { User, UserStatus } from '../../auth/entities/user.entity.js';
+import { UserUpdateService } from '../../auth/user-update.service.js';
 import { LockedException } from '../../core/locked.exception.js';
-import { AccountEditAbuseGuardService } from '../account-edit-abuse-guard.service.js';
-import { AccountService } from '../account.service.js';
-import { AuthService } from '../auth.service.js';
-import { User, UserStatus } from '../entities/user.entity.js';
-import { UserUpdateService } from '../user-update.service.js';
 
 type RepoMock<T extends object> = {
   findOneBy: jest.Mock;

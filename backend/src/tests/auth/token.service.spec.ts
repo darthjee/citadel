@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { IsNull } from 'typeorm';
-import { RefreshToken, RevokedReason } from '../entities/refresh-token.entity.js';
-import { User } from '../entities/user.entity.js';
-import { TokenService } from '../token.service.js';
 import { repoMock, RepoMock } from './support/repo.js';
+import { RefreshToken, RevokedReason } from '../../auth/entities/refresh-token.entity.js';
+import { User } from '../../auth/entities/user.entity.js';
+import { TokenService } from '../../auth/token.service.js';
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

@@ -1,11 +1,11 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { repoMock, RepoMock } from './repo.js';
-import { AuthService } from '../../auth.service.js';
-import { RefreshToken } from '../../entities/refresh-token.entity.js';
-import { User } from '../../entities/user.entity.js';
-import { PasswordResetService } from '../../password-reset.service.js';
-import { TokenService } from '../../token.service.js';
-import { UserApprovalConfig } from '../../user-approval.config.js';
+import { AuthService } from '../../../auth/auth.service.js';
+import { RefreshToken } from '../../../auth/entities/refresh-token.entity.js';
+import { User } from '../../../auth/entities/user.entity.js';
+import { PasswordResetService } from '../../../auth/password-reset.service.js';
+import { TokenService } from '../../../auth/token.service.js';
+import { UserApprovalConfig } from '../../../auth/user-approval.config.js';
 
 export type AuthServiceHarness = {
   userRepository: RepoMock<User>;

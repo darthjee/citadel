@@ -1,6 +1,6 @@
-import { PasswordResetService } from '../password-reset.service.js';
 import { userRow } from './support/auth-fixtures.js';
 import { buildPasswordResetService, PasswordResetServiceHarness } from './support/password-reset-service.js';
+import { PasswordResetService } from '../../auth/password-reset.service.js';
 
 describe('PasswordResetService', () => {
   let service: PasswordResetService;

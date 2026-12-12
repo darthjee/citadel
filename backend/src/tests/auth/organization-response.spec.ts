@@ -1,6 +1,6 @@
-import { MembershipRole } from '../entities/organization-membership.entity.js';
-import type { Organization } from '../entities/organization.entity.js';
-import { serializeOrganization } from '../organization-response.js';
+import { MembershipRole } from '../../auth/entities/organization-membership.entity.js';
+import type { Organization } from '../../auth/entities/organization.entity.js';
+import { serializeOrganization } from '../../auth/organization-response.js';
 
 describe('serializeOrganization', () => {
   const createdAt = new Date('2026-11-01T10:00:00Z');

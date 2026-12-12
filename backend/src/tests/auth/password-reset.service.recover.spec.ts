@@ -1,10 +1,10 @@
-import { PasswordResetService } from '../password-reset.service.js';
 import { deniedUserRow, pendingUserRow, userRow } from './support/auth-fixtures.js';
 import {
   buildPasswordResetService,
   flushDeferred,
   PasswordResetServiceHarness,
 } from './support/password-reset-service.js';
+import { PasswordResetService } from '../../auth/password-reset.service.js';
 
 const IP = '203.0.113.1';
 

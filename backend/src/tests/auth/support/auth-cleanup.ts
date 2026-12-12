@@ -1,8 +1,8 @@
 import { ConfigService } from '@nestjs/config';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
+import { AuthCleanupService } from '../../../auth/auth-cleanup.service.js';
 import { LoggerService } from '../../../core/logger.service.js';
-import { AuthCleanupService } from '../../auth-cleanup.service.js';
 
 export type DeleteCall = { condition: string; parameters: Record<string, unknown> };
 

@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { DataSource, Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from '../../../tests/database/integration/test-data-source.js';
-import { MembershipRole, OrganizationMembership } from '../../entities/organization-membership.entity.js';
-import { Organization } from '../../entities/organization.entity.js';
-import { User, UserStatus } from '../../entities/user.entity.js';
-import { OrganizationService } from '../../organization.service.js';
+import { MembershipRole, OrganizationMembership } from '../../../auth/entities/organization-membership.entity.js';
+import { Organization } from '../../../auth/entities/organization.entity.js';
+import { User, UserStatus } from '../../../auth/entities/user.entity.js';
+import { OrganizationService } from '../../../auth/organization.service.js';
+import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
 
 describe('OrganizationService (MySQL)', () => {
   let ds: DataSource;

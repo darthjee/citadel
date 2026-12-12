@@ -10,8 +10,8 @@ import {
   resetPassword,
   setUserStatus,
 } from './support/recovery-requests.js';
+import { UserStatus } from '../../auth/entities/user.entity.js';
 import { ErrorCodes } from '../../core/error-codes.js';
-import { UserStatus } from '../entities/user.entity.js';
 
 describe('AuthController (e2e)', () => {
   const ctx = useTestApp();

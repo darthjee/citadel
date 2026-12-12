@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { DataSource, Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from '../../../tests/database/integration/test-data-source.js';
-import { RefreshToken, RevokedReason } from '../../entities/refresh-token.entity.js';
-import { User, UserStatus } from '../../entities/user.entity.js';
-import { SessionService } from '../../session.service.js';
+import { RefreshToken, RevokedReason } from '../../../auth/entities/refresh-token.entity.js';
+import { User, UserStatus } from '../../../auth/entities/user.entity.js';
+import { SessionService } from '../../../auth/session.service.js';
+import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 

@@ -1,6 +1,6 @@
-import { RefreshToken } from '../entities/refresh-token.entity.js';
-import { User, UserStatus } from '../entities/user.entity.js';
-import { SessionService } from '../session.service.js';
+import { RefreshToken } from '../../auth/entities/refresh-token.entity.js';
+import { User, UserStatus } from '../../auth/entities/user.entity.js';
+import { SessionService } from '../../auth/session.service.js';
 
 const SID = '3f2b8c1e-9d4a-4e6b-8a1f-2c5d7e9f0a1b';
 
