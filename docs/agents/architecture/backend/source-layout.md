@@ -34,15 +34,14 @@ backend/src/
 │   ├── organization-membership-lookup.ts # ORGANIZATION_MEMBERSHIP_LOOKUP port (implemented by auth/)
 │   ├── cache-invalidation.decorator.ts #  InvalidatesOwner / InvalidatesPaths / NoCacheInvalidation
 │   ├── cache-invalidation.interceptor.ts # global APP_INTERCEPTOR emitting X-Cache-Invalidate
-│   ├── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader
-│   └── tests/
+│   └── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader
+├── tests/                     # all backend tests, mirroring src/ — tests/<module>/
 ├── database/
 │   ├── data-source.ts         # TypeORM DataSource config, read once from env vars (CLI + AppModule)
 │   └── migrations/            # <timestamp>-<module>-<action>.ts
 ├── health/
 │   ├── health.controller.ts   # GET /health.json (liveness) + GET /ready.json (readiness) — @Public()
-│   ├── health.service.ts      # readiness checks (database only)
-│   └── tests/
+│   └── health.service.ts      # readiness checks (database only)
 ├── auth/                      # first feature module — see docs/agents/modules/auth.md
 │   ├── auth.module.ts
 │   ├── auth.controller.ts
@@ -51,8 +50,7 @@ backend/src/
 │   ├── organization.controller.ts # /orgs.json, /orgs/:orgId.json
 │   ├── dto/
 │   ├── entities/
-│   ├── events/
-│   └── tests/
+│   └── events/
 ├── mail/                      # Mail module — always-on, general-purpose transactional email sender, no HTTP surface
 │   ├── mail.module.ts
 │   ├── mail.config.ts
@@ -61,14 +59,12 @@ backend/src/
 │   ├── mail.tokens.ts
 │   ├── render-template.ts
 │   ├── template-registry.ts
-│   ├── templates/            # Filesystem email templates — subject.txt / body.txt / body.html per <name>/
-│   └── tests/
+│   └── templates/            # Filesystem email templates — subject.txt / body.txt / body.html per <name>/
 └── todo/                      # Todo module — always-on, owner-scoped example (lists + items) — see docs/agents/modules/todo.md
     ├── todo.module.ts
     ├── todo.controller.ts     # @OwnerScopedController('todo'): /todo/... and /orgs/:orgId/todo/...
     ├── todo.service.ts        # every rule: owner scoping, uniform 404s, 409 LIST_HAS_ITEMS
     ├── todo-response.ts       # allowlist serializers
     ├── dto/
-    ├── entities/
-    └── tests/
+    └── entities/
 ```

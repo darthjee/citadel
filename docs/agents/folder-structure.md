@@ -35,6 +35,7 @@
 | `src/todo/` | Todo module — the owner-scoped (user-or-organization) example module, meant to be copied or removed — see `docs/agents/modules/todo.md` |
 | `src/mail/` | Mail module — always-on, no routes/entities; filesystem email templates live under `mail/templates/` — see `docs/agents/modules/mail.md` |
 | `src/pidgey/` | Pidgey module — registers the `pidgey` email method with the mail module; no routes/entities — see `docs/agents/modules/pidgey.md` |
+| `src/tests/` | All backend tests (Jest unit, e2e, integration specs plus support/fixtures), one `<module>/` subfolder per source module — enforced by `src/tests/test-layout.spec.ts` |
 | `dist/` | Compiled build output (gitignored) |
 | `nest-cli.json`, `tsconfig.json`, `tsconfig.build.json`, `jest.config.mjs`, `jest.integration.config.mjs`, `package.json`, `eslint.config.mjs` | Tooling config |
 
