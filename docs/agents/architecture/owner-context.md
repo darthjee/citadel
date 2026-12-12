@@ -251,7 +251,7 @@ These are **semantic** failures; they pass every structural spec and are the
 ### What to assert
 
 Owner-scoped e2e specs (see `todo/tests/org-roles.e2e-spec.ts` and the shared matrix in
-`todo/tests/support/owner-matrix.ts`, and `auth/tests/owner-scoped.e2e-spec.ts` for the guard over
+`todo/tests/support/owner-matrix.ts`, and `tests/auth/owner-scoped.e2e-spec.ts` for the guard over
 the real service) should cover, per route:
 
 | Case | Expected |

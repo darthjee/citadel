@@ -2,15 +2,15 @@
 
 Part of [Auth — Organizations](../organizations.md).
 
-- Unit: `auth/tests/organization.service.spec.ts`, `organization-name.dto.spec.ts`,
+- Unit: `tests/auth/organization.service.spec.ts`, `organization-name.dto.spec.ts`,
   `organization-response.spec.ts`, `organization-invalidation.spec.ts`,
   `tests/core/string-validators.spec.ts`.
-- E2e (in-memory repos, `auth/tests/support/in-memory-organization-repos.ts` with a fake
+- E2e (in-memory repos, `tests/auth/support/in-memory-organization-repos.ts` with a fake
   transaction manager): `organization.controller.{create,read,rename,not-found}.e2e-spec.ts` and
   `owner-scoped.e2e-spec.ts` (the guard over the real service, using the test-only
   `WidgetsTestController`; `buildAuthTestApp({ ownerContextGuard: true })`).
 - Migration: `tests/database/auth-create-organizations-migration.spec.ts` (fake query runner).
-- MySQL (`yarn test:integration`): `auth/tests/integration/organization.service.integration-spec.ts`
+- MySQL (`yarn test:integration`): `tests/auth/integration/organization.service.integration-spec.ts`
   proves what the in-memory repos cannot — the transaction and its rollback, the unique index and
   `ON DELETE RESTRICT`.
 - Coverage: `OrganizationController` is in `KNOWN_CONTROLLERS`

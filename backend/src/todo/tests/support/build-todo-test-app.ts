@@ -1,14 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import type { OrgRole } from '../../../core/org-role.js';
 import {
   createOrganization,
   registerAndLogin,
   withoutTimestamp,
-} from '../../../auth/tests/organization.controller.e2e-test-support.js';
-import { loginCookie } from '../../../auth/tests/support/auth-requests.js';
-import { buildAuthTestApp, type BuildAuthTestAppResult } from '../../../auth/tests/support/build-auth-test-app.js';
-import { createInMemoryRepo, matchesCondition } from '../../../auth/tests/support/in-memory-repo.js';
-import type { OrgRole } from '../../../core/org-role.js';
+} from '../../../tests/auth/organization.controller.e2e-test-support.js';
+import { loginCookie } from '../../../tests/auth/support/auth-requests.js';
+import { buildAuthTestApp, type BuildAuthTestAppResult } from '../../../tests/auth/support/build-auth-test-app.js';
+import { createInMemoryRepo, matchesCondition } from '../../../tests/auth/support/in-memory-repo.js';
 import { TodoItem } from '../../entities/todo-item.entity.js';
 import { TodoList } from '../../entities/todo-list.entity.js';
 import { TodoModule } from '../../todo.module.js';
