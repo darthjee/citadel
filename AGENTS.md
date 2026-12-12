@@ -85,7 +85,7 @@ docker-compose run --rm citadel_placeholder_tests yarn test
 - Backend code lives in `backend/`, frontend in `frontend/`.
 - Backend source lives under `backend/src/`, one folder per module (e.g. `backend/src/auth/`),
   following the standard module structure (`<name>.module.ts`, `.controller.ts`, `.service.ts`,
-  `dto/`, `entities/`, `events/`, `tests/`) — see
+  `dto/`, `entities/`, `events/`; tests live under `backend/src/tests/<module>/`) — see
   [Backend Architecture — Source layout](docs/agents/architecture/backend/source-layout.md).
   TypeORM migrations live under `backend/src/database/migrations/`.
 - Frontend JS/JSX lives under `frontend/assets/js/`, specs under `frontend/specs/`.
