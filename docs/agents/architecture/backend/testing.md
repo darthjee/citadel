@@ -55,11 +55,14 @@ against a real MySQL:
   `cache-invalidation` requires an invalidation declaration on every owner-scoped write. Each has
   fixture tests proving it flags violations. Each coverage spec also asserts that its route
   discovery is not empty, so it cannot pass vacuously.
-- **Coverage scope**: test code under any `tests/` folder (specs, support modules,
-  `*.test-support.ts` files, fixtures) is excluded from `yarn coverage` through
-  `collectCoverageFrom`'s `'!**/tests/**'` in `jest.config.mjs`, so a production folder must never
-  be named `tests`. `coverage/coverage-summary.json` (the `json-summary` reporter) is produced
+- **Coverage scope**: all test code (specs, support modules, `*.test-support.ts` /
+  `*.e2e-test-support.ts` files, fixtures) lives under `src/tests/` and is excluded from
+  `yarn coverage` through `collectCoverageFrom`'s `'!tests/**'` in `jest.config.mjs`
+  (`rootDir` is `src`). `coverage/coverage-summary.json` (the `json-summary` reporter) is produced
   alongside `coverage/lcov.info`, which CI uploads to Codacy.
+- **Layout guard** (`tests/test-layout.spec.ts`): fails when a spec or test-support file sits
+  outside `src/tests/`, or when any other directory under `src/` is named `tests`. It only reads
+  the filesystem, and has fixture tests proving it flags violations.
 
 - **Integration specs** (`*.integration-spec.ts`): run by `yarn test:integration` (its own
   `jest.integration.config.mjs`, `--runInBand`, no coverage) against the throwaway

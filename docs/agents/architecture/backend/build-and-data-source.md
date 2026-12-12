@@ -6,7 +6,8 @@ Part of [Architecture — Backend](../backend.md).
 
 `nest build` (via `nest-cli.json`) compiles against `tsconfig.build.json`, not `tsconfig.json`
 directly — `tsconfig.build.json` extends the base config but excludes `**/*.spec.ts`,
-`**/*.e2e-spec.ts`, and `src/**/tests/**`, so test files never end up compiled into `dist/`.
+`**/*.e2e-spec.ts`, and `src/tests/**`, so test files never end up compiled into `dist/`.
+The production Dockerfile also removes `src/tests`.
 `tsconfig.json` intentionally does **not** set `incremental: true`: combined with `nest-cli.json`'s
 `deleteOutDir: true`, an incremental build's `.tsbuildinfo` cache can believe stale output is
 still current after `dist/` is wiped externally (e.g. a container restart) and skip re-emitting

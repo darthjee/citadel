@@ -71,13 +71,13 @@ opening a PR.
   (`<name>.service.ts`), never the controller (`<name>.controller.ts`).
 - **One module per concern:** new backend features are their own module under `src/<name>/`,
   following the standard module structure (`<name>.module.ts`, `.controller.ts`, `.service.ts`,
-  `dto/`, `entities/`, `events/`, `tests/`) — see
+  `dto/`, `entities/`, `events/`), with its tests under `src/tests/<name>/` — see
   [Architecture — Modular Pattern](architecture/modular-pattern.md).
 - **Method order:** within a class, public methods should be declared before private
   (`#`-prefixed) methods (enforced by `eslint-plugin-sort-class-members`).
 - **File naming:** `kebab-case.ts` matching the exported class's purpose (e.g.
   `auth.service.ts`, `refresh-token.entity.ts`); specs are `<name>.spec.ts`/`<name>.e2e-spec.ts`
-  under the module's `tests/` folder, never colocated next to the source file — see
+  under `src/tests/<module>/`, never inside a module folder or next to the source file — see
   [Architecture — Backend](architecture/backend.md) for the full stack/layout
   ([Stack](architecture/backend/stack.md), [Source layout](architecture/backend/source-layout.md)).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend
