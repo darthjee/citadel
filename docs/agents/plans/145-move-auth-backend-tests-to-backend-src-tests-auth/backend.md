@@ -19,7 +19,7 @@ Move the ~96 files in `backend/src/auth/tests/` (including `support/`, `integrat
 - [04 — Update comments and docs](backend/04-update-comments-and-docs.md)
 
 ## CI Checks
-- `backend`: `docker-compose run --rm citadel_backend yarn lint`, `yarn coverage`, `yarn test:integration` (use the service name and commands documented in AGENTS.md / the backend agent instructions; never run yarn on the host).
+- `backend`: `docker-compose run --rm citadel_placeholder_tests yarn lint` | `yarn coverage` | `yarn test:integration` (never run yarn on the host).
 - Before the move, record the baseline suite/test counts and `coverage/coverage-summary.json` totals from `yarn coverage`, then compare after. They must be identical.
 
 ## Notes
