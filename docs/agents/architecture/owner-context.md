@@ -67,7 +67,7 @@ type OwnerScope =
 ## Guard flow and check order
 
 Global guards run in registration order: `OriginGuard` → `JwtGuard` → `OwnerContextGuard` →
-`AdminGuard` (`core/tests/app.module.spec.ts` pins it). `OwnerContextGuard` needs `request.user`,
+`AdminGuard` (`tests/core/app.module.spec.ts` pins it). `OwnerContextGuard` needs `request.user`,
 so it stays right after `JwtGuard`. On a route without `@OwnerScoped()` it is a no-op.
 
 On an owner-scoped route, **the order is the contract**:
@@ -211,7 +211,7 @@ In the todo module, `todo_lists` is the owner root (`chk_todo_lists_exactly_one_
 1. Add `user_id` / `organization_id` to the owner-root table: nullable, indexed, logical, with the
    exactly-one CHECK (added by raw `ALTER TABLE`; TypeORM's MySQL driver drops `Table#checks`).
 2. Mount the controller with `@OwnerScopedController(path)`; add it to `KNOWN_CONTROLLERS`
-   (`core/tests/support/route-discovery.ts`).
+   (`tests/core/support/route-discovery.ts`).
 3. Read the owner with `@CurrentOwner()`; pass it to the service.
 4. Filter **every** query through `ownerWhere()` / `ownerSqlWhere()`; resolve children under their
    root; answer every miss with `ownerNotFound()` (uniform 404); parse ids with `parseId()`.
@@ -223,7 +223,7 @@ In the todo module, `todo_lists` is the owner root (`chk_todo_lists_exactly_one_
 
 ### Coverage specs (structural)
 
-`backend/src/core/tests/*.coverage.spec.ts` read only static decorator metadata of every controller
+`backend/src/tests/core/*.coverage.spec.ts` read only static decorator metadata of every controller
 in `KNOWN_CONTROLLERS`, so a new route is covered the moment it is declared:
 
 | Spec | Fails on |

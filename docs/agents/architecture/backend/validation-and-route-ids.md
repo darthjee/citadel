@@ -37,7 +37,7 @@ Two ways to validate a request body, with different handling of fields the DTO d
   (or similar) is never walked: its unknown fields are neither rejected nor stripped. Always use
   `@ValidateNested()` + `@Type()` for nested DTOs in strict bodies.
 
-Both behaviours are pinned by `core/tests/strict-validation.pipe.spec.ts`.
+Both behaviours are pinned by `tests/core/strict-validation.pipe.spec.ts`.
 
 ## Route ids
 

@@ -47,8 +47,8 @@ against a real MySQL:
 - **`LazyModuleLoader`-dependent specs**: need a real Nest application context
   (`NestFactory.createApplicationContext`), not a bare `Test.createTestingModule` — the loader's
   internals (module scanning) aren't fully wired by the lightweight testing container.
-- **Coverage specs** (`core/tests/*.coverage.spec.ts`): read only static decorator metadata of
-  every `*.controller.ts` (shared walker: `core/tests/support/route-discovery.ts`, whose
+- **Coverage specs** (`tests/core/*.coverage.spec.ts`): read only static decorator metadata of
+  every `*.controller.ts` (shared walker: `tests/core/support/route-discovery.ts`, whose
   `KNOWN_CONTROLLERS` must list every real controller). `cache-policy` requires a cache class on
   every route; `min-org-role` requires a valid `@MinOrgRole` on every owner-scoped write;
   `owner-scoped` forbids a plain `@Body()` and the `public` class on owner-scoped routes;

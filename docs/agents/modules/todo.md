@@ -160,7 +160,7 @@ The frontend counterpart lives under `frontend/assets/js/components/resources/to
    `MIGRATIONS`/`ENTITIES` entries in `database/tests/integration/test-data-source.ts`). On an
    already-migrated database, keep it and add a new migration dropping `todo_items` then
    `todo_lists`.
-3. Remove `'TodoController'` from `KNOWN_CONTROLLERS` (`core/tests/support/route-discovery.ts`).
+3. Remove `'TodoController'` from `KNOWN_CONTROLLERS` (`tests/core/support/route-discovery.ts`).
    Keep at least one owner-scoped controller, or re-comment the three "discovers owner-scoped …
    (> 0)" assertions in `min-org-role.coverage.spec.ts`, `owner-scoped.coverage.spec.ts` and
    `cache-invalidation.coverage.spec.ts`.
