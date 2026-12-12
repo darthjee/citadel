@@ -55,14 +55,18 @@ against a real MySQL:
   `cache-invalidation` requires an invalidation declaration on every owner-scoped write. Each has
   fixture tests proving it flags violations. Each coverage spec also asserts that its route
   discovery is not empty, so it cannot pass vacuously.
-- **Coverage scope**: all test code (specs, support modules, `*.test-support.ts` /
-  `*.e2e-test-support.ts` files, fixtures) lives under `src/tests/` and is excluded from
-  `yarn coverage` through `collectCoverageFrom`'s `'!tests/**'` in `jest.config.mjs`
-  (`rootDir` is `src`). `coverage/coverage-summary.json` (the `json-summary` reporter) is produced
+- **Test root**: all test code (specs, support modules, `*.test-support.ts` /
+  `*.e2e-test-support.ts` files, fixtures) lives under `backend/tests/<module>/`, outside `src/`.
+  `jest.config.mjs` sets `rootDir: '.'` with `roots: ['<rootDir>/src', '<rootDir>/tests']`
+  (`jest.integration.config.mjs` inherits both). `tsconfig.json` includes `src` and `tests`, and
+  `yarn lint` / `yarn lint_fix` cover `src tests`.
+- **Coverage scope**: `collectCoverageFrom` in `jest.config.mjs` only matches `src/**`, so test
+  code stays out of `yarn coverage`; `src` stays in `roots` so files that no test imports are
+  still reported. `coverage/coverage-summary.json` (the `json-summary` reporter) is produced
   alongside `coverage/lcov.info`, which CI uploads to Codacy.
 - **Layout guard** (`tests/test-layout.spec.ts`): fails when a spec or test-support file sits
-  outside `src/tests/`, or when any other directory under `src/` is named `tests`. It only reads
-  the filesystem, and has fixture tests proving it flags violations.
+  under `src/`, or when any directory under `src/` is named `tests`. It only reads the
+  filesystem, and has fixture tests proving it flags violations.
 
 - **Integration specs** (`*.integration-spec.ts`): run by `yarn test:integration` (its own
   `jest.integration.config.mjs`, `--runInBand`, no coverage) against the throwaway
@@ -72,7 +76,7 @@ against a real MySQL:
   The connection comes only from `CITADEL_PLACEHOLDER_TEST_MYSQL_*` (never the dev
   `CITADEL_PLACEHOLDER_MYSQL_*` vars; the harness refuses to run without
   `CITADEL_PLACEHOLDER_TEST_MYSQL_NAME`, since it drops every table). The shared harness lives in
-  `src/tests/database/integration/`: `test-data-source.ts` (`createTestDataSource()` — retries for
+  `tests/database/integration/`: `test-data-source.ts` (`createTestDataSource()` — retries for
   up to ~60 s while MySQL boots —, `resetDatabase()`, `runMigrationsUpTo()`) and
   `schema-inspection.ts` (`INFORMATION_SCHEMA` helpers). Build the service under test directly
   with the real `Repository`s from the test `DataSource`. Write one for migrations (seed rows in

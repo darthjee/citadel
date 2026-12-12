@@ -35,7 +35,6 @@ backend/src/
 │   ├── cache-invalidation.decorator.ts #  InvalidatesOwner / InvalidatesPaths / NoCacheInvalidation
 │   ├── cache-invalidation.interceptor.ts # global APP_INTERCEPTOR emitting X-Cache-Invalidate
 │   └── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader
-├── tests/                     # all backend tests, mirroring src/ — tests/<module>/
 ├── database/
 │   ├── data-source.ts         # TypeORM DataSource config, read once from env vars (CLI + AppModule)
 │   └── migrations/            # <timestamp>-<module>-<action>.ts
@@ -68,3 +67,6 @@ backend/src/
     ├── dto/
     └── entities/
 ```
+
+Tests live outside this tree, in `backend/tests/`, mirroring `src/` (`tests/<module>/`) — see
+[Testing](testing.md).
