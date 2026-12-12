@@ -1,11 +1,11 @@
-import type { TodoItem } from '../entities/todo-item.entity.js';
-import type { TodoList } from '../entities/todo-list.entity.js';
+import type { TodoItem } from '../../todo/entities/todo-item.entity.js';
+import type { TodoList } from '../../todo/entities/todo-list.entity.js';
 import {
   serializeTodoItem,
   serializeTodoList,
   serializeTodoListDetail,
   serializeTodoListSummary,
-} from '../todo-response.js';
+} from '../../todo/todo-response.js';
 
 const createdAt = new Date('2026-01-01T00:00:00.000Z');
 const updatedAt = new Date('2026-01-02T00:00:00.000Z');

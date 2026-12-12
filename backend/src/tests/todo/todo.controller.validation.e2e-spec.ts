@@ -1,6 +1,6 @@
 import { ALICE, base, createItem, createList, send } from './support/build-todo-test-app.js';
 import { useTodoTestApp } from './support/use-todo-test-app.js';
-import { expectValidationErrorBody } from '../../tests/auth/support/error-body.js';
+import { expectValidationErrorBody } from '../auth/support/error-body.js';
 
 describe('TodoController (e2e)', () => {
   const ctx = useTodoTestApp();
