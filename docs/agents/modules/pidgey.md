@@ -135,7 +135,7 @@ the redaction described in **Failures**:
   `backend/src/pidgey/`.
 - It is ESM-only, so [`backend/jest.config.mjs`](../../../backend/jest.config.mjs) adds a `.js`
   `@swc/jest` transform and a `transformIgnorePatterns` exception for it. The smoke spec
-  `backend/src/pidgey/tests/pidgey-client.spec.ts` checks that it loads under Jest.
+  `backend/src/tests/pidgey/pidgey-client.spec.ts` checks that it loads under Jest.
 - It needs Node.js 22.12 or later.
 
 ## References

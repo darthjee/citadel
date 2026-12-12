@@ -3,8 +3,8 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { CachePolicyInterceptor } from '../../core/cache-policy.interceptor.js';
-import { HealthController } from '../health.controller.js';
-import { HealthService } from '../health.service.js';
+import { HealthController } from '../../health/health.controller.js';
+import { HealthService } from '../../health/health.service.js';
 
 describe('HealthController', () => {
   let checkReadiness: jest.Mock;
