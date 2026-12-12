@@ -1,7 +1,4 @@
 import { Delete, Get, Patch, Post, Put, RequestMethod } from '@nestjs/common';
-import { MinOrgRole } from '../min-org-role.decorator.js';
-import { OrgRole } from '../org-role.js';
-import { OwnerScopedController } from '../owner-scoped.decorator.js';
 import {
   discoverControllers,
   KNOWN_CONTROLLERS,
@@ -9,6 +6,9 @@ import {
   routesOf,
   type RouteEntry,
 } from './support/route-discovery.js';
+import { MinOrgRole } from '../../core/min-org-role.decorator.js';
+import { OrgRole } from '../../core/org-role.js';
+import { OwnerScopedController } from '../../core/owner-scoped.decorator.js';
 
 // Keeps owner-scoped writes closed by default: every owner-scoped `POST`/`PATCH`/`PUT`/`DELETE`
 // handler must declare `@MinOrgRole(role)`, which `OwnerContextGuard` enforces right after the

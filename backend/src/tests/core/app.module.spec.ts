@@ -4,16 +4,16 @@ import { JwtService } from '@nestjs/jwt';
 import { AppModule, buildJwtSignOptions, DEFAULT_ACCESS_TOKEN_TTL_MS } from '../../app.module.js';
 import { AuthModule } from '../../auth/auth.module.js';
 import { OrganizationService } from '../../auth/organization.service.js';
+import { AdminGuard } from '../../core/admin.guard.js';
+import { CacheInvalidationInterceptor } from '../../core/cache-invalidation.interceptor.js';
+import { JwtGuard } from '../../core/jwt.guard.js';
+import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../../core/organization-membership-lookup.js';
+import { OriginGuard } from '../../core/origin.guard.js';
+import { OwnerContextGuard } from '../../core/owner-context.guard.js';
 import { buildMailConfig } from '../../mail/mail.config.js';
 import { MailModule } from '../../mail/mail.module.js';
 import { buildPidgeyConfig } from '../../pidgey/pidgey.config.js';
 import { PidgeyModule } from '../../pidgey/pidgey.module.js';
-import { AdminGuard } from '../admin.guard.js';
-import { CacheInvalidationInterceptor } from '../cache-invalidation.interceptor.js';
-import { JwtGuard } from '../jwt.guard.js';
-import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../organization-membership-lookup.js';
-import { OriginGuard } from '../origin.guard.js';
-import { OwnerContextGuard } from '../owner-context.guard.js';
 
 // Covers `AppModule`'s `JwtModule.registerAsync` sign-options wiring in
 // isolation (extracted as `buildJwtSignOptions`) — booting the full

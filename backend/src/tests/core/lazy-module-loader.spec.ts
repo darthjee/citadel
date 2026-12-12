@@ -1,6 +1,6 @@
 import { Injectable, Module, INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { LazyModuleLoaderService } from '../lazy-module-loader.service.js';
+import { LazyModuleLoaderService } from '../../core/lazy-module-loader.service.js';
 
 describe('LazyModuleLoaderService', () => {
   let app: INestApplicationContext;

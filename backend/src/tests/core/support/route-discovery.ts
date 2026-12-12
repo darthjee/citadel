@@ -4,12 +4,12 @@ import { join, resolve } from 'node:path';
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA, ROUTE_ARGS_METADATA } from '@nestjs/common/constants.js';
 import { RouteParamtypes } from '@nestjs/common/enums/route-paramtypes.enum.js';
-import { type CacheInvalidation, INVALIDATION_KEY } from '../../cache-invalidation.decorator.js';
-import { CACHE_CLASS_KEY } from '../../cache-policy.decorator.js';
-import { MIN_ORG_ROLE_KEY } from '../../min-org-role.decorator.js';
-import { IS_OWNER_SCOPED_KEY } from '../../owner-scoped.decorator.js';
+import { type CacheInvalidation, INVALIDATION_KEY } from '../../../core/cache-invalidation.decorator.js';
+import { CACHE_CLASS_KEY } from '../../../core/cache-policy.decorator.js';
+import { MIN_ORG_ROLE_KEY } from '../../../core/min-org-role.decorator.js';
+import { IS_OWNER_SCOPED_KEY } from '../../../core/owner-scoped.decorator.js';
 
-// Static route discovery shared by the coverage specs in `core/tests/`: walks every
+// Static route discovery shared by the coverage specs in `tests/core/`: walks every
 // `*.controller.ts` under `src/` (skipping `tests/` folders), imports it and reads each route's
 // decorator metadata. No app bootstrap, no DB.
 

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { hashToken } from '../token-hash.js';
+import { hashToken } from '../../core/token-hash.js';
 
 describe('hashToken', () => {
   it('returns the SHA-256 hex digest of the value', () => {

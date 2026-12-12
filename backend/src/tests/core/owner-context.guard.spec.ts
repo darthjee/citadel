@@ -1,11 +1,11 @@
 import { ExecutionContext, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { MIN_ORG_ROLE_KEY } from '../min-org-role.decorator.js';
-import { OrgRole } from '../org-role.js';
-import type { OrganizationMembershipLookup } from '../organization-membership-lookup.js';
-import { OwnerContextGuard } from '../owner-context.guard.js';
-import { IS_OWNER_SCOPED_KEY } from '../owner-scoped.decorator.js';
-import { ownerNotFound } from '../parse-org-id.js';
+import { MIN_ORG_ROLE_KEY } from '../../core/min-org-role.decorator.js';
+import { OrgRole } from '../../core/org-role.js';
+import type { OrganizationMembershipLookup } from '../../core/organization-membership-lookup.js';
+import { OwnerContextGuard } from '../../core/owner-context.guard.js';
+import { IS_OWNER_SCOPED_KEY } from '../../core/owner-scoped.decorator.js';
+import { ownerNotFound } from '../../core/parse-org-id.js';
 
 interface FakeRequest {
   user?: { sub: number; isAdmin: boolean };

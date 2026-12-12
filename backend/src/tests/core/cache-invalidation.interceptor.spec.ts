@@ -2,9 +2,9 @@ import 'reflect-metadata';
 import { CallHandler, Controller, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { lastValueFrom, of, throwError } from 'rxjs';
-import { InvalidatesOwner, InvalidatesPaths, NoCacheInvalidation } from '../cache-invalidation.decorator.js';
-import { CACHE_INVALIDATE_HEADER, CacheInvalidationInterceptor } from '../cache-invalidation.interceptor.js';
-import type { OwnerContext } from '../owner-context.js';
+import { InvalidatesOwner, InvalidatesPaths, NoCacheInvalidation } from '../../core/cache-invalidation.decorator.js';
+import { CACHE_INVALIDATE_HEADER, CacheInvalidationInterceptor } from '../../core/cache-invalidation.interceptor.js';
+import type { OwnerContext } from '../../core/owner-context.js';
 
 const USER: OwnerContext = { kind: 'user', userId: 7 };
 const ORGANIZATION: OwnerContext = { kind: 'organization', organizationId: 3, role: 'admin' };

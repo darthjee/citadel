@@ -12,15 +12,15 @@ import { JwtModule } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
-import { AdminGuard } from '../admin.guard.js';
-import { HttpExceptionFilter } from '../http-exception.filter.js';
-import { JwtGuard } from '../jwt.guard.js';
-import { LoggerService } from '../logger.service.js';
-import { LoggingModule } from '../logging.module.js';
-import { Public } from '../public.decorator.js';
-import { RequestContextMiddleware } from '../request-context.middleware.js';
-import { SESSION_LOOKUP } from '../session-lookup.js';
 import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from './console-spies.test-support.js';
+import { AdminGuard } from '../../core/admin.guard.js';
+import { HttpExceptionFilter } from '../../core/http-exception.filter.js';
+import { JwtGuard } from '../../core/jwt.guard.js';
+import { LoggerService } from '../../core/logger.service.js';
+import { LoggingModule } from '../../core/logging.module.js';
+import { Public } from '../../core/public.decorator.js';
+import { RequestContextMiddleware } from '../../core/request-context.middleware.js';
+import { SESSION_LOOKUP } from '../../core/session-lookup.js';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

@@ -1,6 +1,6 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { isCrossSiteRequestAllowed, OriginCheckRequest, OriginGuard } from '../origin.guard.js';
+import { isCrossSiteRequestAllowed, OriginCheckRequest, OriginGuard } from '../../core/origin.guard.js';
 
 const TRUSTED = 'https://app.example.com';
 const EVIL = 'https://evil.example.org';

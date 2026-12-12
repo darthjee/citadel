@@ -12,18 +12,18 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, NestFactory } from '@nestjs/core';
 import type { Request } from 'express';
 import request from 'supertest';
-import { CacheInvalidationInterceptor } from '../cache-invalidation.interceptor.js';
-import { CachePolicyInterceptor } from '../cache-policy.interceptor.js';
-import { CurrentOwner } from '../current-owner.decorator.js';
-import { HttpExceptionFilter } from '../http-exception.filter.js';
-import { LazyModuleLoaderService } from '../lazy-module-loader.service.js';
-import { LoggingModule } from '../logging.module.js';
-import { MinOrgRole } from '../min-org-role.decorator.js';
-import { OrgRole } from '../org-role.js';
-import { ORGANIZATION_MEMBERSHIP_LOOKUP, type OrganizationMembershipLookup } from '../organization-membership-lookup.js';
-import { OwnerContextGuard } from '../owner-context.guard.js';
-import type { OwnerContext } from '../owner-context.js';
-import { OwnerScopedController } from '../owner-scoped.decorator.js';
+import { CacheInvalidationInterceptor } from '../../core/cache-invalidation.interceptor.js';
+import { CachePolicyInterceptor } from '../../core/cache-policy.interceptor.js';
+import { CurrentOwner } from '../../core/current-owner.decorator.js';
+import { HttpExceptionFilter } from '../../core/http-exception.filter.js';
+import { LazyModuleLoaderService } from '../../core/lazy-module-loader.service.js';
+import { LoggingModule } from '../../core/logging.module.js';
+import { MinOrgRole } from '../../core/min-org-role.decorator.js';
+import { OrgRole } from '../../core/org-role.js';
+import { ORGANIZATION_MEMBERSHIP_LOOKUP, type OrganizationMembershipLookup } from '../../core/organization-membership-lookup.js';
+import { OwnerContextGuard } from '../../core/owner-context.guard.js';
+import type { OwnerContext } from '../../core/owner-context.js';
+import { OwnerScopedController } from '../../core/owner-scoped.decorator.js';
 
 // Proves the owner-context mechanism depends only on `core/` and the `ORGANIZATION_MEMBERSHIP_LOOKUP`
 // port: nothing here imports `src/auth/`. The membership check is a fake, and `request.user` is set by

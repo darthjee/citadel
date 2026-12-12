@@ -1,6 +1,6 @@
 import { plainToInstance, Transform } from 'class-transformer';
 import { validate } from 'class-validator';
-import { codePointLength, MaxCodePoints, NO_CONTROL_CHARACTERS, trimString } from '../string-validators.js';
+import { codePointLength, MaxCodePoints, NO_CONTROL_CHARACTERS, trimString } from '../../core/string-validators.js';
 
 class Sample {
   @Transform(trimString)

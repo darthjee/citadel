@@ -1,11 +1,11 @@
 import { Body, Get, Post, RequestMethod } from '@nestjs/common';
-import { CacheClass } from '../cache-class.js';
-import { CachePolicy } from '../cache-policy.decorator.js';
-import { MinOrgRole } from '../min-org-role.decorator.js';
-import { OrgRole } from '../org-role.js';
-import { OwnerScopedController } from '../owner-scoped.decorator.js';
-import { StrictBody } from '../strict-validation.pipe.js';
 import { discoverControllers, KNOWN_CONTROLLERS, routesOf, type RouteEntry } from './support/route-discovery.js';
+import { CacheClass } from '../../core/cache-class.js';
+import { CachePolicy } from '../../core/cache-policy.decorator.js';
+import { MinOrgRole } from '../../core/min-org-role.decorator.js';
+import { OrgRole } from '../../core/org-role.js';
+import { OwnerScopedController } from '../../core/owner-scoped.decorator.js';
+import { StrictBody } from '../../core/strict-validation.pipe.js';
 
 // Keeps owner-scoped routes safe by construction: they take request bodies only through
 // `@StrictBody()` (so unknown fields, including owner fields, answer 400 instead of being

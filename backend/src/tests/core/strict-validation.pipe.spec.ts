@@ -5,9 +5,9 @@ import { Test } from '@nestjs/testing';
 import { Type } from 'class-transformer';
 import { IsObject, IsString, MaxLength, ValidateNested } from 'class-validator';
 import request from 'supertest';
-import { HttpExceptionFilter } from '../http-exception.filter.js';
-import { LoggingModule } from '../logging.module.js';
-import { StrictBody, StrictValidationPipe } from '../strict-validation.pipe.js';
+import { HttpExceptionFilter } from '../../core/http-exception.filter.js';
+import { LoggingModule } from '../../core/logging.module.js';
+import { StrictBody, StrictValidationPipe } from '../../core/strict-validation.pipe.js';
 
 class NameDto {
   @IsString()

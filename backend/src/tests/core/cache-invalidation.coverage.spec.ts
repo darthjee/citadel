@@ -1,11 +1,4 @@
 import { Controller, Delete, Get, Patch, Post, RequestMethod } from '@nestjs/common';
-import { organizationMembershipInvalidation, organizationRenameInvalidation } from '../../auth/organization-invalidation.js';
-import { CacheClass } from '../cache-class.js';
-import { type CacheInvalidation, InvalidatesPaths, NoCacheInvalidation } from '../cache-invalidation.decorator.js';
-import { CachePolicy } from '../cache-policy.decorator.js';
-import { MinOrgRole } from '../min-org-role.decorator.js';
-import { OrgRole } from '../org-role.js';
-import { OwnerScoped, OwnerScopedController } from '../owner-scoped.decorator.js';
 import {
   discoverControllers,
   KNOWN_CONTROLLERS,
@@ -13,6 +6,13 @@ import {
   routesOf,
   type RouteEntry,
 } from './support/route-discovery.js';
+import { organizationMembershipInvalidation, organizationRenameInvalidation } from '../../auth/organization-invalidation.js';
+import { CacheClass } from '../../core/cache-class.js';
+import { type CacheInvalidation, InvalidatesPaths, NoCacheInvalidation } from '../../core/cache-invalidation.decorator.js';
+import { CachePolicy } from '../../core/cache-policy.decorator.js';
+import { MinOrgRole } from '../../core/min-org-role.decorator.js';
+import { OrgRole } from '../../core/org-role.js';
+import { OwnerScoped, OwnerScopedController } from '../../core/owner-scoped.decorator.js';
 
 // Keeps cached `user-scoped` reads fresh, failing closed: **every** write (non-GET/HEAD) route in
 // the app, owner-scoped or not, must declare which cached GETs it invalidates —
