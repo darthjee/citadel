@@ -155,9 +155,9 @@ The frontend counterpart lives under `frontend/assets/js/components/resources/to
 1. Delete `backend/src/todo/` and remove the `TodoModule` import from `backend/src/app.module.ts`.
 2. The migration: on a database that never ran it, delete
    `20261125120016-todo-create-lists-and-items.ts` and its specs
-   (`database/tests/todo-create-lists-and-items-migration.spec.ts`,
-   `database/tests/integration/todo-create-lists-and-items.integration-spec.ts`, and its
-   `MIGRATIONS`/`ENTITIES` entries in `database/tests/integration/test-data-source.ts`). On an
+   (`tests/database/todo-create-lists-and-items-migration.spec.ts`,
+   `tests/database/integration/todo-create-lists-and-items.integration-spec.ts`, and its
+   `MIGRATIONS`/`ENTITIES` entries in `tests/database/integration/test-data-source.ts`). On an
    already-migrated database, keep it and add a new migration dropping `todo_items` then
    `todo_lists`.
 3. Remove `'TodoController'` from `KNOWN_CONTROLLERS` (`tests/core/support/route-discovery.ts`).

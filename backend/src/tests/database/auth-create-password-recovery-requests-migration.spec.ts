@@ -1,6 +1,6 @@
 import type { Table, TableIndex } from 'typeorm';
 import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
-import { AuthCreatePasswordRecoveryRequests20261207120017 } from '../migrations/20261207120017-auth-create-password-recovery-requests.js';
+import { AuthCreatePasswordRecoveryRequests20261207120017 } from '../../database/migrations/20261207120017-auth-create-password-recovery-requests.js';
 
 describe('AuthCreatePasswordRecoveryRequests20261207120017', () => {
   const migration = new AuthCreatePasswordRecoveryRequests20261207120017();

@@ -9,7 +9,7 @@ Part of [Auth — Organizations](../organizations.md).
   transaction manager): `organization.controller.{create,read,rename,not-found}.e2e-spec.ts` and
   `owner-scoped.e2e-spec.ts` (the guard over the real service, using the test-only
   `WidgetsTestController`; `buildAuthTestApp({ ownerContextGuard: true })`).
-- Migration: `database/tests/auth-create-organizations-migration.spec.ts` (fake query runner).
+- Migration: `tests/database/auth-create-organizations-migration.spec.ts` (fake query runner).
 - MySQL (`yarn test:integration`): `auth/tests/integration/organization.service.integration-spec.ts`
   proves what the in-memory repos cannot — the transaction and its rollback, the unique index and
   `ON DELETE RESTRICT`.

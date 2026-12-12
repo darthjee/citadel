@@ -1,6 +1,6 @@
 import type { Table } from 'typeorm';
 import { asQueryRunner, fakeQueryRunner } from './fake-query-runner.js';
-import { TodoCreateListsAndItems20261125120016 } from '../migrations/20261125120016-todo-create-lists-and-items.js';
+import { TodoCreateListsAndItems20261125120016 } from '../../database/migrations/20261125120016-todo-create-lists-and-items.js';
 
 describe('TodoCreateListsAndItems20261125120016', () => {
   const migration = new TodoCreateListsAndItems20261125120016();

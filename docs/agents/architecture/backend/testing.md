@@ -69,7 +69,7 @@ against a real MySQL:
   The connection comes only from `CITADEL_PLACEHOLDER_TEST_MYSQL_*` (never the dev
   `CITADEL_PLACEHOLDER_MYSQL_*` vars; the harness refuses to run without
   `CITADEL_PLACEHOLDER_TEST_MYSQL_NAME`, since it drops every table). The shared harness lives in
-  `src/database/tests/integration/`: `test-data-source.ts` (`createTestDataSource()` — retries for
+  `src/tests/database/integration/`: `test-data-source.ts` (`createTestDataSource()` — retries for
   up to ~60 s while MySQL boots —, `resetDatabase()`, `runMigrationsUpTo()`) and
   `schema-inspection.ts` (`INFORMATION_SCHEMA` helpers). Build the service under test directly
   with the real `Repository`s from the test `DataSource`. Write one for migrations (seed rows in
