@@ -10,7 +10,7 @@ import type { SessionLookup, SessionUser } from '../../../core/session-lookup.js
 // row with `sessionUuid === sid`, not revoked and not expired; its user is the
 // row with `id === userId`, and only an `approved` user passes. The real query
 // shape is covered by `session.service.spec.ts`. Mirrors
-// https://github.com/darthjee/citadel_placeholder/blob/main/backend/src/tests/auth/support/in-memory-session-lookup.ts
+// https://github.com/darthjee/citadel_placeholder/blob/main/backend/src/auth/tests/support/in-memory-session-lookup.ts
 export class InMemorySessionLookup implements SessionLookup {
   private readonly users: User[];
   private readonly refreshTokens: RefreshToken[];
