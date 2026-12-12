@@ -8,8 +8,6 @@ import { PasswordRecoveryRequest } from '../../../auth/entities/password-recover
 import { PasswordResetToken } from '../../../auth/entities/password-reset-token.entity.js';
 import { RefreshToken } from '../../../auth/entities/refresh-token.entity.js';
 import { User } from '../../../auth/entities/user.entity.js';
-import { TodoItem } from '../../../todo/entities/todo-item.entity.js';
-import { TodoList } from '../../../todo/entities/todo-list.entity.js';
 import { dataSourceOptions } from '../../../database/data-source.js';
 import { AuthCreateUsers20260824120001 } from '../../../database/migrations/20260824120001-auth-create-users.js';
 import { AuthCreateRefreshTokens20260824120002 } from '../../../database/migrations/20260824120002-auth-create-refresh-tokens.js';
@@ -28,6 +26,8 @@ import { AuthAddUsersStatus20261019120014 } from '../../../database/migrations/2
 import { AuthCreateOrganizations20261107120015 } from '../../../database/migrations/20261107120015-auth-create-organizations.js';
 import { TodoCreateListsAndItems20261125120016 } from '../../../database/migrations/20261125120016-todo-create-lists-and-items.js';
 import { AuthCreatePasswordRecoveryRequests20261207120017 } from '../../../database/migrations/20261207120017-auth-create-password-recovery-requests.js';
+import { TodoItem } from '../../../todo/entities/todo-item.entity.js';
+import { TodoList } from '../../../todo/entities/todo-list.entity.js';
 
 type MigrationClass = new () => MigrationInterface;
 type MysqlOptions = MysqlConnectionOptions;
