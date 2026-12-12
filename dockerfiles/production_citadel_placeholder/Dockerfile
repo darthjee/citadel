@@ -14,7 +14,7 @@ USER node
 COPY --chown=node:node --from=scripts /home/scripts/builder/yarn_builder.sh /usr/local/sbin/yarn_builder.sh
 RUN /bin/bash yarn_builder.sh
 RUN yarn build
-RUN rm -rf src/tests
+RUN rm -rf tests
 
 #######################
 # FINAL IMAGE

@@ -223,7 +223,7 @@ In the todo module, `todo_lists` is the owner root (`chk_todo_lists_exactly_one_
 
 ### Coverage specs (structural)
 
-`backend/src/tests/core/*.coverage.spec.ts` read only static decorator metadata of every controller
+`backend/tests/core/*.coverage.spec.ts` read only static decorator metadata of every controller
 in `KNOWN_CONTROLLERS`, so a new route is covered the moment it is declared:
 
 | Spec | Fails on |

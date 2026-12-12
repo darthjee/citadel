@@ -14,7 +14,7 @@ You own everything inside `backend/`:
 
 - `backend/src/` — NestJS application source (modules, controllers, services, entities, DTOs,
   events, core layer, database config/migrations)
-- `backend/src/tests/` — Jest unit, e2e and integration specs (`<module>/` subfolders mirror `src/`)
+- `backend/tests/` — Jest unit, e2e and integration specs (`<module>/` subfolders mirror `src/`)
 - `backend/package.json`, `backend/tsconfig.json`, `backend/tsconfig.build.json`,
   `backend/nest-cli.json`, `backend/jest.config.mjs`, `backend/jest.integration.config.mjs`, `backend/eslint.config.mjs`
 
@@ -53,7 +53,7 @@ docker-compose run --rm citadel_placeholder_tests /bin/bash
 ```
 
 > `nest-cli.json` builds against `tsconfig.build.json` (not `tsconfig.json` directly) so that
-> `*.spec.ts`/`*.e2e-spec.ts` files and `src/tests/**` never end up compiled into
+> `*.spec.ts`/`*.e2e-spec.ts` files and `tests/**` never end up compiled into
 > `dist/`. If you delete `dist/` and `*.tsbuildinfo` manually between builds, delete both
 > together — TypeScript's incremental cache can otherwise believe stale output is still current
 > and skip re-emitting entirely (this can break `nest start --watch`, which is why `tsconfig.json`
@@ -84,7 +84,7 @@ Every feature module (`src/<name>/`) follows the same shape:
 - `entities/` — TypeORM entities, table names prefixed with the module name (e.g. `auth_users`)
 - `events/` — `@OnEvent` handlers and event payload classes
 
-The module's Jest specs live in `src/tests/<name>/`, not inside the module folder.
+The module's Jest specs live in `tests/<name>/`, not inside the module folder.
 
 ## Inter-module communication (hybrid pattern)
 
@@ -123,7 +123,7 @@ etc. are constructed once (via `ConfigService`) and injected. See
 - **Max nesting depth**: 4
 - **File naming**: `kebab-case.ts` matching the exported class's purpose (e.g.
   `auth.service.ts`, `refresh-token.entity.ts`); specs are `<name>.spec.ts`/`<name>.e2e-spec.ts`
-  under `src/tests/<module>/`
+  under `tests/<module>/`
 - **Cache class**: every new controller or route must declare `@CachePolicy(CacheClass.X)`
   (`public`, `user-scoped`, or `never`) — a coverage spec fails otherwise. Never set
   `X-Cache-Allow`, `X-Skip-Cache` or `Cache-Control` by hand. See
@@ -136,8 +136,8 @@ description). Not required in `tests/` files.
 
 ### Tests (Jest)
 
-- Spec files live in `src/tests/<module>/` (e.g. `src/tests/auth/`, `src/tests/core/`), never
-  inside a module folder or next to the source file. `src/tests/test-layout.spec.ts` enforces
+- Spec files live in `tests/<module>/` (e.g. `tests/auth/`, `tests/core/`), never
+  inside a module folder or next to the source file. `tests/test-layout.spec.ts` enforces
   this.
 - No live database in CI (`backend_tests` has no DB service container yet) — inject mocked/fake
   TypeORM repositories (`overrideProvider(getRepositoryToken(Entity)).useValue(...)` in e2e

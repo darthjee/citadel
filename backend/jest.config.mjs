@@ -9,7 +9,10 @@
 // source files.
 /** @type {import('jest').Config} */
 const config = {
-  rootDir: 'src',
+  rootDir: '.',
+  // `src` stays in `roots` so files that no test imports are still reported by
+  // coverage.
+  roots: ['<rootDir>/src', '<rootDir>/tests'],
   testEnvironment: 'node',
   moduleFileExtensions: ['js', 'json', 'ts'],
   testRegex: '.*\\.(spec|e2e-spec)\\.ts$',
@@ -34,27 +37,26 @@ const config = {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
   collectCoverageFrom: [
-    '**/*.(t|j)s',
-    '!**/*.spec.ts',
-    '!**/*.e2e-spec.ts',
+    'src/**/*.(t|j)s',
+    '!src/**/*.spec.ts',
+    '!src/**/*.e2e-spec.ts',
     // MySQL-backed specs run only under `yarn test:integration` (no coverage).
-    '!**/*.integration-spec.ts',
+    '!src/**/*.integration-spec.ts',
     // Bootstrap/wiring and TypeORM migrations are exercised by booting the
     // app, by `yarn migration:run`/`migration:revert` against a real
     // database and by the MySQL-backed `yarn test:integration` suite (see
     // docs/agents/architecture/backend.md), not by unit
     // tests — excluded here the same way `nest new`'s default Jest config
     // excludes `main.ts`.
-    '!main.ts',
-    '!app.module.ts',
-    '!mail/mail.module.ts',
-    '!database/**',
+    '!src/main.ts',
+    '!src/app.module.ts',
+    '!src/mail/mail.module.ts',
+    '!src/database/**',
     // All test code (specs, `*.test-support.ts` / `*.e2e-test-support.ts`
-    // helpers, `support/` modules and fixtures) lives under `src/tests/`,
-    // which stays out of the coverage denominator.
-    '!tests/**',
+    // helpers, `support/` modules and fixtures) lives under `tests/`, outside the
+    // `src/`-scoped globs above, so it stays out of the coverage denominator.
   ],
-  coverageDirectory: '../coverage',
+  coverageDirectory: 'coverage',
   // The first four are Jest's defaults, which setting this key replaces. `lcov`
   // must stay because CI uploads `coverage/lcov.info` to Codacy.
   // `json-summary` produces `coverage/coverage-summary.json` for before/after

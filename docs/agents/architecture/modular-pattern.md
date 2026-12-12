@@ -48,7 +48,7 @@ Every feature module (`src/<name>/`) follows the same shape:
 - `entities/` — TypeORM entities, table names prefixed with the module name (e.g. `auth_users`)
 - `events/` — `@OnEvent` handlers and event payload classes
 
-The module's Jest unit (`*.spec.ts`) and e2e (`*.e2e-spec.ts`) specs live in `src/tests/<name>/`,
+The module's Jest unit (`*.spec.ts`) and e2e (`*.e2e-spec.ts`) specs live in `tests/<name>/`,
 not inside the module folder.
 
 ## Inter-module communication (hybrid pattern)
