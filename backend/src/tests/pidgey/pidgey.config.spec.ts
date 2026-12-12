@@ -1,5 +1,5 @@
 import type { MailConfig } from '../../mail/mail.config.js';
-import { buildPidgeyConfig } from '../pidgey.config.js';
+import { buildPidgeyConfig } from '../../pidgey/pidgey.config.js';
 
 function fakeConfigService(values: Record<string, string | undefined>) {
   return { get: jest.fn((key: string) => values[key]) };

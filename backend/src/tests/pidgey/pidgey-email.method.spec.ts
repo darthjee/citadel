@@ -1,6 +1,6 @@
 import { PidgeyError, type PidgeyClient } from 'pidgey-client';
 import type { EmailMethodMessage } from '../../mail/mail.method.js';
-import { PidgeyEmailMethod } from '../pidgey-email.method.js';
+import { PidgeyEmailMethod } from '../../pidgey/pidgey-email.method.js';
 
 const NOT_CONFIGURED = 'mail: pidgey method is not configured';
 const UNKNOWN_FAILURE = 'mail: pidgey send failed: UNKNOWN (possiblySent true)';

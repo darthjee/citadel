@@ -3,10 +3,10 @@ import { Test } from '@nestjs/testing';
 import { LoggingModule } from '../../core/logging.module.js';
 import { MailModule } from '../../mail/mail.module.js';
 import { MailService } from '../../mail/mail.service.js';
-import { PidgeyEmailMethod } from '../pidgey-email.method.js';
-import type { PidgeyConfig } from '../pidgey.config.js';
-import { buildPidgeyClientOptions, createPidgeyClient, PidgeyModule } from '../pidgey.module.js';
-import { PIDGEY_CLIENT, PIDGEY_EMAIL_METHOD } from '../pidgey.tokens.js';
+import { PidgeyEmailMethod } from '../../pidgey/pidgey-email.method.js';
+import type { PidgeyConfig } from '../../pidgey/pidgey.config.js';
+import { buildPidgeyClientOptions, createPidgeyClient, PidgeyModule } from '../../pidgey/pidgey.module.js';
+import { PIDGEY_CLIENT, PIDGEY_EMAIL_METHOD } from '../../pidgey/pidgey.tokens.js';
 
 const TOKEN = 'secret-token-do-not-log';
 
