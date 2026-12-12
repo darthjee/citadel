@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { DataSource, Repository } from 'typeorm';
-import { createTestDataSource, resetDatabase } from '../../../database/tests/integration/test-data-source.js';
+import { createTestDataSource, resetDatabase } from '../../../tests/database/integration/test-data-source.js';
 import { MembershipRole, OrganizationMembership } from '../../entities/organization-membership.entity.js';
 import { Organization } from '../../entities/organization.entity.js';
 import { User, UserStatus } from '../../entities/user.entity.js';

@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import type { DataSource, Repository } from 'typeorm';
 import { LoggerService } from '../../../core/logger.service.js';
-import { createTestDataSource, resetDatabase } from '../../../database/tests/integration/test-data-source.js';
+import { createTestDataSource, resetDatabase } from '../../../tests/database/integration/test-data-source.js';
 import { AuthCleanupService } from '../../auth-cleanup.service.js';
 import { AccountEditLockout } from '../../entities/account-edit-lockout.entity.js';
 import { AuthorizationRequest, AuthorizationRequestStatus } from '../../entities/authorization-request.entity.js';
