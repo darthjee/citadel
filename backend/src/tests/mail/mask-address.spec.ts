@@ -1,4 +1,4 @@
-import { maskAddress, maskRecipients } from '../mask-address.js';
+import { maskAddress, maskRecipients } from '../../mail/mask-address.js';
 
 describe('maskAddress', () => {
   it('keeps the first character of the local part and the domain', () => {

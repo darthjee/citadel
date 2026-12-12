@@ -40,7 +40,7 @@ against a real MySQL:
     `createOwnerFixtures` and the `NOT_FOUND_CASES`/`ITEM_NOT_FOUND_CASES` matrices.
   - `use-todo-test-app.ts`: `useTodoTestApp()`, the per-file `beforeAll`/`afterAll` lifecycle
     (app, org roles, owner fixtures), exposed through lazy getters.
-- **Shared mail test modules** (`mail/tests/support/`): none registers jest hooks at import time.
+- **Shared mail test modules** (`tests/mail/support/`): none registers jest hooks at import time.
   - `mail-service.ts`: the mail configs (`enabledConfig`/`disabledConfig`), the send and template
     params, the `entryPoints` matrix and `buildMailService()`, a `MailService` over fresh
     `deliver`/`logger` mocks.

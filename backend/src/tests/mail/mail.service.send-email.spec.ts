@@ -1,10 +1,10 @@
-import { NativeEmailMethod } from '../mail.method.js';
 import {
   buildMailService,
   disabledConfig,
   enabledConfig,
   validParams,
 } from './support/mail-service.js';
+import { NativeEmailMethod } from '../../mail/mail.method.js';
 
 describe('MailService', () => {
   afterEach(() => {

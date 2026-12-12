@@ -1,6 +1,6 @@
-import type { MailConfig } from '../../mail.config.js';
-import { MailService } from '../../mail.service.js';
-import type { SendEmailResult } from '../../mail.service.js';
+import type { MailConfig } from '../../../mail/mail.config.js';
+import { MailService } from '../../../mail/mail.service.js';
+import type { SendEmailResult } from '../../../mail/mail.service.js';
 
 export const enabledConfig: MailConfig = Object.freeze({
   enabled: true,

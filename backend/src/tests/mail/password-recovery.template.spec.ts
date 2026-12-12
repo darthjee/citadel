@@ -1,8 +1,8 @@
 import { join } from 'node:path';
-import { renderTemplate } from '../render-template.js';
-import { buildTemplateRegistry } from '../template-registry.js';
+import { renderTemplate } from '../../mail/render-template.js';
+import { buildTemplateRegistry } from '../../mail/template-registry.js';
 
-const registry = buildTemplateRegistry(join(__dirname, '..', 'templates'));
+const registry = buildTemplateRegistry(join(__dirname, '..', '..', 'mail', 'templates'));
 const resetUrl = 'https://app.example/#/recover-password?token=abc123';
 
 describe('password-recovery template', () => {
