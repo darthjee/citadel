@@ -49,11 +49,10 @@ const config = {
     '!app.module.ts',
     '!mail/mail.module.ts',
     '!database/**',
-    // Test code (specs, `*.test-support.ts` files, `tests/support/` modules
-    // and fixtures) lives under `tests/` folders and is not production source,
-    // so it stays out of the coverage denominator. A production folder must
-    // therefore never be named `tests`.
-    '!**/tests/**',
+    // All test code (specs, `*.test-support.ts` / `*.e2e-test-support.ts`
+    // helpers, `support/` modules and fixtures) lives under `src/tests/`,
+    // which stays out of the coverage denominator.
+    '!tests/**',
   ],
   coverageDirectory: '../coverage',
   // The first four are Jest's defaults, which setting this key replaces. `lcov`
