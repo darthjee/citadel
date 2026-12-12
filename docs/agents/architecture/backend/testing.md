@@ -31,7 +31,7 @@ against a real MySQL:
   - `token-rows.ts`: refresh-token row lookups over the e2e in-memory repos.
   - `session-requests.ts`: the refresh, logout and status requests of the e2e specs.
   - `admin-review.ts`: admin login, user seeding and revocation checks of the admin review e2e.
-- **Shared todo test modules** (`todo/tests/support/`): none registers jest hooks at import time,
+- **Shared todo test modules** (`tests/todo/support/`): none registers jest hooks at import time,
   except `useTodoTestApp()`, which is called synchronously inside a `describe` body.
   - `build-todo-test-app.ts`: `buildTodoTestApp()` (the auth harness plus `TodoModule` over
     in-memory list/item repos, logged-in users and the two orgs), the user/org constants,

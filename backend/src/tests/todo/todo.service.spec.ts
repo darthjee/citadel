@@ -1,9 +1,9 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { In, IsNull, QueryFailedError, type Repository } from 'typeorm';
 import { type OwnerScope } from '../../core/owner-context.js';
-import type { TodoItem } from '../entities/todo-item.entity.js';
-import type { TodoList } from '../entities/todo-list.entity.js';
-import { TodoService } from '../todo.service.js';
+import type { TodoItem } from '../../todo/entities/todo-item.entity.js';
+import type { TodoList } from '../../todo/entities/todo-list.entity.js';
+import { TodoService } from '../../todo/todo.service.js';
 
 const PERSONAL: OwnerScope = { kind: 'user', userId: 7 };
 const ORGANIZATION: OwnerScope = { kind: 'organization', organizationId: 3 };

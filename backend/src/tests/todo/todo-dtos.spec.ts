@@ -1,8 +1,8 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { CreateTodoItemDto } from '../dto/create-todo-item.dto.js';
-import { TodoListNameDto } from '../dto/todo-list-name.dto.js';
-import { UpdateTodoItemDto } from '../dto/update-todo-item.dto.js';
+import { CreateTodoItemDto } from '../../todo/dto/create-todo-item.dto.js';
+import { TodoListNameDto } from '../../todo/dto/todo-list-name.dto.js';
+import { UpdateTodoItemDto } from '../../todo/dto/update-todo-item.dto.js';
 
 type DtoClass = new () => object;
 
