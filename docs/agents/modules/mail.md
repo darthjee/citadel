@@ -161,21 +161,21 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
 
 ## Testing
 
-- `mail/tests/mail.config.spec.ts` — unit specs for `buildMailConfig`: disabled/enabled
+- `tests/mail/mail.config.spec.ts` — unit specs for `buildMailConfig`: disabled/enabled
   resolution, required-var validation (including `CITADEL_PLACEHOLDER_EMAIL_METHOD`; `native` still
   requires the SMTP variables, and an unknown method is fatal on both the enabled and disabled
   paths), and the port/TLS/auth/timeout mapping, with a fake `ConfigService`.
-- `mail/tests/mail.method.spec.ts` — unit specs for `NativeEmailMethod.deliver`: the `sendMail`
+- `tests/mail/mail.method.spec.ts` — unit specs for `NativeEmailMethod.deliver`: the `sendMail`
   call shape, the resolved `messageId`, the masked recipient-rejection throw, and the `null`-transporter
   case (`mail: native method is not configured`, `sendMail` untouched).
-- `mail/tests/mail.module.spec.ts` — unit specs for the exported `createMailTransport` with a fake
+- `tests/mail/mail.module.spec.ts` — unit specs for the exported `createMailTransport` with a fake
   logger, covering the three boot states (disabled; enabled `native` logging `method` and `host`
   and returning a transporter; enabled with another method via a cast fake config logging `method`
   with no `host` and returning `null`), and that neither the config object nor the SMTP password
   is ever logged.
-- `mail/tests/mask-address.spec.ts` — unit specs for `maskAddress` / `maskRecipients`: the mask
+- `tests/mail/mask-address.spec.ts` — unit specs for `maskAddress` / `maskRecipients`: the mask
   format, display names, malformed input, multiple recipients and the pinned edge cases.
-- `mail/tests/mail.service.spec.ts` — unit specs that `new MailService(config, fakeMethods,
+- `tests/mail/mail.service.*.spec.ts` — unit specs that `new MailService(config, fakeMethods,
   fakeTemplates, logger)`: successful `sendEmail` (default and per-call `method`), `from`
   fallback/override, the disabled skip path, delivery-failure logging (asserting the bodies, the raw
   recipient and the subject are not leaked, and the masked `to` / `template` correlation), recipient rejection, the `to`/header-injection guards, and the unknown-method
@@ -186,14 +186,14 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   `from`/`method` passthrough, disabled-skips-before-rendering, unknown template, missing
   variable, unknown method, the header-injection guard on the rendered subject, and non-leaking
   failure logs.
-- `mail/tests/render-template.spec.ts` — unit specs for `renderTemplate` against a synthetic
+- `tests/mail/render-template.spec.ts` — unit specs for `renderTemplate` against a synthetic
   in-memory registry: verbatim vs. HTML-escaped substitution, spaced placeholders, missing
   variable / unknown template throws, ignored extra keys, and the absent-`html` branch.
-- `mail/tests/password-recovery.template.spec.ts` — unit specs that render the real on-disk
+- `tests/mail/password-recovery.template.spec.ts` — unit specs that render the real on-disk
   `password-recovery` template (via `buildTemplateRegistry` + `renderTemplate`) from
   `{ resetUrl }`: registry key present, static subject, the URL on its own line, the two
   reassurance sentences present, no `html`, and the missing-`resetUrl` throw.
-- `mail/tests/template-registry.spec.ts` — unit specs for `buildTemplateRegistry` over a
-  `tests/fixtures/` template tree: keying, trailing-newline strip, verbatim bodies, the
+- `tests/mail/template-registry.spec.ts` — unit specs for `buildTemplateRegistry` over a
+  `tests/mail/fixtures/` template tree: keying, trailing-newline strip, verbatim bodies, the
   optional-`html` branch, frozen output, the missing-`body.txt` throw, and the
   empty/absent-directory branches.
