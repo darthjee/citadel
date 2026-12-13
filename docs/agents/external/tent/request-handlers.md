@@ -11,7 +11,7 @@
 
 This means you get correct Host header handling and caching out of the box, with no extra configuration.
 
-Rule-level `middlewares` are appended *after* these built-in defaults. If you need a custom middleware to run *before* them (e.g. before `Host` header rewriting), use `prependMiddlewares` instead — see [Defining Rules](defining-rules.md) and [Middleware Order](../../request-handlers.md#middleware-order).
+Rule-level `middlewares` are appended *after* these built-in defaults. If you need a custom middleware to run *before* them (e.g. before `Host` header rewriting), use `prependMiddlewares` instead — see [Defining Rules](defining-rules.md) and [Middleware Order](https://github.com/darthjee/tent/blob/main/docs/request-handlers.md#middleware-order).
 
 ```php
 Configuration::buildRule([
@@ -34,7 +34,7 @@ Configuration::buildRule([
 | `cacheCodes` | `array`          | No       | `['2xx']`   | HTTP status codes/patterns to cache |
 | `skip_cache_header` | `string`   | No       | —           | Request header name that bypasses cache read/write when present |
 | `require_cache_header` | `string` | No     | —           | Response header name required for a response to be cached (checked on the response only) |
-| `filter_query_params` | `array` | No       | — (middleware not added) | Filters incoming query params; passed straight through to `FilterQueryParamsMiddleware::build()` — see [Middlewares](middlewares/request-rewriting.md#filterqueryparamsmiddleware) |
+| `filter_query_params` | `array` | No       | — (middleware not added) | Filters incoming query params; passed straight through to `FilterQueryParamsMiddleware::build()` — see [Middlewares](middlewares.md#filterqueryparamsmiddleware) |
 
 Query filtering runs **before** caching, so the cache key reflects the already-filtered query string.
 
@@ -90,7 +90,7 @@ Configuration::buildRule([
 | Option     | Type     | Required | Description |
 |------------|----------|----------|-------------|
 | `location` | `string` | Yes      | Base directory for static files |
-| `conditional` | `bool` | No     | Default `false`. On `GET` only: add `ETag` / `Last-Modified` to `200` responses and answer matching `If-None-Match` / `If-Modified-Since` with an empty-body `304 Not Modified` — see [Conditional requests](../../request-handlers.md#conditional-requests) |
+| `conditional` | `bool` | No     | Default `false`. On `GET` only: add `ETag` / `Last-Modified` to `200` responses and answer matching `If-None-Match` / `If-Modified-Since` with an empty-body `304 Not Modified` — see [Conditional requests](https://github.com/darthjee/tent/blob/main/docs/request-handlers.md#conditional-requests) |
 
 ---
 
@@ -105,4 +105,4 @@ Configuration::buildRule([
 
 In almost all backend proxy scenarios, prefer `default_proxy`. Only drop down to `proxy` when you explicitly need to change or omit the default middleware behavior.
 
-[← Back to How to Use darthjee/tent](../how-to-use-tent.md)
+[← Back to How to Use darthjee/tent](README.md)
