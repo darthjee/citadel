@@ -157,7 +157,7 @@ services:
     command: vendor/bin/phpcs --standard=/repo/phpcs.xml
 
   citadel_placeholder_navi:
-    image: darthjee/navi-hey:1.6.1
+    image: darthjee/navi-hey:1.14.4
     volumes:
       - ./navi/:/home/node/app
     command: navi-hey --config navi_config.yaml
