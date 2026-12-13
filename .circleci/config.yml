@@ -204,7 +204,7 @@ jobs:
 
   proxy_extension_tests:
     docker:
-      - image: darthjee/tent-test:1.4.0
+      - image: darthjee/tent-test:1.5.0
     working_directory: /home/app/app
     steps:
       - checkout:
@@ -229,7 +229,7 @@ jobs:
   # so the full repo is checked out alongside it; phpcs ships in the image's vendor/.
   proxy_lint:
     docker:
-      - image: darthjee/tent-test:1.4.0
+      - image: darthjee/tent-test:1.5.0
     working_directory: /home/app/app
     steps:
       - checkout:
@@ -282,7 +282,7 @@ jobs:
   # temp dir — staged, not yet swapped live (see the `release` job below).
   upload_proxy_files:
     docker:
-      - image: darthjee/tent:1.4.0
+      - image: darthjee/tent:1.5.0
     working_directory: /home/app/app
     steps:
       - checkout
@@ -298,7 +298,7 @@ jobs:
   # end) so the atomic swap doesn't wipe them.
   copy_proxy_configuration:
     docker:
-      - image: darthjee/tent:1.4.0
+      - image: darthjee/tent:1.5.0
     working_directory: /home/app/app
     steps:
       - checkout
@@ -318,7 +318,7 @@ jobs:
   # Uploads the Tent proxy extension, stripped of its test suite (not needed at runtime).
   upload_extension:
     docker:
-      - image: darthjee/tent:1.4.0
+      - image: darthjee/tent:1.5.0
     working_directory: /home/app/app
     steps:
       - checkout
