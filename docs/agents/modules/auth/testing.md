@@ -2,18 +2,18 @@
 
 Part of the [Auth module](../auth.md).
 
-The user-approval and session-gate behavior is covered by `tests/auth/session.service.spec.ts`,
-`tests/auth/session-status.service.spec.ts`, `tests/auth/user-approval.config.spec.ts`,
-`tests/auth/auth.controller.session-gate.e2e-spec.ts`,
-`tests/auth/auth.controller.user-status.e2e-spec.ts` and
+The user-approval and session-gate behavior is covered by `tests/auth/session/session.service.spec.ts`,
+`tests/auth/session/session-status.service.spec.ts`, `tests/auth/account/user-approval.config.spec.ts`,
+`tests/auth/session/auth.controller.session-gate.e2e-spec.ts`,
+`tests/auth/account/auth.controller.user-status.e2e-spec.ts` and
 `tests/auth/admin.controller.review.e2e-spec.ts`. E2e specs replace the real `SESSION_LOOKUP`
 with `tests/support/auth/doubles/in-memory-session-lookup.ts` (`InMemorySessionLookup`), backed by the
 in-memory repositories.
 
-- `tests/auth/auth.service.*.spec.ts` — unit specs (one file per `AuthService` method, built via
+- `tests/auth/**/auth.service.*.spec.ts` — unit specs (one file per `AuthService` method, built via
   `buildAuthService`), mocked repositories, port of the old
   `Authenticator_spec.js`/`Registrar_spec.js` coverage plus the JWT/refresh/logout behavior.
-- `tests/auth/auth.controller.e2e-spec.ts` — e2e specs via `supertest` against a real
+- `tests/auth/**/auth.controller.*.e2e-spec.ts` — e2e specs via `supertest` against a real
   `INestApplication` with in-memory fake repositories (see `architecture/backend/testing.md`'s Testing
   section): login flow, refresh-token rotation (including replay/expiry rejection), logout, and
   the global `JwtGuard` (public routes, missing/invalid/valid access token) against two

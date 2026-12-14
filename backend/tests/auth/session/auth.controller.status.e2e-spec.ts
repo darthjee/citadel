@@ -1,5 +1,5 @@
-import { loginAs, useTestApp } from '../support/auth/apps/auth.controller.e2e-test-support.js';
-import { logout, status } from '../support/auth/requests/session-requests.js';
+import { loginAs, useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
+import { logout, status } from '../../support/auth/requests/session-requests.js';
 
 describe('AuthController (e2e)', () => {
   const ctx = useTestApp();

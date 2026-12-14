@@ -1,8 +1,8 @@
 import request from 'supertest';
-import { UserStatus } from '../../src/auth/entities/user.entity.js';
-import { loginAs, useTestApp } from '../support/auth/apps/auth.controller.e2e-test-support.js';
-import { tokenRowOf } from '../support/auth/fixtures/token-rows.js';
-import { refresh, status } from '../support/auth/requests/session-requests.js';
+import { UserStatus } from '../../../src/auth/entities/user.entity.js';
+import { loginAs, useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
+import { tokenRowOf } from '../../support/auth/fixtures/token-rows.js';
+import { refresh, status } from '../../support/auth/requests/session-requests.js';
 
 describe('AuthController (e2e)', () => {
   const ctx = useTestApp();

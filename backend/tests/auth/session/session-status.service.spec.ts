@@ -1,8 +1,8 @@
-import { RefreshToken, RevokedReason } from '../../src/auth/entities/refresh-token.entity.js';
-import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
-import { SessionStatusService } from '../../src/auth/session-status.service.js';
-import { TokenService } from '../../src/auth/token.service.js';
-import { repoMock, RepoMock } from '../support/auth/doubles/repo.js';
+import { RefreshToken, RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
+import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
+import { SessionStatusService } from '../../../src/auth/session-status.service.js';
+import { TokenService } from '../../../src/auth/token.service.js';
+import { repoMock, RepoMock } from '../../support/auth/doubles/repo.js';
 
 describe('SessionStatusService', () => {
   let userRepository: RepoMock<User>;
