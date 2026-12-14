@@ -6,7 +6,7 @@ The user-approval and session-gate behavior is covered by `tests/auth/session/se
 `tests/auth/session/session-status.service.spec.ts`, `tests/auth/account/user-approval.config.spec.ts`,
 `tests/auth/session/auth.controller.session-gate.e2e-spec.ts`,
 `tests/auth/account/auth.controller.user-status.e2e-spec.ts` and
-`tests/auth/admin.controller.review.e2e-spec.ts`. E2e specs replace the real `SESSION_LOOKUP`
+`tests/auth/admin/admin.controller.review.e2e-spec.ts`. E2e specs replace the real `SESSION_LOOKUP`
 with `tests/support/auth/doubles/in-memory-session-lookup.ts` (`InMemorySessionLookup`), backed by the
 in-memory repositories.
 
@@ -18,7 +18,7 @@ in-memory repositories.
   section): login flow, refresh-token rotation (including replay/expiry rejection), logout, and
   the global `JwtGuard` (public routes, missing/invalid/valid access token) against two
   throwaway controllers defined in the spec itself.
-- `tests/auth/admin.service.*.spec.ts` — unit specs (one file per `AdminService` method, built via
+- `tests/auth/admin/admin.service.*.spec.ts` — unit specs (one file per `AdminService` method, built via
   `buildAdminService`), mocked repositories: `searchUsers`
   with/without a query, `generateRecoveryLink`/`sendRecoveryEmail` user-found/not-found paths,
   and the mail `sent`/`skipped`/throwing outcomes for `sendRecoveryEmail`.
@@ -26,7 +26,7 @@ in-memory repositories.
   repository (`createInMemoryRepo`/`matchesCondition`), re-exported by
   `tests/support/auth/apps/auth.controller.e2e-test-support.ts` and
   `tests/support/auth/apps/authorization-request.controller.e2e-test-support.ts`.
-- `tests/auth/admin.controller.e2e-spec.ts` — e2e specs, built via the shared `buildTestApp({
+- `tests/auth/admin/admin.controller.e2e-spec.ts` — e2e specs, built via the shared `buildTestApp({
   adminGuard: true, registerDefaultUser: false })` from `auth.controller.e2e-test-support.ts`,
   plus the global `JwtGuard`/`AdminGuard` pair registered as `APP_GUARD`s: unauthenticated (`401`)
   and authenticated-non-admin (`403`) rejection on all three routes, an admin caller's documented
