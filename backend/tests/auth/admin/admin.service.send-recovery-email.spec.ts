@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
-import { AdminService } from '../../src/auth/admin.service.js';
-import { userRow } from '../support/auth/fixtures/auth-fixtures.js';
-import { AdminServiceHarness, buildAdminService } from '../support/auth/services/admin-service.js';
+import { AdminService } from '../../../src/auth/admin.service.js';
+import { userRow } from '../../support/auth/fixtures/auth-fixtures.js';
+import { AdminServiceHarness, buildAdminService } from '../../support/auth/services/admin-service.js';
 
 describe('AdminService', () => {
   let service: AdminService;

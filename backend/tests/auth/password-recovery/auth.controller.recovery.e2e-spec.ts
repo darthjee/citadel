@@ -1,7 +1,7 @@
 import request from 'supertest';
-import { useTestApp } from '../support/auth/apps/auth.controller.e2e-test-support.js';
-import { requestRecovery } from '../support/auth/requests/recovery-requests.js';
-import { flushDeferred } from '../support/auth/services/password-reset-service.js';
+import { useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
+import { requestRecovery } from '../../support/auth/requests/recovery-requests.js';
+import { flushDeferred } from '../../support/auth/services/password-reset-service.js';
 
 describe('AuthController (e2e)', () => {
   const ctx = useTestApp();

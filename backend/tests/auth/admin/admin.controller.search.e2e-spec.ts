@@ -1,8 +1,8 @@
 import request from 'supertest';
-import { UserStatus } from '../../src/auth/entities/user.entity.js';
-import { useTestApp } from '../support/auth/apps/auth.controller.e2e-test-support.js';
-import { expectValidationErrorBody } from '../support/auth/expectations/error-body.js';
-import { adminWithTarget, seedUser } from '../support/auth/requests/admin-review.js';
+import { UserStatus } from '../../../src/auth/entities/user.entity.js';
+import { useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
+import { expectValidationErrorBody } from '../../support/auth/expectations/error-body.js';
+import { adminWithTarget, seedUser } from '../../support/auth/requests/admin-review.js';
 
 describe('AdminController (e2e)', () => {
   const ctx = useTestApp({ adminGuard: true, registerDefaultUser: false });

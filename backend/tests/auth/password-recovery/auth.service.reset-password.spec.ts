@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
-import { AuthService } from '../../src/auth/auth.service.js';
-import { RevokedReason } from '../../src/auth/entities/refresh-token.entity.js';
-import { AuthServiceHarness, buildAuthService } from '../support/auth/services/auth-service.js';
+import { AuthService } from '../../../src/auth/auth.service.js';
+import { RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
+import { AuthServiceHarness, buildAuthService } from '../../support/auth/services/auth-service.js';
 
 describe('AuthService', () => {
   let service: AuthService;

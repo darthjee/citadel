@@ -1,9 +1,9 @@
 import { INestApplication } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import request from 'supertest';
-import { hashToken } from '../../src/core/token-hash.js';
-import { buildAuthTestApp, BuildAuthTestAppResult } from '../support/auth/apps/build-auth-test-app.js';
-import { flushDeferred } from '../support/auth/services/password-reset-service.js';
+import { hashToken } from '../../../src/core/token-hash.js';
+import { buildAuthTestApp, BuildAuthTestAppResult } from '../../support/auth/apps/build-auth-test-app.js';
+import { flushDeferred } from '../../support/auth/services/password-reset-service.js';
 
 // The recover.json throttle, end to end: a small configured limit, the client IP taken from
 // `X-Forwarded-For` (one trusted hop), and the in-memory request log behind the guard.
