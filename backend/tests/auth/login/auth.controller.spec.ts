@@ -1,10 +1,10 @@
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
-import { AccountService } from '../../src/auth/account.service.js';
-import { AuthController } from '../../src/auth/auth.controller.js';
-import { AuthService } from '../../src/auth/auth.service.js';
-import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
-import { SessionStatusService } from '../../src/auth/session-status.service.js';
+import { AccountService } from '../../../src/auth/account.service.js';
+import { AuthController } from '../../../src/auth/auth.controller.js';
+import { AuthService } from '../../../src/auth/auth.service.js';
+import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
+import { SessionStatusService } from '../../../src/auth/session-status.service.js';
 
 type AuthServiceMock = {
   login: jest.Mock;

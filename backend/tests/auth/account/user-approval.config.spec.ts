@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
-import { UserStatus } from '../../src/auth/entities/user.entity.js';
-import { UserApprovalConfig } from '../../src/auth/user-approval.config.js';
+import { UserStatus } from '../../../src/auth/entities/user.entity.js';
+import { UserApprovalConfig } from '../../../src/auth/user-approval.config.js';
 
 function configFor(value: string | undefined): UserApprovalConfig {
   const configService = {

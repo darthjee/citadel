@@ -1,6 +1,6 @@
 import request from 'supertest';
-import { UserStatus } from '../../src/auth/entities/user.entity.js';
-import { loginAs, registerUser, useTestApp } from '../support/auth/apps/auth.controller.e2e-test-support.js';
+import { UserStatus } from '../../../src/auth/entities/user.entity.js';
+import { loginAs, registerUser, useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
 
 describe('AuthController (e2e)', () => {
   const ctx = useTestApp();
