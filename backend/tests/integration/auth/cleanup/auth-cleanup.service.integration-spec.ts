@@ -2,14 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import type { DataSource, Repository } from 'typeorm';
-import { AuthCleanupService } from '../../../src/auth/auth-cleanup.service.js';
-import { AccountEditLockout } from '../../../src/auth/entities/account-edit-lockout.entity.js';
-import { AuthorizationRequest, AuthorizationRequestStatus } from '../../../src/auth/entities/authorization-request.entity.js';
-import { PasswordRecoveryRequest } from '../../../src/auth/entities/password-recovery-request.entity.js';
-import { PasswordResetToken } from '../../../src/auth/entities/password-reset-token.entity.js';
-import { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
-import { LoggerService } from '../../../src/core/logger.service.js';
-import { createTestDataSource, resetDatabase } from '../../database/integration/test-data-source.js';
+import { AuthCleanupService } from '../../../../src/auth/auth-cleanup.service.js';
+import { AccountEditLockout } from '../../../../src/auth/entities/account-edit-lockout.entity.js';
+import { AuthorizationRequest, AuthorizationRequestStatus } from '../../../../src/auth/entities/authorization-request.entity.js';
+import { PasswordRecoveryRequest } from '../../../../src/auth/entities/password-recovery-request.entity.js';
+import { PasswordResetToken } from '../../../../src/auth/entities/password-reset-token.entity.js';
+import { RefreshToken } from '../../../../src/auth/entities/refresh-token.entity.js';
+import { LoggerService } from '../../../../src/core/logger.service.js';
+import { createTestDataSource, resetDatabase } from '../../../database/integration/test-data-source.js';
 
 // Whole seconds only, so `datetime` columns without fractional precision round-trip exactly.
 const NOW = new Date('2026-06-01T12:00:00.000Z');
