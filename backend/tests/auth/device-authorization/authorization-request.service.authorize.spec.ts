@@ -1,11 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
-import { AuthorizationRequest } from '../../src/auth/entities/authorization-request.entity.js';
-import { User } from '../../src/auth/entities/user.entity.js';
+import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
+import { User } from '../../../src/auth/entities/user.entity.js';
 import {
   buildFakeAuthorizationRequest,
   useAuthorizationRequestServiceContext,
-} from '../support/auth/services/authorization-request.service.test-support.js';
+} from '../../support/auth/services/authorization-request.service.test-support.js';
 
 describe('AuthorizationRequestService', () => {
   const ctx = useAuthorizationRequestServiceContext();

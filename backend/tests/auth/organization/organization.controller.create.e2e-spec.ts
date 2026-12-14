@@ -6,8 +6,8 @@ import {
   SETUP_TIMEOUT_MS,
   registerUser,
   useOrganizationTestApp,
-} from '../support/auth/apps/organization.controller.e2e-test-support.js';
-import { expectValidationErrorBody } from '../support/auth/expectations/error-body.js';
+} from '../../support/auth/apps/organization.controller.e2e-test-support.js';
+import { expectValidationErrorBody } from '../../support/auth/expectations/error-body.js';
 
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
