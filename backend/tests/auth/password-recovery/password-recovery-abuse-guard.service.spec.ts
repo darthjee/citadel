@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { FindOperator } from 'typeorm';
-import { PasswordRecoveryAbuseGuardService } from '../../src/auth/password-recovery-abuse-guard.service.js';
-import { hashToken } from '../../src/core/token-hash.js';
+import { PasswordRecoveryAbuseGuardService } from '../../../src/auth/password-recovery-abuse-guard.service.js';
+import { hashToken } from '../../../src/core/token-hash.js';
 
 type CountWhere = { requestIp?: string; emailHash?: string; createdAt: FindOperator<Date> };
 
