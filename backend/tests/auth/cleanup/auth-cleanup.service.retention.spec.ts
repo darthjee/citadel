@@ -1,4 +1,4 @@
-import { ago, DAY_MS, NOW, retentions, useAuthCleanupHarness, WEEK_MS } from '../support/auth/services/auth-cleanup.js';
+import { ago, DAY_MS, NOW, retentions, useAuthCleanupHarness, WEEK_MS } from '../../support/auth/services/auth-cleanup.js';
 
 describe('AuthCleanupService', () => {
   const cleanup = useAuthCleanupHarness();

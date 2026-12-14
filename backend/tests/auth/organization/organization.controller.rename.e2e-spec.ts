@@ -1,4 +1,4 @@
-import { MembershipRole, type OrganizationMembership } from '../../src/auth/entities/organization-membership.entity.js';
+import { MembershipRole, type OrganizationMembership } from '../../../src/auth/entities/organization-membership.entity.js';
 import {
   createOrganization,
   loginCookie,
@@ -8,8 +8,8 @@ import {
   SETUP_TIMEOUT_MS,
   useOrganizationTestApp,
   withoutTimestamp,
-} from '../support/auth/apps/organization.controller.e2e-test-support.js';
-import { expectValidationErrorBody } from '../support/auth/expectations/error-body.js';
+} from '../../support/auth/apps/organization.controller.e2e-test-support.js';
+import { expectValidationErrorBody } from '../../support/auth/expectations/error-body.js';
 
 const UNIFORM_404 = { error: { code: 'NOT_FOUND', message: 'Not Found' }, statusCode: 404 };
 const UNIFORM_403 = { error: { code: 'FORBIDDEN', message: 'Forbidden' }, statusCode: 403 };

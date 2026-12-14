@@ -1,4 +1,4 @@
-import { NOW, useAuthCleanupHarness } from '../support/auth/services/auth-cleanup.js';
+import { NOW, useAuthCleanupHarness } from '../../support/auth/services/auth-cleanup.js';
 
 describe('AuthCleanupService', () => {
   const cleanup = useAuthCleanupHarness();
