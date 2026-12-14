@@ -1,11 +1,11 @@
 import bcrypt from 'bcryptjs';
-import { registrationBody } from './support/auth-fixtures.js';
-import { AuthServiceHarness, buildAuthService } from './support/auth-service.js';
-import { expectHttpError } from './support/expectations.js';
 import { AuthService } from '../../src/auth/auth.service.js';
 import { UserStatus } from '../../src/auth/entities/user.entity.js';
 import { UserApprovalConfig } from '../../src/auth/user-approval.config.js';
 import { ErrorCodes } from '../../src/core/error-codes.js';
+import { expectHttpError } from '../support/auth/expectations/expectations.js';
+import { registrationBody } from '../support/auth/fixtures/auth-fixtures.js';
+import { AuthServiceHarness, buildAuthService } from '../support/auth/services/auth-service.js';
 
 describe('AuthService', () => {
   let service: AuthService;

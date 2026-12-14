@@ -1,5 +1,5 @@
 import request from 'supertest';
-import type { TestAppContext } from '../auth.controller.e2e-test-support.js';
+import type { TestAppContext } from '../apps/auth.controller.e2e-test-support.js';
 
 /**
  * @param {TestAppContext} ctx - The e2e context, read at call time.

@@ -1,17 +1,17 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import bcrypt from 'bcryptjs';
 import request from 'supertest';
-import { useTestApp } from './auth.controller.e2e-test-support.js';
-import { expectErrorBody } from './support/error-body.js';
-import { flushDeferred } from './support/password-reset-service.js';
+import { UserStatus } from '../../src/auth/entities/user.entity.js';
+import { ErrorCodes } from '../../src/core/error-codes.js';
+import { useTestApp } from '../support/auth/apps/auth.controller.e2e-test-support.js';
+import { expectErrorBody } from '../support/auth/expectations/error-body.js';
 import {
   captureRecoveryToken,
   requestRecovery,
   resetPassword,
   setUserStatus,
-} from './support/recovery-requests.js';
-import { UserStatus } from '../../src/auth/entities/user.entity.js';
-import { ErrorCodes } from '../../src/core/error-codes.js';
+} from '../support/auth/requests/recovery-requests.js';
+import { flushDeferred } from '../support/auth/services/password-reset-service.js';
 
 describe('AuthController (e2e)', () => {
   const ctx = useTestApp();

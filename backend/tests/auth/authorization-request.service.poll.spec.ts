@@ -1,10 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
+import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
 import {
   buildFakeAuthorizationRequest,
   queryBuilderMock,
   useAuthorizationRequestServiceContext,
-} from './authorization-request.service.test-support.js';
-import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
+} from '../support/auth/services/authorization-request.service.test-support.js';
 
 describe('AuthorizationRequestService', () => {
   const ctx = useAuthorizationRequestServiceContext();

@@ -1,5 +1,5 @@
-import { RefreshToken, RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
-import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
+import { RefreshToken, RevokedReason } from '../../../../src/auth/entities/refresh-token.entity.js';
+import { User, UserStatus } from '../../../../src/auth/entities/user.entity.js';
 
 // Far longer than any test run, since the expiry below is computed once, at import time.
 const ACTIVE_WINDOW_MS = 60 * 60 * 1000;

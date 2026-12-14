@@ -1,6 +1,6 @@
-import type { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
-import { UserStatus, type User } from '../../../src/auth/entities/user.entity.js';
-import type { SessionLookup, SessionUser } from '../../../src/core/session-lookup.js';
+import type { RefreshToken } from '../../../../src/auth/entities/refresh-token.entity.js';
+import { UserStatus, type User } from '../../../../src/auth/entities/user.entity.js';
+import type { SessionLookup, SessionUser } from '../../../../src/core/session-lookup.js';
 
 // In-memory stand-in for `SessionService` (the `SESSION_LOOKUP` provider) in
 // the e2e harnesses: the real implementation runs a query-builder join of
@@ -10,7 +10,7 @@ import type { SessionLookup, SessionUser } from '../../../src/core/session-looku
 // row with `sessionUuid === sid`, not revoked and not expired; its user is the
 // row with `id === userId`, and only an `approved` user passes. The real query
 // shape is covered by `session.service.spec.ts`. Mirrors
-// https://github.com/darthjee/citadel_placeholder/blob/main/backend/tests/auth/support/in-memory-session-lookup.ts
+// https://github.com/darthjee/citadel_placeholder/blob/main/backend/tests/support/auth/doubles/in-memory-session-lookup.ts
 export class InMemorySessionLookup implements SessionLookup {
   private readonly users: User[];
   private readonly refreshTokens: RefreshToken[];

@@ -1,11 +1,11 @@
-import { repoMock, RepoMock } from './repo.js';
-import { AdminService } from '../../../src/auth/admin.service.js';
-import { AuthService } from '../../../src/auth/auth.service.js';
-import { User } from '../../../src/auth/entities/user.entity.js';
-import { PasswordResetService } from '../../../src/auth/password-reset.service.js';
-import { TokenService } from '../../../src/auth/token.service.js';
-import { UserUpdateService } from '../../../src/auth/user-update.service.js';
-import { MailService } from '../../../src/mail/mail.service.js';
+import { AdminService } from '../../../../src/auth/admin.service.js';
+import { AuthService } from '../../../../src/auth/auth.service.js';
+import { User } from '../../../../src/auth/entities/user.entity.js';
+import { PasswordResetService } from '../../../../src/auth/password-reset.service.js';
+import { TokenService } from '../../../../src/auth/token.service.js';
+import { UserUpdateService } from '../../../../src/auth/user-update.service.js';
+import { MailService } from '../../../../src/mail/mail.service.js';
+import { repoMock, RepoMock } from '../doubles/repo.js';
 
 export type AdminServiceHarness = {
   userRepository: RepoMock<User>;

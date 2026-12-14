@@ -77,7 +77,9 @@ opening a PR.
   (`#`-prefixed) methods (enforced by `eslint-plugin-sort-class-members`).
 - **File naming:** `kebab-case.ts` matching the exported class's purpose (e.g.
   `auth.service.ts`, `refresh-token.entity.ts`); specs are `<name>.spec.ts`/`<name>.e2e-spec.ts`
-  under `tests/<module>/`, never inside a module folder or next to the source file — see
+  under `tests/<module>/<area>/` with helpers in `tests/support/<module>/<kind>/` (modules not yet
+  migrated stay flat in `tests/<module>/`), never inside a module folder or next to the source
+  file — see [Backend testing](architecture/backend/testing.md) for the test layout and
   [Architecture — Backend](architecture/backend.md) for the full stack/layout
   ([Stack](architecture/backend/stack.md), [Source layout](architecture/backend/source-layout.md)).
 - **Every route ends in `.json`:** Tent only forwards `.json`-suffixed requests to the backend

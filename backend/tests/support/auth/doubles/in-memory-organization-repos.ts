@@ -1,6 +1,6 @@
 import { createInMemoryRepo } from './in-memory-repo.js';
-import { OrganizationMembership } from '../../../src/auth/entities/organization-membership.entity.js';
-import { Organization } from '../../../src/auth/entities/organization.entity.js';
+import { OrganizationMembership } from '../../../../src/auth/entities/organization-membership.entity.js';
+import { Organization } from '../../../../src/auth/entities/organization.entity.js';
 
 type InMemoryRepo<T extends { id?: number }> = ReturnType<typeof createInMemoryRepo<T>>;
 
