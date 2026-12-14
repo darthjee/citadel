@@ -2,13 +2,16 @@
 
 Part of [Auth — Organizations](../organizations.md).
 
-- Unit: `tests/auth/organization.service.spec.ts`, `organization-name.dto.spec.ts`,
-  `organization-response.spec.ts`, `organization-invalidation.spec.ts`,
+- Unit: `tests/auth/organization/organization.service.spec.ts`,
+  `tests/auth/organization/organization-name.dto.spec.ts`,
+  `tests/auth/organization/organization-response.spec.ts`,
+  `tests/auth/organization/organization-invalidation.spec.ts`,
   `tests/core/string-validators.spec.ts`.
 - E2e (in-memory repos, `tests/support/auth/doubles/in-memory-organization-repos.ts` with a fake
-  transaction manager): `organization.controller.{create,read,rename,not-found}.e2e-spec.ts` and
-  `owner-scoped.e2e-spec.ts` (the guard over the real service, using the test-only
-  `WidgetsTestController`; `buildAuthTestApp({ ownerContextGuard: true })`).
+  transaction manager):
+  `tests/auth/organization/organization.controller.{create,read,rename,not-found}.e2e-spec.ts` and
+  `tests/auth/organization/owner-scoped.e2e-spec.ts` (the guard over the real service, using the
+  test-only `WidgetsTestController`; `buildAuthTestApp({ ownerContextGuard: true })`).
 - Migration: `tests/database/auth-create-organizations-migration.spec.ts` (fake query runner).
 - MySQL (`yarn test:integration`):
   `tests/integration/auth/organization/organization.service.integration-spec.ts`
