@@ -4,14 +4,14 @@ import type { OrgRole } from '../../../src/core/org-role.js';
 import { TodoItem } from '../../../src/todo/entities/todo-item.entity.js';
 import { TodoList } from '../../../src/todo/entities/todo-list.entity.js';
 import { TodoModule } from '../../../src/todo/todo.module.js';
+import { buildAuthTestApp, type BuildAuthTestAppResult } from '../../support/auth/apps/build-auth-test-app.js';
 import {
   createOrganization,
   registerAndLogin,
   withoutTimestamp,
-} from '../../auth/organization.controller.e2e-test-support.js';
-import { loginCookie } from '../../auth/support/auth-requests.js';
-import { buildAuthTestApp, type BuildAuthTestAppResult } from '../../auth/support/build-auth-test-app.js';
-import { createInMemoryRepo, matchesCondition } from '../../auth/support/in-memory-repo.js';
+} from '../../support/auth/apps/organization.controller.e2e-test-support.js';
+import { createInMemoryRepo, matchesCondition } from '../../support/auth/doubles/in-memory-repo.js';
+import { loginCookie } from '../../support/auth/requests/auth-requests.js';
 
 export { withoutTimestamp };
 

@@ -136,9 +136,10 @@ description). Not required in `tests/` files.
 
 ### Tests (Jest)
 
-- Spec files live in `tests/<module>/` (e.g. `tests/auth/`, `tests/core/`), never
-  inside a module folder or next to the source file. `tests/test-layout.spec.ts` enforces
-  this.
+- Spec files live in `tests/<module>/<area>/` and helpers in `tests/support/<module>/<kind>/`
+  (modules not yet migrated stay flat in `tests/<module>/`), never inside a module folder or next
+  to the source file. `tests/test-layout.spec.ts` keeps them out of `src/`. See
+  `docs/agents/architecture/backend/testing.md`.
 - No live database in CI (`backend_tests` has no DB service container yet) — inject mocked/fake
   TypeORM repositories (`overrideProvider(getRepositoryToken(Entity)).useValue(...)` in e2e
   specs, or plain `jest.fn()`-based doubles in unit specs) rather than hitting MySQL. Add a

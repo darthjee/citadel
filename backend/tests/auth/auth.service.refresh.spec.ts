@@ -1,9 +1,9 @@
 import { UnauthorizedException } from '@nestjs/common';
-import { ACTIVE_REFRESH_TOKEN, deniedUserRow, expiredRefreshToken, pendingUserRow, revokedRefreshToken, userRow } from './support/auth-fixtures.js';
-import { AuthServiceHarness, buildAuthService } from './support/auth-service.js';
-import { expectUnauthorized } from './support/expectations.js';
 import { AuthService } from '../../src/auth/auth.service.js';
 import { RevokedReason } from '../../src/auth/entities/refresh-token.entity.js';
+import { expectUnauthorized } from '../support/auth/expectations/expectations.js';
+import { ACTIVE_REFRESH_TOKEN, deniedUserRow, expiredRefreshToken, pendingUserRow, revokedRefreshToken, userRow } from '../support/auth/fixtures/auth-fixtures.js';
+import { AuthServiceHarness, buildAuthService } from '../support/auth/services/auth-service.js';
 
 describe('AuthService', () => {
   let service: AuthService;

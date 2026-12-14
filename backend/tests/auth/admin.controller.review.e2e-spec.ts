@@ -1,17 +1,17 @@
 import request from 'supertest';
-import { loginCookie, useTestApp } from './auth.controller.e2e-test-support.js';
+import { UserStatus } from '../../src/auth/entities/user.entity.js';
+import { TokenService } from '../../src/auth/token.service.js';
+import { ErrorCodes } from '../../src/core/error-codes.js';
+import { loginCookie, useTestApp } from '../support/auth/apps/auth.controller.e2e-test-support.js';
+import { expectErrorBody } from '../support/auth/expectations/error-body.js';
+import { tokenRowsOfUser } from '../support/auth/fixtures/token-rows.js';
 import {
   adminCookie,
   expectRevokedForDeny,
   loginTwiceAndLogoutOnce,
   seedUser,
-} from './support/admin-review.js';
-import { expectErrorBody } from './support/error-body.js';
-import { refresh } from './support/session-requests.js';
-import { tokenRowsOfUser } from './support/token-rows.js';
-import { UserStatus } from '../../src/auth/entities/user.entity.js';
-import { TokenService } from '../../src/auth/token.service.js';
-import { ErrorCodes } from '../../src/core/error-codes.js';
+} from '../support/auth/requests/admin-review.js';
+import { refresh } from '../support/auth/requests/session-requests.js';
 
 const GATE_401 = { status: 401, code: ErrorCodes.UNAUTHORIZED, message: 'Invalid or expired access token' };
 const NOT_PENDING = { status: 422, code: ErrorCodes.USER_NOT_PENDING, message: 'Only pending users can be approved' };

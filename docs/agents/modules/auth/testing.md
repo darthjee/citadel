@@ -7,7 +7,7 @@ The user-approval and session-gate behavior is covered by `tests/auth/session.se
 `tests/auth/auth.controller.session-gate.e2e-spec.ts`,
 `tests/auth/auth.controller.user-status.e2e-spec.ts` and
 `tests/auth/admin.controller.review.e2e-spec.ts`. E2e specs replace the real `SESSION_LOOKUP`
-with `tests/auth/support/in-memory-session-lookup.ts` (`InMemorySessionLookup`), backed by the
+with `tests/support/auth/doubles/in-memory-session-lookup.ts` (`InMemorySessionLookup`), backed by the
 in-memory repositories.
 
 - `tests/auth/auth.service.*.spec.ts` — unit specs (one file per `AuthService` method, built via
@@ -22,10 +22,10 @@ in-memory repositories.
   `buildAdminService`), mocked repositories: `searchUsers`
   with/without a query, `generateRecoveryLink`/`sendRecoveryEmail` user-found/not-found paths,
   and the mail `sent`/`skipped`/throwing outcomes for `sendRecoveryEmail`.
-- `tests/auth/support/in-memory-repo.ts` — the single shared in-memory fake TypeORM repository
-  (`createInMemoryRepo`/`matchesCondition`), re-exported by
-  `tests/auth/auth.controller.e2e-test-support.ts` and
-  `tests/auth/authorization-request.controller.e2e-test-support.ts`.
+- `tests/support/auth/doubles/in-memory-repo.ts` — the single shared in-memory fake TypeORM
+  repository (`createInMemoryRepo`/`matchesCondition`), re-exported by
+  `tests/support/auth/apps/auth.controller.e2e-test-support.ts` and
+  `tests/support/auth/apps/authorization-request.controller.e2e-test-support.ts`.
 - `tests/auth/admin.controller.e2e-spec.ts` — e2e specs, built via the shared `buildTestApp({
   adminGuard: true, registerDefaultUser: false })` from `auth.controller.e2e-test-support.ts`,
   plus the global `JwtGuard`/`AdminGuard` pair registered as `APP_GUARD`s: unauthenticated (`401`)

@@ -1,7 +1,7 @@
 import {
   buildFakeAuthorizationRequest,
   useAuthorizationRequestServiceContext,
-} from './authorization-request.service.test-support.js';
+} from '../support/auth/services/authorization-request.service.test-support.js';
 
 describe('AuthorizationRequestService', () => {
   const ctx = useAuthorizationRequestServiceContext();

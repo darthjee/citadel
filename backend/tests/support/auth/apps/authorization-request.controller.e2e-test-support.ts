@@ -1,11 +1,11 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { loginCookie } from './support/auth-requests.js';
-import { buildAuthTestApp } from './support/build-auth-test-app.js';
-import { createInMemoryRepo, matchesCondition } from './support/in-memory-repo.js';
-import { AuthorizationRequest } from '../../src/auth/entities/authorization-request.entity.js';
-import { RefreshToken } from '../../src/auth/entities/refresh-token.entity.js';
-import { User } from '../../src/auth/entities/user.entity.js';
+import { buildAuthTestApp } from './build-auth-test-app.js';
+import { AuthorizationRequest } from '../../../../src/auth/entities/authorization-request.entity.js';
+import { RefreshToken } from '../../../../src/auth/entities/refresh-token.entity.js';
+import { User } from '../../../../src/auth/entities/user.entity.js';
+import { createInMemoryRepo, matchesCondition } from '../doubles/in-memory-repo.js';
+import { loginCookie } from '../requests/auth-requests.js';
 
 export { createInMemoryRepo, matchesCondition };
 

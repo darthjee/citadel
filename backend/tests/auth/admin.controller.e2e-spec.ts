@@ -1,9 +1,9 @@
 import request from 'supertest';
-import { loginCookie, registerUser, useTestApp } from './auth.controller.e2e-test-support.js';
-import { adminWithTarget, seedUser } from './support/admin-review.js';
-import { expectErrorBody } from './support/error-body.js';
 import { UserStatus } from '../../src/auth/entities/user.entity.js';
 import { ErrorCodes } from '../../src/core/error-codes.js';
+import { loginCookie, registerUser, useTestApp } from '../support/auth/apps/auth.controller.e2e-test-support.js';
+import { expectErrorBody } from '../support/auth/expectations/error-body.js';
+import { adminWithTarget, seedUser } from '../support/auth/requests/admin-review.js';
 
 describe('AdminController (e2e)', () => {
   const ctx = useTestApp({ adminGuard: true, registerDefaultUser: false });

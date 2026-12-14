@@ -15,22 +15,59 @@ against a real MySQL:
   (`.overrideProvider(getRepositoryToken(Entity)).useValue(fakeRepo)`) by a small in-memory fake
   (array-backed `findOne`/`findOneBy`/`find`/`count`/`create`/`save`/`update`, plus a
   `createQueryBuilder().update()` stub), driven end-to-end via `supertest`. The single shared
-  fake lives in `tests/auth/support/in-memory-repo.ts` (`createInMemoryRepo`/`matchesCondition`,
-  understanding the `isNull`/`moreThan`/`ilike` find operators and auto-filling `createdAt` on
-  insert); the auth e2e specs get it wired up via `tests/auth/auth.controller.e2e-test-support.ts`'s
-  `buildTestApp()`. This exercises real controller/service/DTO-validation/guard behavior without a
-  real database.
-- **Shared auth test modules** (`tests/auth/support/`): none registers jest hooks at import time,
-  and helpers taking the e2e context read its getters at call time.
-  - `repo.ts`: `repoMock<T>()`/`RepoMock<T>`, the `jest.fn()` repository double of the unit specs.
-  - `auth-service.ts`: `buildAuthService()`, an `AuthService` over fresh, overridable doubles.
-  - `admin-service.ts`: `buildAdminService()`, the same for `AdminService`.
-  - `auth-fixtures.ts`: user rows, refresh-token rows and the registration payload.
-  - `expectations.ts`: assertions on service-level exceptions (HTTP bodies stay in
-    `error-body.ts`).
-  - `token-rows.ts`: refresh-token row lookups over the e2e in-memory repos.
-  - `session-requests.ts`: the refresh, logout and status requests of the e2e specs.
-  - `admin-review.ts`: admin login, user seeding and revocation checks of the admin review e2e.
+  fake lives in `tests/support/auth/doubles/in-memory-repo.ts`
+  (`createInMemoryRepo`/`matchesCondition`, understanding the `isNull`/`moreThan`/`ilike` find
+  operators and auto-filling `createdAt` on insert); the auth e2e specs get it wired up via
+  `tests/support/auth/apps/auth.controller.e2e-test-support.ts`'s `buildTestApp()`. This
+  exercises real controller/service/DTO-validation/guard behavior without a real database.
+- **Test layout** (target of Epic #161, applied module by module):
+  - specs in `backend/tests/<module>/<area>/`, unit and e2e side by side;
+  - helpers in `backend/tests/support/<module>/<kind>/`;
+  - integration specs in `backend/tests/integration/<module>/<area>/`.
+
+  Modules not yet migrated keep the flat `backend/tests/<module>/` layout until their own issue.
+  The auth helpers already follow it; the auth specs are still flat.
+- **Shared auth test modules** (`tests/support/auth/<kind>/`): none registers jest hooks at
+  import time, and helpers taking the e2e context read its getters at call time. A helper goes to
+  the kind matching its main export. `requests/` (and `fixtures/`) import `TestAppContext` from
+  `apps/` while `apps/` imports `requests/`: that direction back into `apps/` is **type-only**
+  (`import type`), so there is no runtime cycle. It is accepted; keep it type-only.
+  - `apps/` (Nest test-app builders and test-only controllers):
+    - `build-auth-test-app.ts`: `buildAuthTestApp()`, the auth test application.
+    - `auth.controller.e2e-test-support.ts`: `buildTestApp()`/`useTestApp()`, `TestAppContext`
+      and the protected/public test controllers.
+    - `authorization-request.controller.e2e-test-support.ts`: the device-authorization e2e app
+      and its request helpers.
+    - `organization.controller.e2e-test-support.ts`: the organizations e2e app, its requests and
+      constants.
+    - `owner-scoped.e2e-test-support.ts`: the test-only `WidgetsTestController` and its DTO.
+  - `services/` (unit harnesses building a service with its mocks):
+    - `auth-service.ts`: `buildAuthService()`, an `AuthService` over fresh, overridable doubles.
+    - `admin-service.ts`: `buildAdminService()`, the same for `AdminService`.
+    - `password-reset-service.ts`: `buildPasswordResetService()`, the same for
+      `PasswordResetService`, plus `flushDeferred()`.
+    - `auth-cleanup.ts`: the `AuthCleanupService` harness, its delete-repo mock and time
+      constants.
+    - `authorization-request.service.test-support.ts`: the `AuthorizationRequestService`
+      harness, its doubles and fake rows.
+  - `doubles/` (in-memory repositories and mocks):
+    - `in-memory-repo.ts`: the shared in-memory repository described above.
+    - `in-memory-organization-repos.ts`: the organization and membership repositories with a
+      fake transaction manager.
+    - `in-memory-session-lookup.ts`: `InMemorySessionLookup`.
+    - `repo.ts`: `repoMock<T>()`/`RepoMock<T>`, the `jest.fn()` repository double of the unit
+      specs.
+  - `requests/` (HTTP flow helpers):
+    - `auth-requests.ts`: register and login requests.
+    - `session-requests.ts`: the refresh, logout and status requests of the e2e specs.
+    - `recovery-requests.ts`: the password-recovery requests.
+    - `admin-review.ts`: admin login, user seeding and revocation checks of the admin review e2e.
+  - `fixtures/` (data builders and row lookups):
+    - `auth-fixtures.ts`: user rows, refresh-token rows and the registration payload.
+    - `token-rows.ts`: refresh-token row lookups over the e2e in-memory repos.
+  - `expectations/` (assertion helpers):
+    - `error-body.ts`: assertions on HTTP error bodies.
+    - `expectations.ts`: assertions on service-level exceptions.
 - **Shared todo test modules** (`tests/todo/support/`): none registers jest hooks at import time,
   except `useTodoTestApp()`, which is called synchronously inside a `describe` body.
   - `build-todo-test-app.ts`: `buildTodoTestApp()` (the auth harness plus `TodoModule` over
@@ -56,8 +93,8 @@ against a real MySQL:
   fixture tests proving it flags violations. Each coverage spec also asserts that its route
   discovery is not empty, so it cannot pass vacuously.
 - **Test root**: all test code (specs, support modules, `*.test-support.ts` /
-  `*.e2e-test-support.ts` files, fixtures) lives under `backend/tests/<module>/`, outside `src/`.
-  `jest.config.mjs` sets `rootDir: '.'` with `roots: ['<rootDir>/src', '<rootDir>/tests']`
+  `*.e2e-test-support.ts` files, fixtures) lives under `backend/tests/`, outside `src/`, arranged
+  as in **Test layout** above. `jest.config.mjs` sets `rootDir: '.'` with `roots: ['<rootDir>/src', '<rootDir>/tests']`
   (`jest.integration.config.mjs` inherits both). `tsconfig.json` includes `src` and `tests`, and
   `yarn lint` / `yarn lint_fix` cover `src tests`.
 - **Coverage scope**: `collectCoverageFrom` in `jest.config.mjs` only matches `src/**`, so test

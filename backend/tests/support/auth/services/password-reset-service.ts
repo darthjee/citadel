@@ -1,10 +1,10 @@
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { repoMock, RepoMock } from './repo.js';
-import { PasswordResetToken } from '../../../src/auth/entities/password-reset-token.entity.js';
-import { User } from '../../../src/auth/entities/user.entity.js';
-import { PasswordRecoveryAbuseGuardService } from '../../../src/auth/password-recovery-abuse-guard.service.js';
-import { PasswordResetService } from '../../../src/auth/password-reset.service.js';
+import { PasswordResetToken } from '../../../../src/auth/entities/password-reset-token.entity.js';
+import { User } from '../../../../src/auth/entities/user.entity.js';
+import { PasswordRecoveryAbuseGuardService } from '../../../../src/auth/password-recovery-abuse-guard.service.js';
+import { PasswordResetService } from '../../../../src/auth/password-reset.service.js';
+import { repoMock, RepoMock } from '../doubles/repo.js';
 
 export type PasswordResetServiceHarness = {
   userRepository: RepoMock<User>;

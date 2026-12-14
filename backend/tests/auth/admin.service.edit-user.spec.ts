@@ -1,9 +1,9 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
-import { AdminServiceHarness, buildAdminService } from './support/admin-service.js';
-import { userRow } from './support/auth-fixtures.js';
 import { AdminService } from '../../src/auth/admin.service.js';
 import { User, UserStatus } from '../../src/auth/entities/user.entity.js';
 import { UserUpdateService } from '../../src/auth/user-update.service.js';
+import { userRow } from '../support/auth/fixtures/auth-fixtures.js';
+import { AdminServiceHarness, buildAdminService } from '../support/auth/services/admin-service.js';
 
 describe('AdminService', () => {
   let service: AdminService;

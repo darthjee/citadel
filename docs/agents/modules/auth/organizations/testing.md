@@ -5,7 +5,7 @@ Part of [Auth — Organizations](../organizations.md).
 - Unit: `tests/auth/organization.service.spec.ts`, `organization-name.dto.spec.ts`,
   `organization-response.spec.ts`, `organization-invalidation.spec.ts`,
   `tests/core/string-validators.spec.ts`.
-- E2e (in-memory repos, `tests/auth/support/in-memory-organization-repos.ts` with a fake
+- E2e (in-memory repos, `tests/support/auth/doubles/in-memory-organization-repos.ts` with a fake
   transaction manager): `organization.controller.{create,read,rename,not-found}.e2e-spec.ts` and
   `owner-scoped.e2e-spec.ts` (the guard over the real service, using the test-only
   `WidgetsTestController`; `buildAuthTestApp({ ownerContextGuard: true })`).

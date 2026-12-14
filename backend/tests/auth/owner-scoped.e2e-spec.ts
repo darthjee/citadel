@@ -1,16 +1,16 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { buildAuthTestApp, type BuildAuthTestAppResult } from '../support/auth/apps/build-auth-test-app.js';
 import {
   createOrganization,
   MALFORMED_ORG_IDS,
   registerAndLogin,
   SETUP_TIMEOUT_MS,
   withoutTimestamp,
-} from './organization.controller.e2e-test-support.js';
-import { WidgetsTestController } from './owner-scoped.e2e-test-support.js';
-import { loginCookie } from './support/auth-requests.js';
-import { buildAuthTestApp, type BuildAuthTestAppResult } from './support/build-auth-test-app.js';
-import { expectValidationErrorBody } from './support/error-body.js';
+} from '../support/auth/apps/organization.controller.e2e-test-support.js';
+import { WidgetsTestController } from '../support/auth/apps/owner-scoped.e2e-test-support.js';
+import { expectValidationErrorBody } from '../support/auth/expectations/error-body.js';
+import { loginCookie } from '../support/auth/requests/auth-requests.js';
 
 const UNIFORM_404 = { error: { code: 'NOT_FOUND', message: 'Not Found' }, statusCode: 404 };
 

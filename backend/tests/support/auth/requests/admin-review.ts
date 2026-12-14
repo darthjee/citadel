@@ -1,9 +1,9 @@
 import { loginAs, loginCookie, registerUser } from './auth-requests.js';
 import { logout } from './session-requests.js';
-import { tokenRowsOfUser } from './token-rows.js';
-import { RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
-import { UserStatus } from '../../../src/auth/entities/user.entity.js';
-import type { TestAppContext } from '../auth.controller.e2e-test-support.js';
+import { RevokedReason } from '../../../../src/auth/entities/refresh-token.entity.js';
+import { UserStatus } from '../../../../src/auth/entities/user.entity.js';
+import type { TestAppContext } from '../apps/auth.controller.e2e-test-support.js';
+import { tokenRowsOfUser } from '../fixtures/token-rows.js';
 
 const ADMIN_USERNAME = 'obi-wan';
 

@@ -8,31 +8,31 @@ import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
+import { AuthModule } from '../../../../src/auth/auth.module.js';
+import { AccountEditLockout } from '../../../../src/auth/entities/account-edit-lockout.entity.js';
+import { AuthorizationRequest } from '../../../../src/auth/entities/authorization-request.entity.js';
+import { OrganizationMembership } from '../../../../src/auth/entities/organization-membership.entity.js';
+import { Organization } from '../../../../src/auth/entities/organization.entity.js';
+import { PasswordRecoveryRequest } from '../../../../src/auth/entities/password-recovery-request.entity.js';
+import { PasswordResetToken } from '../../../../src/auth/entities/password-reset-token.entity.js';
+import { RefreshToken } from '../../../../src/auth/entities/refresh-token.entity.js';
+import { User } from '../../../../src/auth/entities/user.entity.js';
+import { AdminGuard } from '../../../../src/core/admin.guard.js';
+import { CacheInvalidationInterceptor } from '../../../../src/core/cache-invalidation.interceptor.js';
+import { CachePolicyInterceptor } from '../../../../src/core/cache-policy.interceptor.js';
+import { HttpExceptionFilter } from '../../../../src/core/http-exception.filter.js';
+import { JwtGuard } from '../../../../src/core/jwt.guard.js';
+import { LoggingModule } from '../../../../src/core/logging.module.js';
+import { OriginGuard } from '../../../../src/core/origin.guard.js';
+import { OwnerContextGuard } from '../../../../src/core/owner-context.guard.js';
+import { SESSION_LOOKUP } from '../../../../src/core/session-lookup.js';
 import {
   createInMemoryOrganizationRepos,
   type InMemoryMembershipRepo,
   type InMemoryOrganizationRepo,
-} from './in-memory-organization-repos.js';
-import { createInMemoryRepo } from './in-memory-repo.js';
-import { InMemorySessionLookup } from './in-memory-session-lookup.js';
-import { AuthModule } from '../../../src/auth/auth.module.js';
-import { AccountEditLockout } from '../../../src/auth/entities/account-edit-lockout.entity.js';
-import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
-import { OrganizationMembership } from '../../../src/auth/entities/organization-membership.entity.js';
-import { Organization } from '../../../src/auth/entities/organization.entity.js';
-import { PasswordRecoveryRequest } from '../../../src/auth/entities/password-recovery-request.entity.js';
-import { PasswordResetToken } from '../../../src/auth/entities/password-reset-token.entity.js';
-import { RefreshToken } from '../../../src/auth/entities/refresh-token.entity.js';
-import { User } from '../../../src/auth/entities/user.entity.js';
-import { AdminGuard } from '../../../src/core/admin.guard.js';
-import { CacheInvalidationInterceptor } from '../../../src/core/cache-invalidation.interceptor.js';
-import { CachePolicyInterceptor } from '../../../src/core/cache-policy.interceptor.js';
-import { HttpExceptionFilter } from '../../../src/core/http-exception.filter.js';
-import { JwtGuard } from '../../../src/core/jwt.guard.js';
-import { LoggingModule } from '../../../src/core/logging.module.js';
-import { OriginGuard } from '../../../src/core/origin.guard.js';
-import { OwnerContextGuard } from '../../../src/core/owner-context.guard.js';
-import { SESSION_LOOKUP } from '../../../src/core/session-lookup.js';
+} from '../doubles/in-memory-organization-repos.js';
+import { createInMemoryRepo } from '../doubles/in-memory-repo.js';
+import { InMemorySessionLookup } from '../doubles/in-memory-session-lookup.js';
 
 export interface BuildAuthTestAppOptions {
   adminGuard?: boolean;
