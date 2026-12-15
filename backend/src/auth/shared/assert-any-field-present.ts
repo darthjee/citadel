@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { UserFieldChangesDto } from './dto/user-field-changes.dto.js';
+import { UserFieldChangesDto } from '../dto/user-field-changes.dto.js';
 
 /**
  * Rejects a user-update request when none of the updatable fields are

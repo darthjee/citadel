@@ -21,7 +21,7 @@ Every route returning a user serializes it with `AdminController`'s own serializ
 ```
 
 Never the password digest, tokens or `updatedAt`. `status` appears only here, never in the auth
-endpoints' shared `user` payload (`auth/auth-response.ts`).
+endpoints' shared `user` payload (`auth/session/auth-response.ts`).
 
 An `:id` that is not an integer answers `400` (`ParseIntPipe`); an unknown `:id` answers
 `404 User not found`.
@@ -133,5 +133,5 @@ All six routes are `@CachePolicy(CacheClass.Never)` (controller level), so they 
 | `auth/admin.service.ts` | Search, edit, approve, deny, recovery-link/email business logic |
 | `auth/dto/search-users.dto.ts` | `SearchUsersDto` validation (`q`, `status`) |
 | `auth/dto/admin-update-user.dto.ts` | `AdminUpdateUserDto` validation |
-| `auth/token.service.ts` | `revokeUserTokens` used by deny |
+| `auth/session/token.service.ts` | `revokeUserTokens` used by deny |
 | `core/error-codes.ts` | `USER_NOT_PENDING`, `CANNOT_DENY_SELF` |

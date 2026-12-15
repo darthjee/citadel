@@ -84,6 +84,9 @@ Every feature module (`src/<name>/`) follows the same shape:
 - `entities/` — TypeORM entities, table names prefixed with the module name (e.g. `auth_users`)
 - `events/` — `@OnEvent` handlers and event payload classes
 
+A module that has outgrown a flat root may group its source into area folders (e.g.
+`src/auth/<area>/`); see `docs/agents/architecture/backend/source-layout.md`.
+
 The module's Jest specs live in `tests/<name>/`, not inside the module folder.
 
 ## Inter-module communication (hybrid pattern)

@@ -3,10 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { AccountEditAbuseGuardService } from './account-edit-abuse-guard.service.js';
-import { assertAnyFieldPresent } from './assert-any-field-present.js';
 import { AuthService } from './auth.service.js';
 import { UpdateAccountDto } from './dto/update-account.dto.js';
 import { User } from './entities/user.entity.js';
+import { assertAnyFieldPresent } from './shared/assert-any-field-present.js';
 import { AccountSummary, UserUpdateService } from './user-update.service.js';
 import { LockedException } from '../core/locked.exception.js';
 

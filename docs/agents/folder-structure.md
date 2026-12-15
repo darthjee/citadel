@@ -31,7 +31,7 @@
 | `src/core/` | Core layer: JWT Guard, `@Public()` decorator, cache policy/invalidation, `LazyModuleLoader` wrapper |
 | `src/database/` | TypeORM `DataSource` config + `migrations/` (`<timestamp>-<module>-<action>.ts`) |
 | `src/health/` | `GET /health.json` controller |
-| `src/auth/` | Auth module — see `docs/agents/modules/auth.md` |
+| `src/auth/` | Auth module, grouped into area folders — see `docs/agents/modules/auth.md` and `docs/agents/architecture/backend/source-layout.md` |
 | `src/todo/` | Todo module — the owner-scoped (user-or-organization) example module, meant to be copied or removed — see `docs/agents/modules/todo.md` |
 | `src/mail/` | Mail module — always-on, no routes/entities; filesystem email templates live under `mail/templates/` — see `docs/agents/modules/mail.md` |
 | `src/pidgey/` | Pidgey module — registers the `pidgey` email method with the mail module; no routes/entities — see `docs/agents/modules/pidgey.md` |

@@ -47,6 +47,14 @@ backend/src/
 │   ├── auth.service.ts
 │   ├── organization.service.ts # organizations + memberships (only membership writer) — see docs/agents/modules/auth/organizations.md
 │   ├── organization.controller.ts # /orgs.json, /orgs/:orgId.json
+│   ├── session/               # session area — token issuing, cookies, session lookup
+│   │   ├── session.service.ts
+│   │   ├── session-status.service.ts
+│   │   ├── token.service.ts
+│   │   └── auth-response.ts
+│   ├── shared/                # standalone utilities with no owning feature
+│   │   ├── assert-any-field-present.ts
+│   │   └── dummy-digest.ts
 │   ├── dto/
 │   ├── entities/
 │   └── events/
@@ -67,6 +75,21 @@ backend/src/
     ├── dto/
     └── entities/
 ```
+
+## Area folders (auth)
+
+The auth module has outgrown a flat root, so its source is split into areas:
+
+- auth source files live in `backend/src/auth/<area>/`, with the same area names as
+  `backend/tests/auth/<area>/`;
+- the root keeps only the module, controller and service that span several areas, next to
+  `dto/`, `entities/` and `events/`;
+- a file used by several areas goes to the area that owns the concept; `shared/` is only for
+  standalone utilities with no owning feature;
+- other modules stay flat; area folders are for a module that has outgrown a flat root.
+
+The remaining auth files move into their areas in follow-up issues, so the tree above shows only
+the areas that exist today.
 
 Tests live outside this tree, in `backend/tests/`, mirroring `src/` (`tests/<module>/`) — see
 [Testing](testing.md).

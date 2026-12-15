@@ -25,7 +25,7 @@ import { TodoModule } from './todo/todo.module.js';
 
 // Default access-token lifetime (15 minutes, in milliseconds) used when
 // `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS` is unset — must match
-// `auth/auth-response.ts`'s default so the cookie's `maxAge` always
+// `auth/session/auth-response.ts`'s default so the cookie's `maxAge` always
 // tracks the signed JWT's actual expiry.
 //
 // Paired with the proxy: Tent's `PrivateCacheGcMiddleware` `maxAgeSeconds`
@@ -37,7 +37,7 @@ export const DEFAULT_ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000;
 /**
  * Builds `JwtModule`'s `signOptions` from `CITADEL_PLACEHOLDER_ACCESS_TOKEN_TTL_MS`
  * (milliseconds; same env var and default as the access-token cookie's
- * `maxAge` in `auth/auth-response.ts`). Exported standalone, separate
+ * `maxAge` in `auth/session/auth-response.ts`). Exported standalone, separate
  * from the `useFactory` inline below, so its millisecond-to-second
  * conversion is unit-testable without booting the full `AppModule` (which
  * would otherwise require a live database).

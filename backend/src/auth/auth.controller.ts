@@ -2,9 +2,9 @@ import { Body, Controller, Delete, HttpCode, HttpStatus, Patch, Post, Req, Res }
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { AccountService } from './account.service.js';
-import { respondWithSession } from './auth-response.js';
 import { AuthService } from './auth.service.js';
-import { SessionStatusService } from './session-status.service.js';
+import { respondWithSession } from './session/auth-response.js';
+import { SessionStatusService } from './session/session-status.service.js';
 import type { AccessTokenPayload } from '../core/access-token-payload.js';
 import { CacheClass } from '../core/cache-class.js';
 import { NoCacheInvalidation } from '../core/cache-invalidation.decorator.js';

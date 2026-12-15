@@ -1,6 +1,6 @@
 /**
  * The shape signed into the access token by `TokenService#issueTokens`
- * (`backend/src/auth/token.service.ts`) and verified by `JwtGuard`
+ * (`backend/src/auth/session/token.service.ts`) and verified by `JwtGuard`
  * (`backend/src/core/jwt.guard.ts`), which assigns it to `request.user`.
  * `sid` is the `session_uuid` of the refresh-token row the token was minted
  * with. `username`/`isAdmin` are informational for the frontend: the backend

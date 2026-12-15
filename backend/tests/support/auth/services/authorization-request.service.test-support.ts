@@ -5,7 +5,7 @@ import { AuthorizationRequestAbuseGuardService } from '../../../../src/auth/auth
 import { AuthorizationRequestService } from '../../../../src/auth/authorization-request.service.js';
 import { AuthorizationRequest } from '../../../../src/auth/entities/authorization-request.entity.js';
 import { User } from '../../../../src/auth/entities/user.entity.js';
-import { TokenService } from '../../../../src/auth/token.service.js';
+import { TokenService } from '../../../../src/auth/session/token.service.js';
 
 export type RepoMock<T extends object> = {
   findOneBy: jest.Mock;
