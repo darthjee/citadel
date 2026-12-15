@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
-import { User } from './entities/user.entity.js';
+import { User } from '../entities/user.entity.js';
 
 /** The `{username, email}` shape returned to the caller after an account update. */
 export interface AccountSummary {

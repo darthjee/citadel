@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { IsNull, Not, Repository } from 'typeorm';
 import { ErrorCodes } from '../core/error-codes.js';
+import { UserApprovalConfig } from './account/user-approval.config.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RecoverDto } from './dto/recover.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -11,10 +12,9 @@ import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { RefreshToken, RevokedReason } from './entities/refresh-token.entity.js';
 import { User, UserStatus } from './entities/user.entity.js';
 import { UserRegisteredEvent } from './events/user-registered.event.js';
-import { PasswordResetService } from './password-reset.service.js';
+import { PasswordResetService } from './password-recovery/password-reset.service.js';
 import { TokenService, type AuthResult } from './session/token.service.js';
 import { compareOrDummy } from './shared/dummy-digest.js';
-import { UserApprovalConfig } from './user-approval.config.js';
 
 export type { AuthResult };
 

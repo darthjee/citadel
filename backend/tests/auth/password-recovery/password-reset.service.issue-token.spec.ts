@@ -1,4 +1,4 @@
-import { PasswordResetService } from '../../../src/auth/password-reset.service.js';
+import { PasswordResetService } from '../../../src/auth/password-recovery/password-reset.service.js';
 import { userRow } from '../../support/auth/fixtures/auth-fixtures.js';
 import { buildPasswordResetService, PasswordResetServiceHarness } from '../../support/auth/services/password-reset-service.js';
 

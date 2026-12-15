@@ -10,7 +10,7 @@ import { AuthorizationRequest } from './entities/authorization-request.entity.js
 import { PasswordRecoveryRequest } from './entities/password-recovery-request.entity.js';
 import { PasswordResetToken } from './entities/password-reset-token.entity.js';
 import { RefreshToken } from './entities/refresh-token.entity.js';
-import { DEFAULT_PASSWORD_RECOVERY_WINDOW_MS } from './password-recovery-abuse-guard.service.js';
+import { DEFAULT_PASSWORD_RECOVERY_WINDOW_MS } from './password-recovery/password-recovery-abuse-guard.service.js';
 import { LoggerService } from '../core/logger.service.js';
 import { getNumberConfig } from '../core/numeric-config.js';
 
