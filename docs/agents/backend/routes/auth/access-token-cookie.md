@@ -4,7 +4,7 @@ Part of [Auth routes](../auth.md).
 
 The winning `POST /auth/authorization-requests/:uuid/poll.json` response sets this cookie the
 same way login/register/refresh do — both paths go through the shared `respondWithSession`
-helper (`auth/auth-response.ts`), so the two response bodies/cookies cannot drift apart. It is
+helper (`auth/session/auth-response.ts`), so the two response bodies/cookies cannot drift apart. It is
 set with:
 
 - `httpOnly: true` — not accessible via JavaScript

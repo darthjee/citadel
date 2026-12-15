@@ -9,7 +9,7 @@ The proxy's [per-caller cache](./per-caller-cache.md) keys entries on that cooki
 ## Layers
 
 1. **`SameSite=Strict` cookie**: `access_token` is `httpOnly` + `Secure` + `SameSite=Strict`
-   (`backend/src/auth/auth-response.ts`, locked in by the login e2e spec). Browsers never send it
+   (`backend/src/auth/session/auth-response.ts`, locked in by the login e2e spec). Browsers never send it
    on a cross-site request, so a forged request from another site arrives unauthenticated.
 2. **Credentialed CORS allowlist**: CORS is off (same-origin only) unless
    `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS` or, as a fallback, `FRONTEND_BASE_URL` is set

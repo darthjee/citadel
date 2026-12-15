@@ -31,7 +31,7 @@ device-authorization routes; both controllers are thin delegation layers.
 | --- | --- |
 | `auth/auth.controller.ts` | Route definitions, cookie/header setup |
 | `auth/auth.service.ts` | Business logic (login, register, refresh, logout, reset delegation) |
-| `auth/session-status.service.ts` | `status.json` answer |
+| `auth/session/session-status.service.ts` | `status.json` answer |
 | `auth/password-reset.service.ts` | Recover / reset-password business logic |
 | `auth/password-recovery-abuse-guard.service.ts` | `recover.json` per-IP/per-email throttle |
 | `auth/entities/password-recovery-request.entity.ts` | `PasswordRecoveryRequest` entity (`auth_password_recovery_requests`) |
@@ -39,7 +39,7 @@ device-authorization routes; both controllers are thin delegation layers.
 | `auth/account-edit-abuse-guard.service.ts` | Account-edit cool-off lockout |
 | `auth/entities/account-edit-lockout.entity.ts` | `AccountEditLockout` entity (`auth_account_edit_lockouts`) |
 | `auth/user-update.service.ts` | Applies, hashes and persists user field changes (shared with the admin user edit) |
-| `auth/assert-any-field-present.ts` | "At least one field" check |
+| `auth/shared/assert-any-field-present.ts` | "At least one field" check |
 | `auth/user-approval.config.ts` | `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` → registration status |
 | `auth/dto/login.dto.ts` | `LoginDto` validation |
 | `auth/dto/register.dto.ts` | `RegisterDto` validation |

@@ -48,6 +48,9 @@ Every feature module (`src/<name>/`) follows the same shape:
 - `entities/` — TypeORM entities, table names prefixed with the module name (e.g. `auth_users`)
 - `events/` — `@OnEvent` handlers and event payload classes
 
+A module that has outgrown a flat root may group its source into area folders; see
+[Source layout](backend/source-layout.md#area-folders-auth).
+
 The module's Jest unit (`*.spec.ts`) and e2e (`*.e2e-spec.ts`) specs live in `tests/<name>/`,
 not inside the module folder.
 
