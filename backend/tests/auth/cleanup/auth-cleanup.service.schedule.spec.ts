@@ -1,6 +1,6 @@
 import { CronExpression } from '@nestjs/schedule';
 import { CronJob } from 'cron';
-import { AUTH_CLEANUP_JOB_NAME } from '../../../src/auth/auth-cleanup.service.js';
+import { AUTH_CLEANUP_JOB_NAME } from '../../../src/auth/cleanup/auth-cleanup.service.js';
 import { useAuthCleanupHarness } from '../../support/auth/services/auth-cleanup.js';
 
 describe('AuthCleanupService', () => {

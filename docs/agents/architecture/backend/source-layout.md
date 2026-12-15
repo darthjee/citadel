@@ -52,6 +52,11 @@ backend/src/
 │   │   ├── account-edit-abuse-guard.service.ts
 │   │   ├── user-update.service.ts
 │   │   └── user-approval.config.ts
+│   ├── admin/                 # admin area — admin user tools (search, edit, approve, deny, recovery)
+│   │   ├── admin.controller.ts
+│   │   └── admin.service.ts
+│   ├── cleanup/               # cleanup area — scheduled cleanup of stale auth rows
+│   │   └── auth-cleanup.service.ts
 │   ├── password-recovery/     # password-recovery area — recover/reset flow and its throttle
 │   │   ├── password-reset.service.ts
 │   │   └── password-recovery-abuse-guard.service.ts

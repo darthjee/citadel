@@ -5,14 +5,14 @@ import { AccountEditAbuseGuardService } from './account/account-edit-abuse-guard
 import { AccountService } from './account/account.service.js';
 import { UserApprovalConfig } from './account/user-approval.config.js';
 import { UserUpdateService } from './account/user-update.service.js';
-import { AdminController } from './admin.controller.js';
-import { AdminService } from './admin.service.js';
-import { AuthCleanupService } from './auth-cleanup.service.js';
+import { AdminController } from './admin/admin.controller.js';
+import { AdminService } from './admin/admin.service.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { AuthorizationRequestAbuseGuardService } from './authorization-request-abuse-guard.service.js';
 import { AuthorizationRequestController } from './authorization-request.controller.js';
 import { AuthorizationRequestService } from './authorization-request.service.js';
+import { AuthCleanupService } from './cleanup/auth-cleanup.service.js';
 import { MailModule } from '../mail/mail.module.js';
 import { AccountEditLockout } from './entities/account-edit-lockout.entity.js';
 import { AuthorizationRequest } from './entities/authorization-request.entity.js';

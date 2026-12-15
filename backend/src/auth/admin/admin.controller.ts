@@ -1,14 +1,14 @@
 import { Body, Controller, HttpCode, HttpStatus, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { AdminService } from './admin.service.js';
-import { AdminUpdateUserDto } from './dto/admin-update-user.dto.js';
-import { SearchUsersDto } from './dto/search-users.dto.js';
-import { User } from './entities/user.entity.js';
-import type { AccessTokenPayload } from '../core/access-token-payload.js';
-import { AdminOnly } from '../core/admin-only.decorator.js';
-import { CacheClass } from '../core/cache-class.js';
-import { NoCacheInvalidation } from '../core/cache-invalidation.decorator.js';
-import { CachePolicy } from '../core/cache-policy.decorator.js';
-import { CurrentUser } from '../core/current-user.decorator.js';
+import type { AccessTokenPayload } from '../../core/access-token-payload.js';
+import { AdminOnly } from '../../core/admin-only.decorator.js';
+import { CacheClass } from '../../core/cache-class.js';
+import { NoCacheInvalidation } from '../../core/cache-invalidation.decorator.js';
+import { CachePolicy } from '../../core/cache-policy.decorator.js';
+import { CurrentUser } from '../../core/current-user.decorator.js';
+import { AdminUpdateUserDto } from '../dto/admin-update-user.dto.js';
+import { SearchUsersDto } from '../dto/search-users.dto.js';
+import { User } from '../entities/user.entity.js';
 
 /**
  * Admin-only routes for #41's user-lookup/password-recovery tool — thin,

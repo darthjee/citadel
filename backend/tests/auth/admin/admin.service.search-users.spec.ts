@@ -1,5 +1,5 @@
 import { ILike } from 'typeorm';
-import { AdminService } from '../../../src/auth/admin.service.js';
+import { AdminService } from '../../../src/auth/admin/admin.service.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
 import { AdminServiceHarness, buildAdminService } from '../../support/auth/services/admin-service.js';
 
