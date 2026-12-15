@@ -68,7 +68,7 @@ Related pages, not duplicated here:
 
 | Env var | Default | Read by |
 |---|---|---|
-| `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` | off | `UserApprovalConfig` (`backend/src/auth/user-approval.config.ts`), once at boot |
+| `CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED` | off | `UserApprovalConfig` (`backend/src/auth/account/user-approval.config.ts`), once at boot |
 
 - Exactly `true` turns it on; anything else (unset, empty, `TRUE`, `1`, …) leaves it off.
 - It decides **only** the initial status of a new self-registration

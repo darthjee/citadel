@@ -47,6 +47,14 @@ backend/src/
 │   ├── auth.service.ts
 │   ├── organization.service.ts # organizations + memberships (only membership writer) — see docs/agents/modules/auth/organizations.md
 │   ├── organization.controller.ts # /orgs.json, /orgs/:orgId.json
+│   ├── account/               # account area — account edits, edit lockout, registration approval
+│   │   ├── account.service.ts
+│   │   ├── account-edit-abuse-guard.service.ts
+│   │   ├── user-update.service.ts
+│   │   └── user-approval.config.ts
+│   ├── password-recovery/     # password-recovery area — recover/reset flow and its throttle
+│   │   ├── password-reset.service.ts
+│   │   └── password-recovery-abuse-guard.service.ts
 │   ├── session/               # session area — token issuing, cookies, session lookup
 │   │   ├── session.service.ts
 │   │   ├── session-status.service.ts
