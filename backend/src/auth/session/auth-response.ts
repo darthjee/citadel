@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
-import { User } from './entities/user.entity.js';
+import { User } from '../entities/user.entity.js';
 import type { AuthResult } from './token.service.js';
 
 const ACCESS_TOKEN_COOKIE = 'access_token';

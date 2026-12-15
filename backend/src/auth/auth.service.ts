@@ -8,12 +8,12 @@ import { LoginDto } from './dto/login.dto.js';
 import { RecoverDto } from './dto/recover.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
-import { compareOrDummy } from './dummy-digest.js';
+import { compareOrDummy } from './shared/dummy-digest.js';
 import { RefreshToken, RevokedReason } from './entities/refresh-token.entity.js';
 import { User, UserStatus } from './entities/user.entity.js';
 import { UserRegisteredEvent } from './events/user-registered.event.js';
 import { PasswordResetService } from './password-reset.service.js';
-import { TokenService, type AuthResult } from './token.service.js';
+import { TokenService, type AuthResult } from './session/token.service.js';
 import { UserApprovalConfig } from './user-approval.config.js';
 
 export type { AuthResult };
