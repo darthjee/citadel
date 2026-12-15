@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import { AdminService, USER_NOT_PENDING_MESSAGE } from '../../../src/auth/admin.service.js';
+import { AdminService, USER_NOT_PENDING_MESSAGE } from '../../../src/auth/admin/admin.service.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
 import { ErrorCodes } from '../../../src/core/error-codes.js';
 import { expectHttpError } from '../../support/auth/expectations/expectations.js';

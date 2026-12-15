@@ -1,5 +1,5 @@
 import { UserUpdateService } from '../../../../src/auth/account/user-update.service.js';
-import { AdminService } from '../../../../src/auth/admin.service.js';
+import { AdminService } from '../../../../src/auth/admin/admin.service.js';
 import { AuthService } from '../../../../src/auth/auth.service.js';
 import { User } from '../../../../src/auth/entities/user.entity.js';
 import { PasswordResetService } from '../../../../src/auth/password-recovery/password-reset.service.js';

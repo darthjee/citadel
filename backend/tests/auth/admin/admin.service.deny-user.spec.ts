@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import { AdminService, CANNOT_DENY_SELF_MESSAGE } from '../../../src/auth/admin.service.js';
+import { AdminService, CANNOT_DENY_SELF_MESSAGE } from '../../../src/auth/admin/admin.service.js';
 import { RevokedReason } from '../../../src/auth/entities/refresh-token.entity.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
 import { ErrorCodes } from '../../../src/core/error-codes.js';

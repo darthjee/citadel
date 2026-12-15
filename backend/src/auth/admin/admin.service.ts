@@ -1,16 +1,16 @@
 import { Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
-import { UserUpdateService } from './account/user-update.service.js';
-import { AuthService } from './auth.service.js';
-import { AdminUpdateUserDto } from './dto/admin-update-user.dto.js';
-import { RevokedReason } from './entities/refresh-token.entity.js';
-import { User, UserStatus } from './entities/user.entity.js';
-import { PasswordResetService } from './password-recovery/password-reset.service.js';
-import { TokenService } from './session/token.service.js';
-import { assertAnyFieldPresent } from './shared/assert-any-field-present.js';
-import { ErrorCodes } from '../core/error-codes.js';
-import { MailService } from '../mail/mail.service.js';
+import { ErrorCodes } from '../../core/error-codes.js';
+import { MailService } from '../../mail/mail.service.js';
+import { UserUpdateService } from '../account/user-update.service.js';
+import { AuthService } from '../auth.service.js';
+import { AdminUpdateUserDto } from '../dto/admin-update-user.dto.js';
+import { RevokedReason } from '../entities/refresh-token.entity.js';
+import { User, UserStatus } from '../entities/user.entity.js';
+import { PasswordResetService } from '../password-recovery/password-reset.service.js';
+import { TokenService } from '../session/token.service.js';
+import { assertAnyFieldPresent } from '../shared/assert-any-field-present.js';
 
 // Message of the `422 USER_NOT_PENDING` answered when approving a user who is not `pending`.
 export const USER_NOT_PENDING_MESSAGE = 'Only pending users can be approved';

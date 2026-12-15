@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import type { DataSource, Repository } from 'typeorm';
-import { AuthCleanupService } from '../../../../src/auth/auth-cleanup.service.js';
+import { AuthCleanupService } from '../../../../src/auth/cleanup/auth-cleanup.service.js';
 import { AccountEditLockout } from '../../../../src/auth/entities/account-edit-lockout.entity.js';
 import { AuthorizationRequest, AuthorizationRequestStatus } from '../../../../src/auth/entities/authorization-request.entity.js';
 import { PasswordRecoveryRequest } from '../../../../src/auth/entities/password-recovery-request.entity.js';

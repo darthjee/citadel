@@ -4,15 +4,15 @@ import { CronExpression, SchedulerRegistry } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CronJob } from 'cron';
 import { ObjectLiteral, Repository } from 'typeorm';
-import { DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS } from './authorization-request-abuse-guard.service.js';
-import { AccountEditLockout } from './entities/account-edit-lockout.entity.js';
-import { AuthorizationRequest } from './entities/authorization-request.entity.js';
-import { PasswordRecoveryRequest } from './entities/password-recovery-request.entity.js';
-import { PasswordResetToken } from './entities/password-reset-token.entity.js';
-import { RefreshToken } from './entities/refresh-token.entity.js';
-import { DEFAULT_PASSWORD_RECOVERY_WINDOW_MS } from './password-recovery/password-recovery-abuse-guard.service.js';
-import { LoggerService } from '../core/logger.service.js';
-import { getNumberConfig } from '../core/numeric-config.js';
+import { LoggerService } from '../../core/logger.service.js';
+import { getNumberConfig } from '../../core/numeric-config.js';
+import { DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS } from '../authorization-request-abuse-guard.service.js';
+import { AccountEditLockout } from '../entities/account-edit-lockout.entity.js';
+import { AuthorizationRequest } from '../entities/authorization-request.entity.js';
+import { PasswordRecoveryRequest } from '../entities/password-recovery-request.entity.js';
+import { PasswordResetToken } from '../entities/password-reset-token.entity.js';
+import { RefreshToken } from '../entities/refresh-token.entity.js';
+import { DEFAULT_PASSWORD_RECOVERY_WINDOW_MS } from '../password-recovery/password-recovery-abuse-guard.service.js';
 
 // Default `auth_password_recovery_requests` retention (7 days, in milliseconds) used when
 // `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_REQUEST_RETENTION_MS` is unset.
