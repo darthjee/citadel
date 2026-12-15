@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
+import { UserUpdateService } from './account/user-update.service.js';
 import { AuthService } from './auth.service.js';
 import { AdminUpdateUserDto } from './dto/admin-update-user.dto.js';
 import { RevokedReason } from './entities/refresh-token.entity.js';
 import { User, UserStatus } from './entities/user.entity.js';
-import { PasswordResetService } from './password-reset.service.js';
+import { PasswordResetService } from './password-recovery/password-reset.service.js';
 import { TokenService } from './session/token.service.js';
 import { assertAnyFieldPresent } from './shared/assert-any-field-present.js';
-import { UserUpdateService } from './user-update.service.js';
 import { ErrorCodes } from '../core/error-codes.js';
 import { MailService } from '../mail/mail.service.js';
 

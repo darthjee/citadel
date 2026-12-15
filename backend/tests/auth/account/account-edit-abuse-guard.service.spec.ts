@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { QueryFailedError } from 'typeorm';
-import { AccountEditAbuseGuardService } from '../../../src/auth/account-edit-abuse-guard.service.js';
+import { AccountEditAbuseGuardService } from '../../../src/auth/account/account-edit-abuse-guard.service.js';
 import { AccountEditLockout } from '../../../src/auth/entities/account-edit-lockout.entity.js';
 
 type RepoMock = {

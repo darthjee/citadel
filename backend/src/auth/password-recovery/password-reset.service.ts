@@ -5,14 +5,14 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
-import { RecoverDto } from './dto/recover.dto.js';
-import { ResetPasswordDto } from './dto/reset-password.dto.js';
-import { PasswordResetToken } from './entities/password-reset-token.entity.js';
-import { User, UserStatus } from './entities/user.entity.js';
-import { PasswordRecoveryRequestedEvent } from './events/password-recovery-requested.event.js';
 import { PasswordRecoveryAbuseGuardService } from './password-recovery-abuse-guard.service.js';
-import { LoggerService } from '../core/logger.service.js';
-import { hashToken } from '../core/token-hash.js';
+import { LoggerService } from '../../core/logger.service.js';
+import { hashToken } from '../../core/token-hash.js';
+import { RecoverDto } from '../dto/recover.dto.js';
+import { ResetPasswordDto } from '../dto/reset-password.dto.js';
+import { PasswordResetToken } from '../entities/password-reset-token.entity.js';
+import { User, UserStatus } from '../entities/user.entity.js';
+import { PasswordRecoveryRequestedEvent } from '../events/password-recovery-requested.event.js';
 
 // Default password-reset-token lifetime (30 minutes, in milliseconds) used
 // when `CITADEL_PLACEHOLDER_PASSWORD_RESET_TOKEN_TTL_MS` is unset.

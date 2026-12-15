@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
+import { UserApprovalConfig } from '../../../src/auth/account/user-approval.config.js';
 import { AuthService } from '../../../src/auth/auth.service.js';
 import { UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { UserApprovalConfig } from '../../../src/auth/user-approval.config.js';
 import { ErrorCodes } from '../../../src/core/error-codes.js';
 import { expectHttpError } from '../../support/auth/expectations/expectations.js';
 import { registrationBody } from '../../support/auth/fixtures/auth-fixtures.js';

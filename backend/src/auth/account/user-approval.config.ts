@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { UserStatus } from './entities/user.entity.js';
+import { UserStatus } from '../entities/user.entity.js';
 
 // Env var deciding whether a new self-registration starts `pending` (exactly `'true'`) or `approved`.
 const APPROVAL_REQUIRED_VAR = 'CITADEL_PLACEHOLDER_USER_APPROVAL_REQUIRED';

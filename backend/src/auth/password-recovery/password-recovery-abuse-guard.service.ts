@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThan, Repository } from 'typeorm';
-import { getNumberConfig } from '../core/numeric-config.js';
-import { hashToken } from '../core/token-hash.js';
-import { PasswordRecoveryRequest } from './entities/password-recovery-request.entity.js';
+import { getNumberConfig } from '../../core/numeric-config.js';
+import { hashToken } from '../../core/token-hash.js';
+import { PasswordRecoveryRequest } from '../entities/password-recovery-request.entity.js';
 
 // Default per-IP/per-email `recover` rate limit (request count) used when
 // `CITADEL_PLACEHOLDER_PASSWORD_RECOVERY_LIMIT` is unset.

@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AccountEditAbuseGuardService } from './account-edit-abuse-guard.service.js';
-import { AccountService } from './account.service.js';
+import { AccountEditAbuseGuardService } from './account/account-edit-abuse-guard.service.js';
+import { AccountService } from './account/account.service.js';
+import { UserApprovalConfig } from './account/user-approval.config.js';
+import { UserUpdateService } from './account/user-update.service.js';
 import { AdminController } from './admin.controller.js';
 import { AdminService } from './admin.service.js';
 import { AuthCleanupService } from './auth-cleanup.service.js';
@@ -23,13 +25,11 @@ import { User } from './entities/user.entity.js';
 import { PasswordRecoveryRequestedListener } from './events/password-recovery-requested.listener.js';
 import { OrganizationController } from './organization.controller.js';
 import { OrganizationService } from './organization.service.js';
-import { PasswordRecoveryAbuseGuardService } from './password-recovery-abuse-guard.service.js';
-import { PasswordResetService } from './password-reset.service.js';
+import { PasswordRecoveryAbuseGuardService } from './password-recovery/password-recovery-abuse-guard.service.js';
+import { PasswordResetService } from './password-recovery/password-reset.service.js';
 import { SessionStatusService } from './session/session-status.service.js';
 import { SessionService } from './session/session.service.js';
 import { TokenService } from './session/token.service.js';
-import { UserApprovalConfig } from './user-approval.config.js';
-import { UserUpdateService } from './user-update.service.js';
 import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../core/organization-membership-lookup.js';
 import { SESSION_LOOKUP } from '../core/session-lookup.js';
 

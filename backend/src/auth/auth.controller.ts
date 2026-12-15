@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, HttpCode, HttpStatus, Patch, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
-import { AccountService } from './account.service.js';
+import { AccountService } from './account/account.service.js';
 import { AuthService } from './auth.service.js';
 import { respondWithSession } from './session/auth-response.js';
 import { SessionStatusService } from './session/session-status.service.js';
