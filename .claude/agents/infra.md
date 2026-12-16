@@ -9,7 +9,8 @@ a web application (frontend + backend) template.
 
 ## Your scope
 
-- `docker-compose.yml` — full stack service definitions
+- `docker-compose.yml` — full stack service definitions (publishes no host port)
+- `docker-compose.ports.yml` — host port mappings for development
 - `dockerfiles/` — all service images (backend, frontend, production, CI variants)
 - `.circleci/config.yml` — CI/CD pipeline
 - `scripts/` — deployment and release scripts
@@ -27,14 +28,18 @@ through `docker-compose run` or the relevant image.
 
 ## Services (docker-compose.yml)
 
-| Service | Image | Port | Purpose |
+Host ports below are published on `127.0.0.1` only when `docker-compose.ports.yml` is added
+(`make dev-up`/`dev`/`setup`); tests use `docker-compose.yml` alone. See
+`docs/agents/architecture/infra.md` ("Compose files and host ports").
+
+| Service | Image | Host port | Purpose |
 |---------|-------|------|---------|
 | `citadel_placeholder_app` | `darthjee/citadel_placeholder` | 3030 | Backend dev server |
 | `citadel_placeholder_tests` | `darthjee/citadel_placeholder` | — | Backend test runner |
 | `citadel_placeholder_fe` | built from `dockerfiles/vite_citadel_placeholder/` | 3010 | Vite dev server / build |
 | `citadel_placeholder_proxy` | `darthjee/tent:0.10.1` | 3000 | Reverse proxy (single entry point) |
 | `proxy_lint` | `darthjee/tent-test:0.10.4` | — | PSR-12 PHPCS check for `proxy/` (ruleset: root `phpcs.xml`) |
-| `citadel_placeholder_mysql` | `mysql:9.3.0` | configurable | Database |
+| `citadel_placeholder_mysql` | `mysql:9.3.0` | `CITADEL_PLACEHOLDER_MYSQL_HOST_PORT` (3306) | Database |
 | `citadel_placeholder_navi` | `darthjee/navi-hey:1.5.1` | 3100 | Cache warmer (local) |
 | `citadel_placeholder_phpmyadmin` | `phpmyadmin/phpmyadmin` | 3050 | DB admin UI |
 

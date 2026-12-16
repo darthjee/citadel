@@ -183,6 +183,51 @@ rm frontend -rf; cp backend/* ./ -r; rm backend -rf
 rm backend -rf; cp frontend/* ./ -r; rm frontend -rf
 ```
 
+## Compose files and host ports
+
+The local stack is split in two Compose files:
+
+| File | Content |
+|------|---------|
+| `docker-compose.yml` | All service definitions. It publishes no host port: containers reach each other over the Compose network |
+| `docker-compose.ports.yml` | Only the host port mappings, all bound to `127.0.0.1` (not reachable from the LAN) |
+
+| Service | Host port |
+|---------|-----------|
+| `citadel_placeholder_proxy` | 3000 |
+| `citadel_placeholder_fe` | 3010 |
+| `citadel_placeholder_app` / `citadel_placeholder_prod_app` | 3030 |
+| `citadel_placeholder_phpmyadmin` | 3050 |
+| `citadel_placeholder_navi` | 3100 |
+| `citadel_placeholder_mysql` | `CITADEL_PLACEHOLDER_MYSQL_HOST_PORT` (default 3306) |
+
+`CITADEL_PLACEHOLDER_MYSQL_HOST_PORT` only sets the port published on the host.
+`CITADEL_PLACEHOLDER_MYSQL_PORT` is the port the backend connects to.
+
+Which files to use:
+
+- **Tests and checks** use `docker-compose.yml` alone (plain `docker-compose run`, `make tests`),
+  so they run whatever is already listening on the host. `citadel_placeholder_tests` does not start
+  the dev database.
+- **Development** uses both files. `make dev-up`, `make dev` and `make setup` already pass them;
+  by hand:
+
+  ```bash
+  docker-compose -f docker-compose.yml -f docker-compose.ports.yml up citadel_placeholder_proxy
+  ```
+
+A plain `docker-compose up` therefore exposes nothing on the host.
+
+Do not mix the two on development services: running a command that depends on the dev database
+(such as one on `citadel_placeholder_app`) with the base file alone, while the database is up with
+the ports file, makes Compose **recreate** it, restarting it and dropping its published port.
+
+`docker-compose.ports.yml` must not be renamed to `docker-compose.override.yml`: Compose loads that
+name automatically, which would publish the ports on every run.
+
+`.claude/scripts/check_infra.sh` validates the base file alone and both files combined, and fails if
+the base file publishes a port.
+
 ## Integration test database
 
 Backend unit/e2e specs (`*.spec.ts`, `*.e2e-spec.ts`; `yarn test`/`yarn coverage`,
@@ -193,7 +238,7 @@ Backend unit/e2e specs (`*.spec.ts`, `*.e2e-spec.ts`; `yarn test`/`yarn coverage
   `MYSQL_DATABASE=citadel_placeholder_test`, user/password `citadel_placeholder`). Its data dir
   `/var/lib/mysql` is on `tmpfs`, with no volume, no host port and no `env_file`, so each start is
   empty and dev `.env` values cannot leak in. `citadel_placeholder_tests` links it as `mysql_test`
-  (alongside the dev `mysql` link), `depends_on` it, and sets the
+  (its only database link: the dev `mysql` is not linked), `depends_on` it, and sets the
   `CITADEL_PLACEHOLDER_TEST_MYSQL_*` vars in its own `environment:` so an existing `.env` without
   them still works:
 

@@ -66,6 +66,12 @@ make setup
 
 Backend runs on port `3030`, frontend dev server on `3010`, full stack proxy on `3000`.
 
+`docker-compose.yml` publishes no host port, so tests (`make tests`, `docker-compose run`) never
+collide with other projects. `make dev-up`, `make dev` and `make setup` add
+`docker-compose.ports.yml`, which publishes them on `127.0.0.1`; pass both files for any other
+development command (see
+[Compose files and host ports](docs/agents/architecture/infra.md#compose-files-and-host-ports)).
+
 **Always run project commands through `docker-compose`.** Never install packages or invoke
 tooling (`yarn`, `npm`, `php`, etc.) directly on the host machine. The only exception is when the
 user explicitly allows running a specific command on the host — either in their message in the

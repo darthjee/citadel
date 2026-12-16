@@ -43,8 +43,9 @@ docker-compose run --rm citadel_placeholder_tests yarn coverage       # Jest wit
 docker-compose run --rm citadel_placeholder_tests yarn lint           # ESLint check (CI: backend_checks)
 docker-compose run --rm citadel_placeholder_tests yarn lint_fix       # ESLint auto-fix
 docker-compose run --rm citadel_placeholder_tests yarn build          # nest build (tsc, via tsconfig.build.json)
-docker-compose run --rm citadel_placeholder_app yarn migration:run    # apply TypeORM migrations
-docker-compose run --rm citadel_placeholder_app yarn migration:revert # revert the last migration
+# Migrations use the dev database: pass both Compose files, or Compose recreates a running one
+docker-compose -f docker-compose.yml -f docker-compose.ports.yml run --rm citadel_placeholder_app yarn migration:run    # apply TypeORM migrations
+docker-compose -f docker-compose.yml -f docker-compose.ports.yml run --rm citadel_placeholder_app yarn migration:revert # revert the last migration
 ```
 
 To open an interactive shell inside the backend container:

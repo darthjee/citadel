@@ -62,7 +62,8 @@ citadel/
 ├── docker_volumes/       # Bind-mounted volumes (static assets, proxy cache)
 ├── navi/                 # Navi cache-warmer configuration
 ├── docs/                 # Project documentation
-└── docker-compose.yml    # Full stack service definitions
+├── docker-compose.yml    # Full stack service definitions (no host ports)
+└── docker-compose.ports.yml  # Host port mappings for development
 ```
 
 ## Starting a New Project from This Template
@@ -113,6 +114,11 @@ The application will be available at:
 - **Full stack (proxy):** <http://localhost:3000>
 - **Backend API:** <http://localhost:3030>
 - **Frontend dev server:** <http://localhost:3010>
+
+Host ports are published only by the development targets (`make dev-up`, `make dev`, `make setup`),
+which add `docker-compose.ports.yml`, and only on `127.0.0.1`. A plain `docker-compose up` exposes
+nothing. Tests use `docker-compose.yml` alone, so they never collide with ports already in use. See
+[Compose files and host ports](docs/agents/architecture/infra.md#compose-files-and-host-ports).
 
 ### Development Shells
 
