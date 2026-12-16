@@ -101,6 +101,14 @@ Side effects (both variants):
 - Refresh tokens are random values stored as SHA-256 hashes and do not depend on the key, so
   they are unaffected.
 
+### Local-only: dev database host port
+
+Read by Docker Compose, never by the application, and not needed in production.
+
+| Variable | Purpose | Source |
+|---|---|---|
+| `CITADEL_PLACEHOLDER_MYSQL_HOST_PORT` | Host port (on `127.0.0.1`) published for the dev database. Defaults to `3306`. Independent of `CITADEL_PLACEHOLDER_MYSQL_PORT`, the port the backend connects to. See [Compose files and host ports](architecture/infra.md#compose-files-and-host-ports). | `docker-compose.ports.yml` |
+
 ## 2. Proxy (production)
 
 The production Tent proxy needs **no environment variables** — its config comes entirely from

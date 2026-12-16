@@ -81,8 +81,11 @@ Environment Variables), the same convention used for `$CITADEL_PLACEHOLDER_PRODU
 ## Local testing (Docker Compose)
 
 ```bash
-docker-compose up citadel_placeholder_navi
+docker-compose -f docker-compose.yml -f docker-compose.ports.yml up citadel_placeholder_navi
 ```
+
+The second file publishes the web UI port — see
+[Compose files and host ports](architecture/infra.md#compose-files-and-host-ports).
 
 The Navi web UI will be available at <http://localhost:3100> while the container is running.
 `CITADEL_PLACEHOLDER_PRODUCTION_URL` defaults to `http://localhost:3000` in `.env.dev.sample`.

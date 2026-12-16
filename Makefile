@@ -8,6 +8,9 @@ PUSH_IMAGE=$(DOCKER_ID_USER)/$(PROJECT)
 DOCKER_FILE=dockerfiles/$(PROJECT)/Dockerfile
 DOCKER_FILE_FE=dockerfiles/vite_$(PROJECT)/Dockerfile
 
+# Development targets publish host ports; tests use docker-compose.yml alone and publish none.
+COMPOSE_DEV=docker-compose -f docker-compose.yml -f docker-compose.ports.yml
+
 # ── Base images ────────────────────────────────────────────────────────────────
 
 build-base:
@@ -56,13 +59,13 @@ push-fe:
 # ── Development ───────────────────────────────────────────────────────────────
 
 setup: .env
-	docker-compose run --rm $(PROJECT)_app yarn migration:run
+	$(COMPOSE_DEV) run --rm $(PROJECT)_app yarn migration:run
 
 dev:
-	docker-compose run $(PROJECT)_app /bin/bash
+	$(COMPOSE_DEV) run $(PROJECT)_app /bin/bash
 
 dev-up:
-	docker-compose up $(PROJECT)_proxy $(PROJECT)_app $(PROJECT)_fe
+	$(COMPOSE_DEV) up $(PROJECT)_proxy $(PROJECT)_app $(PROJECT)_fe
 
 tests:
 	docker-compose run $(PROJECT)_tests /bin/bash

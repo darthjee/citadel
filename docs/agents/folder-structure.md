@@ -17,7 +17,8 @@
 | `.github/` | Commit/PR templates + `copilot-instructions.md` |
 | `navi/` | Navi cache-warmer config |
 | `Makefile` | Dev command interface |
-| `docker-compose.yml` | Full stack service definitions (includes a `circleci` service running the CircleCI CLI to validate `.circleci/config.yml`) |
+| `docker-compose.yml` | Full stack service definitions (includes a `circleci` service running the CircleCI CLI to validate `.circleci/config.yml`); publishes no host port |
+| `docker-compose.ports.yml` | Host port mappings for development, on `127.0.0.1` — see [Compose files and host ports](architecture/infra.md#compose-files-and-host-ports) |
 | `version` | Base-image version registry |
 | `.env.dev.sample`, `.env`, `.env.prod` | Environment variable files |
 | `.codacy.yml`, `.gitguardian.yaml`, `.trivyignore` | Static analysis / secret-scanning / vulnerability-scan config |
