@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { IS_ADMIN_ONLY_KEY } from './admin-only.decorator.js';
-import { readBooleanMetadata } from './shared/boolean-metadata.js';
+import { readBooleanMetadata } from '../shared/boolean-metadata.js';
 
 /**
  * Global guard enforcing `@AdminOnly()`-annotated routes, independent of
