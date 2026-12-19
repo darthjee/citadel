@@ -5,7 +5,7 @@ import {
   READ_METHODS,
   routesOf,
   type RouteEntry,
-} from './support/route-discovery.js';
+} from '../support/core/discovery/route-discovery.js';
 import { MinOrgRole } from '../../src/core/min-org-role.decorator.js';
 import { OrgRole } from '../../src/core/org-role.js';
 import { OwnerScopedController } from '../../src/core/owner-scoped.decorator.js';

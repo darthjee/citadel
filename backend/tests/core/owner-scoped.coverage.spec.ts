@@ -1,7 +1,7 @@
 import { Body, Get, Post, RequestMethod } from '@nestjs/common';
-import { discoverControllers, KNOWN_CONTROLLERS, routesOf, type RouteEntry } from './support/route-discovery.js';
-import { CacheClass } from '../../src/core/cache-class.js';
-import { CachePolicy } from '../../src/core/cache-policy.decorator.js';
+import { discoverControllers, KNOWN_CONTROLLERS, routesOf, type RouteEntry } from '../support/core/discovery/route-discovery.js';
+import { CacheClass } from '../../src/core/cache/cache-class.js';
+import { CachePolicy } from '../../src/core/cache/cache-policy.decorator.js';
 import { MinOrgRole } from '../../src/core/min-org-role.decorator.js';
 import { OrgRole } from '../../src/core/org-role.js';
 import { OwnerScopedController } from '../../src/core/owner-scoped.decorator.js';

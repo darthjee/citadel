@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { CachePolicyInterceptor } from '../../src/core/cache-policy.interceptor.js';
+import { CachePolicyInterceptor } from '../../src/core/cache/cache-policy.interceptor.js';
 import { HealthController } from '../../src/health/health.controller.js';
 import { HealthService } from '../../src/health/health.service.js';
 
