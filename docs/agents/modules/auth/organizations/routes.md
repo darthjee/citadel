@@ -13,7 +13,7 @@ contract (bodies, `:orgId` parsing, check order, errors): [routes/orgs.md](../..
 | `PATCH /orgs/:orgId.json` | `admin` or `owner` | `never` | `/orgs.json`, `/orgs/<id>.json` | `200 organization` |
 
 - **Name rules** (`dto/organization-name.dto.ts`, `OrganizationNameDto`, the only body field):
-  trimmed, non-empty, at most 255 **code points** (`MaxCodePoints`, `core/string-validators.ts`),
+  trimmed, non-empty, at most 255 **code points** (`MaxCodePoints`, `core/validation/string-validators.ts`),
   no Unicode control characters (`Cc`). Other Unicode (accents, emoji, CJK) is allowed; names are
   not unique.
 - **Cache:** the GETs are cached per caller by the proxy; the writes are never stored and, on

@@ -16,7 +16,6 @@ import { CacheInvalidationInterceptor } from '../../src/core/cache-invalidation.
 import { CachePolicyInterceptor } from '../../src/core/cache-policy.interceptor.js';
 import { CurrentOwner } from '../../src/core/current-owner.decorator.js';
 import { HttpExceptionFilter } from '../../src/core/errors/http-exception.filter.js';
-import { LazyModuleLoaderService } from '../../src/core/lazy-module-loader.service.js';
 import { LoggingModule } from '../../src/core/logging/logging.module.js';
 import { MinOrgRole } from '../../src/core/min-org-role.decorator.js';
 import { OrgRole } from '../../src/core/org-role.js';
@@ -24,6 +23,7 @@ import { ORGANIZATION_MEMBERSHIP_LOOKUP, type OrganizationMembershipLookup } fro
 import { OwnerContextGuard } from '../../src/core/owner-context.guard.js';
 import type { OwnerContext } from '../../src/core/owner-context.js';
 import { OwnerScopedController } from '../../src/core/owner-scoped.decorator.js';
+import { LazyModuleLoaderService } from '../../src/core/shared/lazy-module-loader.service.js';
 
 // Proves the owner-context mechanism depends only on `core/` and the `ORGANIZATION_MEMBERSHIP_LOOKUP`
 // port: nothing here imports `src/auth/`. The membership check is a fake, and `request.user` is set by

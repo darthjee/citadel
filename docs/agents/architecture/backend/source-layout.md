@@ -28,9 +28,17 @@ backend/src/
 │   │   ├── logging.module.ts
 │   │   ├── request-context.middleware.ts
 │   │   └── request-context.service.ts
-│   ├── strict-validation.pipe.ts #  @StrictBody(): strict per-parameter body validation (unknown fields → 400)
-│   ├── string-validators.ts   #   trimString / MaxCodePoints / NO_CONTROL_CHARACTERS for DTOs
-│   ├── parse-id.ts            #   parseId / ownerNotFound: strict route id parsing, uniform 404
+│   ├── validation/            #   validation area — strict body validation and route id parsing
+│   │   ├── strict-validation.pipe.ts #  @StrictBody(): strict per-parameter body validation (unknown fields → 400)
+│   │   ├── string-validators.ts #    trimString / MaxCodePoints / NO_CONTROL_CHARACTERS for DTOs
+│   │   └── parse-id.ts        #     parseId / ownerNotFound: strict route id parsing, uniform 404
+│   ├── shared/                #   shared area — standalone utilities with no owning concern
+│   │   ├── boolean-metadata.ts #    readBooleanMetadata: reads a boolean handler/class metadata flag
+│   │   ├── client-request.ts  #     extractClientRequestInfo / DEFAULT_TRUSTED_PROXY_HOPS
+│   │   ├── lazy-module-loader.service.ts # thin wrapper around Nest's LazyModuleLoader
+│   │   ├── lockout-state.ts   #     computeLockoutState: attempt count + lockout expiry
+│   │   ├── numeric-config.ts  #     getNumberConfig: numeric config value with NaN-safe fallback
+│   │   └── token-hash.ts      #     hashToken: SHA-256 hex digest of opaque tokens
 │   ├── parse-org-id.ts        #   parseOrgId: strict :orgId parsing (built on parseId)
 │   ├── org-role.ts            #   OrgRole (user < admin < owner), hasMinRole, orgRoleForbidden
 │   ├── owner-context.ts       #   OwnerContext / OwnerScope types, ownerRole, ownerWhere, ownerSqlWhere
@@ -40,8 +48,7 @@ backend/src/
 │   ├── min-org-role.decorator.ts #  @MinOrgRole(role): a route's minimum organization role
 │   ├── organization-membership-lookup.ts # ORGANIZATION_MEMBERSHIP_LOOKUP port (implemented by auth/)
 │   ├── cache-invalidation.decorator.ts #  InvalidatesOwner / InvalidatesPaths / NoCacheInvalidation
-│   ├── cache-invalidation.interceptor.ts # global APP_INTERCEPTOR emitting X-Cache-Invalidate
-│   └── lazy-module-loader.service.ts  # thin wrapper around Nest's LazyModuleLoader
+│   └── cache-invalidation.interceptor.ts # global APP_INTERCEPTOR emitting X-Cache-Invalidate
 ├── database/
 │   ├── data-source.ts         # TypeORM DataSource config, read once from env vars (CLI + AppModule)
 │   └── migrations/            # <timestamp>-<module>-<action>.ts

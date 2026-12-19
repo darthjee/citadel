@@ -37,7 +37,7 @@ personal context counts as `owner`, so every route is open to the user on their 
 ### Validation
 
 - `name` and `description`: trimmed, then required, 1–255 code points, no control characters
-  (Unicode `Cc`, `NO_CONTROL_CHARACTERS` in `core/string-validators.ts`).
+  (Unicode `Cc`, `NO_CONTROL_CHARACTERS` in `core/validation/string-validators.ts`).
 - `done`: a strict boolean whenever present — `"true"`, `1` and `null` answer 400. It defaults to
   `false` on create.
 - Item `PATCH`: each field is validated only when present (`!== undefined`), so an explicit `null`

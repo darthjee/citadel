@@ -1,6 +1,6 @@
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
 import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
-import { hashToken } from '../../../src/core/token-hash.js';
+import { hashToken } from '../../../src/core/shared/token-hash.js';
 import { registerUser, useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
 import { buildAuthTestApp, type BuildAuthTestAppResult } from '../../support/auth/apps/build-auth-test-app.js';
 import { expectErrorBody, expectValidationErrorBody } from '../../support/auth/expectations/error-body.js';

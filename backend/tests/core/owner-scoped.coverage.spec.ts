@@ -5,7 +5,7 @@ import { CachePolicy } from '../../src/core/cache-policy.decorator.js';
 import { MinOrgRole } from '../../src/core/min-org-role.decorator.js';
 import { OrgRole } from '../../src/core/org-role.js';
 import { OwnerScopedController } from '../../src/core/owner-scoped.decorator.js';
-import { StrictBody } from '../../src/core/strict-validation.pipe.js';
+import { StrictBody } from '../../src/core/validation/strict-validation.pipe.js';
 
 // Keeps owner-scoped routes safe by construction: they take request bodies only through
 // `@StrictBody()` (so unknown fields, including owner fields, answer 400 instead of being

@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, Matches } from 'class-validator';
-import { MaxCodePoints, NO_CONTROL_CHARACTERS, trimString } from '../../core/string-validators.js';
+import { MaxCodePoints, NO_CONTROL_CHARACTERS, trimString } from '../../core/validation/string-validators.js';
 
 /** Longest accepted list name or item description, in code points (matches `varchar(255)`). */
 export const TODO_TEXT_MAX_LENGTH = 255;

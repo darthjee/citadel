@@ -19,7 +19,7 @@ import { AuthorizationRequestDeniedEvent } from './events/authorization-request-
 import { AuthorizationRequestLoggedEvent } from './events/authorization-request-logged.event.js';
 import { TokenService } from './session/token.service.js';
 import { compareOrDummy } from './shared/dummy-digest.js';
-import { hashToken } from '../core/token-hash.js';
+import { hashToken } from '../core/shared/token-hash.js';
 
 // Default authorization-request lifetime (1 hour, ms), used when `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_TTL_MS` is unset.
 const DEFAULT_AUTHORIZATION_REQUEST_TTL_MS = 3600000;

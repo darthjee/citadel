@@ -18,8 +18,8 @@ import { MinOrgRole } from '../core/min-org-role.decorator.js';
 import { OrgRole } from '../core/org-role.js';
 import type { OwnerContext } from '../core/owner-context.js';
 import { OwnerScopedController } from '../core/owner-scoped.decorator.js';
-import { parseId } from '../core/parse-id.js';
-import { StrictBody } from '../core/strict-validation.pipe.js';
+import { parseId } from '../core/validation/parse-id.js';
+import { StrictBody } from '../core/validation/strict-validation.pipe.js';
 
 /**
  * Todo routes, mounted under both `/todo/...` (personal) and

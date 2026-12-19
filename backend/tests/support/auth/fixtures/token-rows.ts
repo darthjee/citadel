@@ -1,5 +1,5 @@
 import { RefreshToken } from '../../../../src/auth/entities/refresh-token.entity.js';
-import { hashToken } from '../../../../src/core/token-hash.js';
+import { hashToken } from '../../../../src/core/shared/token-hash.js';
 import type { TestAppContext } from '../apps/auth.controller.e2e-test-support.js';
 
 /**

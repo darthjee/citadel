@@ -1,4 +1,4 @@
-import { readBooleanMetadata } from '../../src/core/boolean-metadata.js';
+import { readBooleanMetadata } from '../../../src/core/shared/boolean-metadata.js';
 
 /**
  * Builds a minimal fake `Reflector`, only populating the `getAllAndOverride` method

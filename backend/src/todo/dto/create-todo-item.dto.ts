@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsNotEmpty, IsString, Matches, ValidateIf } from 'class-validator';
 import { TODO_TEXT_MAX_LENGTH } from './todo-list-name.dto.js';
-import { MaxCodePoints, NO_CONTROL_CHARACTERS, trimString } from '../../core/string-validators.js';
+import { MaxCodePoints, NO_CONTROL_CHARACTERS, trimString } from '../../core/validation/string-validators.js';
 
 /**
  * Request body for `POST /todo/lists/:id/items.json`: a required

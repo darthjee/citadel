@@ -1,8 +1,8 @@
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, Matches } from 'class-validator';
-import { MaxCodePoints, NO_CONTROL_CHARACTERS, trimString } from '../../core/string-validators.js';
+import { MaxCodePoints, NO_CONTROL_CHARACTERS, trimString } from '../../core/validation/string-validators.js';
 
-export { MaxCodePoints, trimString } from '../../core/string-validators.js';
+export { MaxCodePoints, trimString } from '../../core/validation/string-validators.js';
 
 /** Longest accepted organization name, in code points (matches `varchar(255)`). */
 export const ORGANIZATION_NAME_MAX_LENGTH = 255;
