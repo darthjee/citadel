@@ -4,9 +4,9 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module.js';
+import { buildSecretKeys } from './core/access/secret-keys.js';
 import { LoggerService } from './core/logging/logger.service.js';
 import { buildCorsOptions } from './core/origin/cors-config.js';
-import { buildSecretKeys } from './core/secret-keys.js';
 
 /**
  * Boots the Nest application, wiring cookie parsing (needed for the

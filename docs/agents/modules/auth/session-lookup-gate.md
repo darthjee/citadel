@@ -2,7 +2,7 @@
 
 Part of the [Auth module](../auth.md).
 
-`JwtGuard` (`core/jwt.guard.ts`) makes the user's **current DB state** decide every
+`JwtGuard` (`core/access/jwt.guard.ts`) makes the user's **current DB state** decide every
 non-`@Public()` request:
 
 1. Missing `access_token` cookie → `401 Missing access token`.
@@ -10,7 +10,7 @@ non-`@Public()` request:
 3. Claims: `sid` must be a well-formed UUID string and `sub` an integer. An access token without
    `sid` is simply invalid; there is no transition path.
 4. `findActiveSessionUser(sid)` (through the Core-owned `SESSION_LOOKUP` port,
-   `core/session-lookup.ts`) must return a user with `id === sub`.
+   `core/access/session-lookup.ts`) must return a user with `id === sub`.
 5. `request.user = { sub, sid, username, isAdmin }`, with `username`/`isAdmin` from the **DB
    row**, not from the JWT claims.
 
