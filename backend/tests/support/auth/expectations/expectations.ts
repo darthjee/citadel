@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { ErrorCodes } from '../../../../src/core/error-codes.js';
+import { ErrorCodes } from '../../../../src/core/errors/error-codes.js';
 
 type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
 

@@ -18,9 +18,16 @@ backend/src/
 │   ├── admin.guard.ts         #   global CanActivate enforcing @AdminOnly() routes
 │   ├── admin-only.decorator.ts #  @AdminOnly() marker read by AdminGuard
 │   ├── access-token-payload.ts #  shape signed by AuthService / verified by JwtGuard
-│   ├── http-exception.filter.ts #  global APP_FILTER writing the standard error body
-│   ├── error-codes.ts         #   category/specific error codes + status → code mapping
-│   ├── locked.exception.ts    #   423 Locked HttpException
+│   ├── errors/                #   errors area — standard error body and codes
+│   │   ├── http-exception.filter.ts #  global APP_FILTER writing the standard error body
+│   │   ├── error-codes.ts     #     category/specific error codes + status → code mapping
+│   │   └── locked.exception.ts #    423 Locked HttpException
+│   ├── logging/               #   logging area — structured logging and request context
+│   │   ├── log-context.ts
+│   │   ├── logger.service.ts
+│   │   ├── logging.module.ts
+│   │   ├── request-context.middleware.ts
+│   │   └── request-context.service.ts
 │   ├── strict-validation.pipe.ts #  @StrictBody(): strict per-parameter body validation (unknown fields → 400)
 │   ├── string-validators.ts   #   trimString / MaxCodePoints / NO_CONTROL_CHARACTERS for DTOs
 │   ├── parse-id.ts            #   parseId / ownerNotFound: strict route id parsing, uniform 404
@@ -89,9 +96,10 @@ backend/src/
     └── entities/
 ```
 
-## Area folders (auth)
+## Area folders (auth, core)
 
-The auth module has outgrown a flat root, so its source is split into areas:
+The auth module and the core layer have outgrown a flat root, so their source is split into
+areas. For auth:
 
 - auth source files live in `backend/src/auth/<area>/`, with the same area names as
   `backend/tests/auth/<area>/`;
@@ -99,10 +107,21 @@ The auth module has outgrown a flat root, so its source is split into areas:
   `dto/`, `entities/` and `events/`;
 - a file used by several areas goes to the area that owns the concept; `shared/` is only for
   standalone utilities with no owning feature;
-- other modules stay flat; area folders are for a module that has outgrown a flat root.
+- modules that have not outgrown a flat root stay flat; area folders are for a module that has.
 
-The remaining auth files move into their areas in follow-up issues, so the tree above shows only
-the areas that exist today.
+For `backend/src/core/`:
+
+- core source files live in `backend/src/core/<area>/`, and their specs in
+  `backend/tests/core/<area>/`;
+- the areas are `access/`, `owner/`, `cache/`, `logging/`, `errors/`, `validation/`, `origin/`
+  and `shared/`;
+- a new core file goes into its area folder, not into the root of `core/`;
+- a file used by several areas goes to the area that owns the concept; `shared/` is only for
+  standalone utilities with no owning concern;
+- the core files not yet in an area move in follow-up issues, so the tree above shows only the
+  areas that exist today.
+
+The remaining auth files move into their areas in follow-up issues too.
 
 Tests live outside this tree, in `backend/tests/`, mirroring `src/` (`tests/<module>/`) — see
 [Testing](testing.md).

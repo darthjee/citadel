@@ -3,7 +3,6 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { IsNull, Not, Repository } from 'typeorm';
-import { ErrorCodes } from '../core/error-codes.js';
 import { UserApprovalConfig } from './account/user-approval.config.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RecoverDto } from './dto/recover.dto.js';
@@ -15,6 +14,7 @@ import { UserRegisteredEvent } from './events/user-registered.event.js';
 import { PasswordResetService } from './password-recovery/password-reset.service.js';
 import { TokenService, type AuthResult } from './session/token.service.js';
 import { compareOrDummy } from './shared/dummy-digest.js';
+import { ErrorCodes } from '../core/errors/error-codes.js';
 
 export type { AuthResult };
 

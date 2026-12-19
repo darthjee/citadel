@@ -5,7 +5,7 @@ import { AccountService } from '../../../src/auth/account/account.service.js';
 import { UserUpdateService } from '../../../src/auth/account/user-update.service.js';
 import { AuthService } from '../../../src/auth/auth.service.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { LockedException } from '../../../src/core/locked.exception.js';
+import { LockedException } from '../../../src/core/errors/locked.exception.js';
 
 type RepoMock<T extends object> = {
   findOneBy: jest.Mock;

@@ -1,7 +1,7 @@
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { ErrorCodes } from '../../../src/core/error-codes.js';
+import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
 import { loginAs, registerUser, useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
 import { createAuthorizationRequest } from '../../support/auth/apps/authorization-request.controller.e2e-test-support.js';
 import { buildAuthTestApp } from '../../support/auth/apps/build-auth-test-app.js';

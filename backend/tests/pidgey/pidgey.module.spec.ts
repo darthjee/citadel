@@ -1,6 +1,6 @@
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { LoggingModule } from '../../src/core/logging.module.js';
+import { LoggingModule } from '../../src/core/logging/logging.module.js';
 import { MailModule } from '../../src/mail/mail.module.js';
 import { MailService } from '../../src/mail/mail.service.js';
 import { PidgeyEmailMethod } from '../../src/pidgey/pidgey-email.method.js';

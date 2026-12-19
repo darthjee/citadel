@@ -2,7 +2,7 @@ import { ForbiddenException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import { AuthService, USER_DENIED_MESSAGE } from '../../../src/auth/auth.service.js';
 import { User, UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { ErrorCodes } from '../../../src/core/error-codes.js';
+import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
 import { expectHttpError, expectUnauthorized } from '../../support/auth/expectations/expectations.js';
 import { userRow } from '../../support/auth/fixtures/auth-fixtures.js';
 import { AuthServiceHarness, buildAuthService } from '../../support/auth/services/auth-service.js';

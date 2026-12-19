@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { ErrorCodes } from '../../../src/core/error-codes.js';
+import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
 import { hashToken } from '../../../src/core/token-hash.js';
 import { createAuthorizationRequest, useTestApp } from '../../support/auth/apps/authorization-request.controller.e2e-test-support.js';
 import { expectErrorBody } from '../../support/auth/expectations/error-body.js';

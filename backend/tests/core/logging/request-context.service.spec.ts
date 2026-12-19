@@ -1,4 +1,4 @@
-import { RequestContextService } from '../../src/core/request-context.service.js';
+import { RequestContextService } from '../../../src/core/logging/request-context.service.js';
 
 describe('RequestContextService', () => {
   const service = new RequestContextService();

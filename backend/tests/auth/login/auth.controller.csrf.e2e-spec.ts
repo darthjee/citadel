@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { ErrorCodes } from '../../../src/core/error-codes.js';
+import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
 import { loginCookie, useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
 import { buildAuthTestApp } from '../../support/auth/apps/build-auth-test-app.js';
 import { expectErrorBody } from '../../support/auth/expectations/error-body.js';

@@ -12,15 +12,15 @@ import { JwtModule } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
-import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from './console-spies.test-support.js';
-import { AdminGuard } from '../../src/core/admin.guard.js';
-import { HttpExceptionFilter } from '../../src/core/http-exception.filter.js';
-import { JwtGuard } from '../../src/core/jwt.guard.js';
-import { LoggerService } from '../../src/core/logger.service.js';
-import { LoggingModule } from '../../src/core/logging.module.js';
-import { Public } from '../../src/core/public.decorator.js';
-import { RequestContextMiddleware } from '../../src/core/request-context.middleware.js';
-import { SESSION_LOOKUP } from '../../src/core/session-lookup.js';
+import { AdminGuard } from '../../../src/core/admin.guard.js';
+import { HttpExceptionFilter } from '../../../src/core/errors/http-exception.filter.js';
+import { JwtGuard } from '../../../src/core/jwt.guard.js';
+import { LoggerService } from '../../../src/core/logging/logger.service.js';
+import { LoggingModule } from '../../../src/core/logging/logging.module.js';
+import { RequestContextMiddleware } from '../../../src/core/logging/request-context.middleware.js';
+import { Public } from '../../../src/core/public.decorator.js';
+import { SESSION_LOOKUP } from '../../../src/core/session-lookup.js';
+import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from '../../support/core/doubles/console-spies.test-support.js';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

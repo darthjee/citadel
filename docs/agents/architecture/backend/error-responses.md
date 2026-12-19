@@ -5,7 +5,7 @@ Part of [Architecture — Backend](../backend.md).
 ## Error responses
 
 Every non-2xx JSON response has the same body, written by the global catch-all filter
-`core/http-exception.filter.ts` (`HttpExceptionFilter`). It is registered in `AppModule` as an
+`core/errors/http-exception.filter.ts` (`HttpExceptionFilter`). It is registered in `AppModule` as an
 `APP_FILTER` provider (not `app.useGlobalFilters` in `main.ts`) so it receives `LoggerService`
 through DI and e2e test apps register it the same way (`build-auth-test-app.ts`). It covers
 `ValidationPipe` failures, guard rejections, service exceptions and unexpected errors alike.
@@ -30,7 +30,7 @@ through DI and e2e test apps register it the same way (`build-auth-test-app.ts`)
 | `statusCode` | Same as the HTTP status. |
 | `timestamp` | ISO-8601 (`new Date().toISOString()`). |
 
-**Category codes** (`categoryCodeFor` in `core/error-codes.ts`), used when the throw site gives
+**Category codes** (`categoryCodeFor` in `core/errors/error-codes.ts`), used when the throw site gives
 no specific code:
 
 | Status | Code |
@@ -41,13 +41,13 @@ no specific code:
 | 403 | `FORBIDDEN` |
 | 404 | `NOT_FOUND` |
 | 409 | `CONFLICT` |
-| 423 | `LOCKED` (`core/locked.exception.ts`'s `LockedException`) |
+| 423 | `LOCKED` (`core/errors/locked.exception.ts`'s `LockedException`) |
 | 429 | `TOO_MANY_REQUESTS` |
 | 500 / non-HTTP errors | `INTERNAL_ERROR` |
 | any other status | `HTTP_<status>` |
 
 **Specific codes** are attached at the throw site by passing an object response, with the
-constant taken from `ErrorCodes` in `core/error-codes.ts` (never a repeated string literal):
+constant taken from `ErrorCodes` in `core/errors/error-codes.ts` (never a repeated string literal):
 
 ```ts
 throw new ConflictException({ code: ErrorCodes.USERNAME_TAKEN, message: 'username is not available' });

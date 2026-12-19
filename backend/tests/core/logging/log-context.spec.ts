@@ -1,4 +1,4 @@
-import { LogContext } from '../../src/core/log-context.js';
+import { LogContext } from '../../../src/core/logging/log-context.js';
 
 /**
  * Builds a `LoggerService` double exposing the four level methods as spies.

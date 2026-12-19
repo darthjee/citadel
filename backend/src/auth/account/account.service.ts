@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { AccountEditAbuseGuardService } from './account-edit-abuse-guard.service.js';
 import { AccountSummary, UserUpdateService } from './user-update.service.js';
-import { LockedException } from '../../core/locked.exception.js';
+import { LockedException } from '../../core/errors/locked.exception.js';
 import { AuthService } from '../auth.service.js';
 import { UpdateAccountDto } from '../dto/update-account.dto.js';
 import { User } from '../entities/user.entity.js';
