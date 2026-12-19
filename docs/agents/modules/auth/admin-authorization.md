@@ -3,7 +3,7 @@
 Part of the [Auth module](../auth.md).
 
 Routes (or whole controllers) requiring an admin account are annotated `@AdminOnly()`
-(`core/admin-only.decorator.ts`), enforced by the global `AdminGuard` (`core/admin.guard.ts`),
+(`core/access/admin-only.decorator.ts`), enforced by the global `AdminGuard` (`core/access/admin.guard.ts`),
 registered as an `APP_GUARD` right after `JwtGuard`. `AdminGuard` never re-verifies the JWT — it
 just reads `isAdmin` off `request.user`, which `JwtGuard` builds from the session's **DB row**
 on every request, so a demoted admin gets `403` on their next request, not after the

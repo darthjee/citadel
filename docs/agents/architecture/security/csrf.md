@@ -1,7 +1,7 @@
 # CSRF
 
 Citadel Placeholder authenticates browsers with a cookie (`access_token`, read only by `JwtGuard` in
-`backend/src/core/jwt.guard.ts`), and browsers attach cookies automatically. That makes
+`backend/src/core/access/jwt.guard.ts`), and browsers attach cookies automatically. That makes
 Cross-Site Request Forgery a real threat, so Citadel Placeholder protects against it on purpose, in layers.
 The proxy's [per-caller cache](./per-caller-cache.md) keys entries on that cookie; this is
 **not** an anti-CSRF mechanism.

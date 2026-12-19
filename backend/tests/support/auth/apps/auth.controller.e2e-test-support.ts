@@ -3,7 +3,7 @@ import { buildAuthTestApp } from './build-auth-test-app.js';
 import { PasswordResetToken } from '../../../../src/auth/entities/password-reset-token.entity.js';
 import { RefreshToken } from '../../../../src/auth/entities/refresh-token.entity.js';
 import { User } from '../../../../src/auth/entities/user.entity.js';
-import { Public } from '../../../../src/core/public.decorator.js';
+import { Public } from '../../../../src/core/access/public.decorator.js';
 import { createInMemoryRepo, matchesCondition } from '../doubles/in-memory-repo.js';
 import { loginAs, loginCookie, registerUser } from '../requests/auth-requests.js';
 

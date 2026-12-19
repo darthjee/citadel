@@ -1,6 +1,6 @@
 # Session-lookup gate
 
-`JwtGuard` (`backend/src/core/jwt.guard.ts`) does not trust the access token's claims alone: on
+`JwtGuard` (`backend/src/core/access/jwt.guard.ts`) does not trust the access token's claims alone: on
 every non-`@Public()` request it resolves the token's `sid` claim to an active session of an
 `approved` user through the `SESSION_LOOKUP` port, and builds `request.user` (including
 `isAdmin`) from the DB row. Logout, password reset, replay detection, admin deny and admin
