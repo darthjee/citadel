@@ -6,7 +6,7 @@ import {
   InvalidatesOwner,
   InvalidatesPaths,
   NoCacheInvalidation,
-} from '../../src/core/cache-invalidation.decorator.js';
+} from '../../../src/core/cache/cache-invalidation.decorator.js';
 
 const build = (): string[] => ['/things.json'];
 

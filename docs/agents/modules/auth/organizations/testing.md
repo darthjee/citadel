@@ -18,7 +18,7 @@ Part of [Auth — Organizations](../organizations.md).
   proves what the in-memory repos cannot — the transaction and its rollback, the unique index and
   `ON DELETE RESTRICT`.
 - Coverage: `OrganizationController` is in `KNOWN_CONTROLLERS`
-  (`tests/core/support/route-discovery.ts`), so the cache-policy and cache-invalidation coverage
+  (`tests/support/core/discovery/route-discovery.ts`), so the cache-policy and cache-invalidation coverage
   specs check it. The owner-scoped coverage specs and the per-status failure-mode table are in
   [Owner context — Tests](../../../architecture/owner-context.md#tests).
 - Frontend (Jasmine, `frontend/specs/`): `utils/routing/` (resolver order, malformed-id guard,

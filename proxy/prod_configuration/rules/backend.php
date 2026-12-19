@@ -24,7 +24,7 @@
  * - PrivateCacheGcMiddleware deletes old per-caller entries. On mod_php the
  *   request winning the draw (1%) waits for the run, up to maxMilliseconds.
  *
- * Paired constants (backend/src/core/cache-class.ts and the access-token TTL):
+ * Paired constants (backend/src/core/cache/cache-class.ts and the access-token TTL):
  * - CacheStalenessMiddleware's maxAgeSeconds must stay in sync with the
  *   backend's PUBLIC_MAX_AGE_SECONDS; change both together.
  * - PrivateCacheGcMiddleware's maxAgeSeconds (1200) must stay greater than or

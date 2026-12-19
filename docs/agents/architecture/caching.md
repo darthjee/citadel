@@ -22,8 +22,8 @@ a key that separates callers. The rule wiring itself is described in [Proxy](./p
 ## Cache classes
 
 Every API route belongs to exactly one cache class, declared on the backend with
-`@CachePolicy(CacheClass.X)` (`backend/src/core/cache-policy.decorator.ts`). The enum lives in
-`backend/src/core/cache-class.ts`. The decorator can be applied at controller level or at route
+`@CachePolicy(CacheClass.X)` (`backend/src/core/cache/cache-policy.decorator.ts`). The enum lives in
+`backend/src/core/cache/cache-class.ts`. The decorator can be applied at controller level or at route
 level; a route-level class overrides the controller's.
 
 | Class | Enum | Proxy storage | Use it for | Examples |
@@ -47,7 +47,7 @@ How to pick one:
 - When in doubt, choose `never`.
 
 **Enforcement:** a backend spec walks every registered controller route and fails when a route
-declares no class (`backend/tests/core/cache-policy.coverage.spec.ts`).
+declares no class (`backend/tests/core/cache/cache-policy.coverage.spec.ts`).
 An undeclared route would send no cache header at all: Tent would not store it, but nobody would
 have decided its cacheability, and browsers would get no `Cache-Control`. The `cache` agent also
 reviews, read-only, that every endpoint declares a class, that `never` endpoints send
@@ -129,7 +129,7 @@ response is sent). There is no hard expiry. The refresh replays the original req
 included, so it updates the same per-caller entry. It stores any `2xx` answer; a non-`2xx` answer
 leaves the stale entry in place.
 
-The backend's `PUBLIC_MAX_AGE_SECONDS` (`backend/src/core/cache-class.ts`) mirrors this value
+The backend's `PUBLIC_MAX_AGE_SECONDS` (`backend/src/core/cache/cache-class.ts`) mirrors this value
 for the `public` `Cache-Control: max-age`. Change both together.
 
 ## Invalidation
@@ -149,7 +149,7 @@ A successful write must not leave stale reads behind. Two mechanisms run, and bo
   still in flight when the invalidation runs can still store old data; this narrow race is
   accepted, and the next stale refresh corrects it.
 
-The backend's global `CacheInvalidationInterceptor` (`core/cache-invalidation.interceptor.ts`)
+The backend's global `CacheInvalidationInterceptor` (`core/cache/cache-invalidation.interceptor.ts`)
 emits `X-Cache-Invalidate`, a comma-separated list of absolute GET paths, on a `2xx` non-GET/HEAD
 response; never on an error, and unsafe paths are dropped. The proxy
 (`CacheInvalidateHeaderMiddleware`) clears them and strips the header, so clients never receive
@@ -173,7 +173,7 @@ on create). A new `user-scoped` read exposing data they write must revisit that 
 
 ### Coverage: fail closed
 
-`backend/tests/core/cache-invalidation.coverage.spec.ts` fails the build when:
+`backend/tests/core/cache/cache-invalidation.coverage.spec.ts` fails the build when:
 
 - **any** non-GET/HEAD route in the app, owner-scoped or not, declares none of
   `InvalidatesOwner()`, `InvalidatesPaths(build)` or `NoCacheInvalidation()`;

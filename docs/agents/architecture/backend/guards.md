@@ -4,11 +4,11 @@ Part of [Architecture — Backend](../backend.md).
 
 ## Origin Guard (CSRF)
 
-`core/origin.guard.ts` is the **first** global `APP_GUARD` in `AppModule`, registered ahead of
+`core/origin/origin.guard.ts` is the **first** global `APP_GUARD` in `AppModule`, registered ahead of
 `JwtGuard`, so a forged cross-site request to an authenticated route gets `403` rather than
 `401`. It checks only `POST`/`PUT`/`PATCH`/`DELETE`, deciding from the `Sec-Fetch-Site` and
 `Origin` headers, and trusts exactly the origins resolved by `buildCorsOptions`
-(`core/cors-config.ts`). Requests with neither header (non-browser clients, supertest e2e
+(`core/origin/cors-config.ts`). Requests with neither header (non-browser clients, supertest e2e
 specs) pass. See [`security/csrf.md`](../security/csrf.md) for the decision table and rationale.
 
 ## Health probes

@@ -1,4 +1,4 @@
-import { buildCorsOptions } from '../../src/core/cors-config.js';
+import { buildCorsOptions } from '../../../src/core/origin/cors-config.js';
 
 /**
  * Builds a minimal fake `ConfigService` whose `get` returns values from `env`.

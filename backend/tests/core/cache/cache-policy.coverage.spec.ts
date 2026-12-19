@@ -4,7 +4,7 @@ import {
   KNOWN_CONTROLLERS,
   routesOf,
   type RouteEntry,
-} from './support/route-discovery.js';
+} from '../../support/core/discovery/route-discovery.js';
 
 // Enforces `docs/agents/architecture/caching.md`: every route must declare a cache class via
 // `@CachePolicy()`. Caching is opt-in: an undeclared route sends neither `X-Cache-Allow` nor

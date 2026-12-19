@@ -7,9 +7,9 @@ import { CreateAuthorizationRequestDto } from './dto/create-authorization-reques
 import { PollAuthorizationRequestDto } from './dto/poll-authorization-request.dto.js';
 import { respondWithSession } from './session/auth-response.js';
 import type { AccessTokenPayload } from '../core/access-token-payload.js';
-import { CacheClass } from '../core/cache-class.js';
-import { NoCacheInvalidation } from '../core/cache-invalidation.decorator.js';
-import { CachePolicy } from '../core/cache-policy.decorator.js';
+import { CacheClass } from '../core/cache/cache-class.js';
+import { NoCacheInvalidation } from '../core/cache/cache-invalidation.decorator.js';
+import { CachePolicy } from '../core/cache/cache-policy.decorator.js';
 import { CurrentUser } from '../core/current-user.decorator.js';
 import { Public } from '../core/public.decorator.js';
 import { DEFAULT_TRUSTED_PROXY_HOPS, extractClientRequestInfo } from '../core/shared/client-request.js';

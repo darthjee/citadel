@@ -2,9 +2,9 @@ import { Body, Controller, HttpCode, HttpStatus, Param, ParseIntPipe, Post } fro
 import { AdminService } from './admin.service.js';
 import type { AccessTokenPayload } from '../../core/access-token-payload.js';
 import { AdminOnly } from '../../core/admin-only.decorator.js';
-import { CacheClass } from '../../core/cache-class.js';
-import { NoCacheInvalidation } from '../../core/cache-invalidation.decorator.js';
-import { CachePolicy } from '../../core/cache-policy.decorator.js';
+import { CacheClass } from '../../core/cache/cache-class.js';
+import { NoCacheInvalidation } from '../../core/cache/cache-invalidation.decorator.js';
+import { CachePolicy } from '../../core/cache/cache-policy.decorator.js';
 import { CurrentUser } from '../../core/current-user.decorator.js';
 import { AdminUpdateUserDto } from '../dto/admin-update-user.dto.js';
 import { SearchUsersDto } from '../dto/search-users.dto.js';
