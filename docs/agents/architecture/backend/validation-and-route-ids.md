@@ -19,7 +19,7 @@ Two ways to validate a request body, with different handling of fields the DTO d
 | Decorator | Pipe | Unknown fields |
 |---|---|---|
 | `@Body()` | global `ValidationPipe({ whitelist: true, transform: true })` (`main.ts`) | silently **stripped** |
-| `@StrictBody()` (`core/strict-validation.pipe.ts`) | `StrictValidationPipe` (`whitelist` + `forbidNonWhitelisted` + `transform` + `validateCustomDecorators`) | **rejected**: `400 VALIDATION_FAILED`, `details` e.g. `["property organizationId should not exist"]` |
+| `@StrictBody()` (`core/validation/strict-validation.pipe.ts`) | `StrictValidationPipe` (`whitelist` + `forbidNonWhitelisted` + `transform` + `validateCustomDecorators`) | **rejected**: `400 VALIDATION_FAILED`, `details` e.g. `["property organizationId should not exist"]` |
 
 - **When to use which.** New owner-scoped and organization handlers use `@StrictBody()`, so a client
   can never smuggle `organizationId`, `role`, etc. into a body. Existing routes keep `@Body()`:
@@ -37,11 +37,11 @@ Two ways to validate a request body, with different handling of fields the DTO d
   (or similar) is never walked: its unknown fields are neither rejected nor stripped. Always use
   `@ValidateNested()` + `@Type()` for nested DTOs in strict bodies.
 
-Both behaviours are pinned by `tests/core/strict-validation.pipe.spec.ts`.
+Both behaviours are pinned by `tests/core/validation/strict-validation.pipe.spec.ts`.
 
 ## Route ids
 
-`core/parse-id.ts`'s `parseId(raw)` parses a raw numeric route parameter strictly: only strings
+`core/validation/parse-id.ts`'s `parseId(raw)` parses a raw numeric route parameter strictly: only strings
 matching `^[1-9][0-9]*$` with a value up to `MAX_ID` are accepted. Anything else (`abc`, `007`, `0`,
 `-1`, `1.5`, `1e3`, `+1`, out of range, non-strings) throws `ownerNotFound()`, a plain
 `NotFoundException` (`404 NOT_FOUND`) - **never a `400`**, unlike `ParseIntPipe`. A malformed id is

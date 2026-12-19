@@ -6,7 +6,7 @@ Part of [Auth — Organizations](../organizations.md).
   `tests/auth/organization/organization-name.dto.spec.ts`,
   `tests/auth/organization/organization-response.spec.ts`,
   `tests/auth/organization/organization-invalidation.spec.ts`,
-  `tests/core/string-validators.spec.ts`.
+  `tests/core/validation/string-validators.spec.ts`.
 - E2e (in-memory repos, `tests/support/auth/doubles/in-memory-organization-repos.ts` with a fake
   transaction manager):
   `tests/auth/organization/organization.controller.{create,read,rename,not-found}.e2e-spec.ts` and

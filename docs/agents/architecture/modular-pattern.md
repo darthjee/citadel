@@ -14,7 +14,7 @@ follow. See `docs/agents/architecture/backend/stack.md` and `docs/agents/archite
 
 A **lazy** module is *not* imported into `AppModule` directly. Instead, its controller's first
 route handler calls `LazyModuleLoaderService#loadOnFirstRequest()`
-(`src/core/lazy-module-loader.service.ts`) with a loader function that dynamically `import()`s
+(`src/core/shared/lazy-module-loader.service.ts`) with a loader function that dynamically `import()`s
 the module class:
 
 ```ts
