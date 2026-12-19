@@ -11,12 +11,12 @@ import { CacheInvalidationInterceptor } from './core/cache-invalidation.intercep
 import { CachePolicyInterceptor } from './core/cache-policy.interceptor.js';
 import { HttpExceptionFilter } from './core/errors/http-exception.filter.js';
 import { JwtGuard } from './core/jwt.guard.js';
-import { LazyModuleLoaderService } from './core/shared/lazy-module-loader.service.js';
 import { LoggingModule } from './core/logging/logging.module.js';
 import { RequestContextMiddleware } from './core/logging/request-context.middleware.js';
 import { OriginGuard } from './core/origin.guard.js';
 import { OwnerContextGuard } from './core/owner-context.guard.js';
 import { buildSecretKeys } from './core/secret-keys.js';
+import { LazyModuleLoaderService } from './core/shared/lazy-module-loader.service.js';
 import { HealthController } from './health/health.controller.js';
 import { HealthService } from './health/health.service.js';
 import { MailModule } from './mail/mail.module.js';
