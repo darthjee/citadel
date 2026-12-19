@@ -51,14 +51,15 @@ backend/src/
 │   ├── origin/                #   origin area — CORS allowlist and CSRF origin check
 │   │   ├── cors-config.ts     #     buildCorsOptions: credentialed CORS allowlist, resolved once at boot
 │   │   └── origin.guard.ts    #     global CanActivate rejecting cross-site mutating requests (CSRF)
-│   ├── parse-org-id.ts        #   parseOrgId: strict :orgId parsing (built on parseId)
-│   ├── org-role.ts            #   OrgRole (user < admin < owner), hasMinRole, orgRoleForbidden
-│   ├── owner-context.ts       #   OwnerContext / OwnerScope types, ownerRole, ownerWhere, ownerSqlWhere
-│   ├── owner-context.guard.ts #   global CanActivate resolving request.ownerContext on @OwnerScoped() routes
-│   ├── owner-scoped.decorator.ts #  @OwnerScoped() / @OwnerScopedController(path)
-│   ├── current-owner.decorator.ts #  @CurrentOwner(): injects request.ownerContext
-│   ├── min-org-role.decorator.ts #  @MinOrgRole(role): a route's minimum organization role
-│   └── organization-membership-lookup.ts # ORGANIZATION_MEMBERSHIP_LOOKUP port (implemented by auth/)
+│   ├── owner/                 #   owner area — owner context, organization roles, owner-scoped routes
+│   │   ├── parse-org-id.ts    #     parseOrgId: strict :orgId parsing (built on parseId)
+│   │   ├── org-role.ts        #     OrgRole (user < admin < owner), hasMinRole, orgRoleForbidden
+│   │   ├── owner-context.ts   #     OwnerContext / OwnerScope types, ownerRole, ownerWhere, ownerSqlWhere
+│   │   ├── owner-context.guard.ts # global CanActivate resolving request.ownerContext on @OwnerScoped() routes
+│   │   ├── owner-scoped.decorator.ts # @OwnerScoped() / @OwnerScopedController(path)
+│   │   ├── current-owner.decorator.ts # @CurrentOwner(): injects request.ownerContext
+│   │   ├── min-org-role.decorator.ts # @MinOrgRole(role): a route's minimum organization role
+│   │   └── organization-membership-lookup.ts # ORGANIZATION_MEMBERSHIP_LOOKUP port (implemented by auth/)
 ├── database/
 │   ├── data-source.ts         # TypeORM DataSource config, read once from env vars (CLI + AppModule)
 │   └── migrations/            # <timestamp>-<module>-<action>.ts
@@ -134,11 +135,9 @@ For `backend/src/core/`:
   and `shared/`;
 - a new core file goes into its area folder, not into the root of `core/`;
 - a file used by several areas goes to the area that owns the concept; `shared/` is only for
-  standalone utilities with no owning concern;
-- the core files not yet in an area move in follow-up issues, so the tree above shows only the
-  areas that exist today.
+  standalone utilities with no owning concern.
 
-The remaining auth files move into their areas in follow-up issues too.
+The remaining auth files move into their areas in follow-up issues.
 
 Tests live outside this tree, in `backend/tests/`, mirroring `src/` (`tests/<module>/`) — see
 [Testing](testing.md).

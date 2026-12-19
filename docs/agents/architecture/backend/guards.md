@@ -48,14 +48,14 @@ claim/provisioning details.
 
 ## Owner context
 
-Domain data may be owned by a user or by an organization. `core/owner-context.guard.ts`
+Domain data may be owned by a user or by an organization. `core/owner/owner-context.guard.ts`
 (`OwnerContextGuard`) is the one place that resolves a request's owner and enforces the caller's
 organization role. The full mechanism (check order, decorators, owner filters, roles matrix,
 ownership model for modules, tests) is in [Owner context](../owner-context.md).
 
 - **Chain.** Global `APP_GUARD`s run in registration order: `OriginGuard` -> `JwtGuard` ->
   `OwnerContextGuard` -> `AdminGuard`. `OwnerContextGuard` needs `request.user`, so it stays right
-  after `JwtGuard` (`tests/core/app.module.spec.ts` asserts the order). It is a no-op on routes
+  after `JwtGuard` (`tests/app.module.spec.ts` asserts the order). It is a no-op on routes
   without `@OwnerScoped()`.
 - **Contract.** Every resolution failure (no user, malformed `:orgId`, unknown, foreign or
   non-member organization, **global admins included**) is the uniform 404; a role below
@@ -68,7 +68,7 @@ ownership model for modules, tests) is in [Owner context](../owner-context.md).
   `@MinOrgRole(role)` on every write, take bodies only through `@StrictBody()` and filter only
   through `ownerWhere()` / `ownerSqlWhere()`.
 - **Port.** `core/` never imports `auth/`: the guard depends on the `ORGANIZATION_MEMBERSHIP_LOOKUP`
-  port (`core/organization-membership-lookup.ts`). `AuthModule` binds it to `OrganizationService`
+  port (`core/owner/organization-membership-lookup.ts`). `AuthModule` binds it to `OrganizationService`
   (`useExisting`, one shared instance) and exports it; `AppModule` imports `AuthModule`, so the
   global guard resolves real roles. See
   [Organizations — The port binding](../../modules/auth/organizations/service.md#the-port-binding).
