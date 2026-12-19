@@ -11,7 +11,7 @@ import { CacheInvalidationInterceptor } from './core/cache-invalidation.intercep
 import { CachePolicyInterceptor } from './core/cache-policy.interceptor.js';
 import { HttpExceptionFilter } from './core/errors/http-exception.filter.js';
 import { JwtGuard } from './core/jwt.guard.js';
-import { LazyModuleLoaderService } from './core/lazy-module-loader.service.js';
+import { LazyModuleLoaderService } from './core/shared/lazy-module-loader.service.js';
 import { LoggingModule } from './core/logging/logging.module.js';
 import { RequestContextMiddleware } from './core/logging/request-context.middleware.js';
 import { OriginGuard } from './core/origin.guard.js';

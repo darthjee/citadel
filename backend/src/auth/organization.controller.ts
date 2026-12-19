@@ -9,7 +9,7 @@ import { InvalidatesPaths } from '../core/cache-invalidation.decorator.js';
 import { CachePolicy } from '../core/cache-policy.decorator.js';
 import { CurrentUser } from '../core/current-user.decorator.js';
 import { ownerNotFound, parseOrgId } from '../core/parse-org-id.js';
-import { StrictBody } from '../core/strict-validation.pipe.js';
+import { StrictBody } from '../core/validation/strict-validation.pipe.js';
 
 /**
  * Organization routes (`/orgs.json`, `/orgs/:orgId.json`) — thin, delegating

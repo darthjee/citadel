@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, QueryFailedError, Repository } from 'typeorm';
 import { ErrorCodes } from '../core/errors/error-codes.js';
 import { type OwnerScope, ownerWhere } from '../core/owner-context.js';
-import { ownerNotFound } from '../core/parse-id.js';
+import { ownerNotFound } from '../core/validation/parse-id.js';
 import { TodoItem } from './entities/todo-item.entity.js';
 import { TodoList } from './entities/todo-list.entity.js';
 

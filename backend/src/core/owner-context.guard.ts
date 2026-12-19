@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { readBooleanMetadata } from './boolean-metadata.js';
+import { readBooleanMetadata } from './shared/boolean-metadata.js';
 import { MIN_ORG_ROLE_KEY } from './min-org-role.decorator.js';
 import { hasMinRole, orgRoleForbidden, type OrgRole } from './org-role.js';
 import {

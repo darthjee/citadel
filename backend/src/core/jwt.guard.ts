@@ -10,7 +10,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import type { AccessTokenPayload } from './access-token-payload.js';
-import { readBooleanMetadata } from './boolean-metadata.js';
+import { readBooleanMetadata } from './shared/boolean-metadata.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
 import { buildSecretKeys } from './secret-keys.js';
 import { SESSION_LOOKUP, type SessionLookup } from './session-lookup.js';
