@@ -5,8 +5,8 @@ import { AppModule, buildJwtSignOptions, DEFAULT_ACCESS_TOKEN_TTL_MS } from '../
 import { AuthModule } from '../../src/auth/auth.module.js';
 import { OrganizationService } from '../../src/auth/organization.service.js';
 import { AdminGuard } from '../../src/core/access/admin.guard.js';
-import { CacheInvalidationInterceptor } from '../../src/core/cache/cache-invalidation.interceptor.js';
 import { JwtGuard } from '../../src/core/access/jwt.guard.js';
+import { CacheInvalidationInterceptor } from '../../src/core/cache/cache-invalidation.interceptor.js';
 import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../../src/core/organization-membership-lookup.js';
 import { OriginGuard } from '../../src/core/origin/origin.guard.js';
 import { OwnerContextGuard } from '../../src/core/owner-context.guard.js';

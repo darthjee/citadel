@@ -30,8 +30,8 @@ import { PasswordResetService } from './password-recovery/password-reset.service
 import { SessionStatusService } from './session/session-status.service.js';
 import { SessionService } from './session/session.service.js';
 import { TokenService } from './session/token.service.js';
-import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../core/organization-membership-lookup.js';
 import { SESSION_LOOKUP } from '../core/access/session-lookup.js';
+import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../core/organization-membership-lookup.js';
 
 /**
  * The Auth module — always-on (imported directly into `AppModule`, not

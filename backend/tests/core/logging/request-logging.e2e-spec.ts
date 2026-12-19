@@ -13,13 +13,13 @@ import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { AdminGuard } from '../../../src/core/access/admin.guard.js';
-import { HttpExceptionFilter } from '../../../src/core/errors/http-exception.filter.js';
 import { JwtGuard } from '../../../src/core/access/jwt.guard.js';
+import { Public } from '../../../src/core/access/public.decorator.js';
+import { SESSION_LOOKUP } from '../../../src/core/access/session-lookup.js';
+import { HttpExceptionFilter } from '../../../src/core/errors/http-exception.filter.js';
 import { LoggerService } from '../../../src/core/logging/logger.service.js';
 import { LoggingModule } from '../../../src/core/logging/logging.module.js';
 import { RequestContextMiddleware } from '../../../src/core/logging/request-context.middleware.js';
-import { Public } from '../../../src/core/access/public.decorator.js';
-import { SESSION_LOOKUP } from '../../../src/core/access/session-lookup.js';
 import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from '../../support/core/doubles/console-spies.test-support.js';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
