@@ -13,10 +13,10 @@ The proxy's [per-caller cache](./per-caller-cache.md) keys entries on that cooki
    on a cross-site request, so a forged request from another site arrives unauthenticated.
 2. **Credentialed CORS allowlist**: CORS is off (same-origin only) unless
    `CITADEL_PLACEHOLDER_ALLOWED_ORIGINS` or, as a fallback, `FRONTEND_BASE_URL` is set
-   (`backend/src/core/cors-config.ts`). This stops other sites from *reading* responses. It does
+   (`backend/src/core/origin/cors-config.ts`). This stops other sites from *reading* responses. It does
    not stop a request from being *sent*: a plain HTML form `POST` needs no preflight, and Nest's
    default body parsers accept `application/x-www-form-urlencoded`.
-3. **`OriginGuard`**: `backend/src/core/origin.guard.ts` is the first global `APP_GUARD`, ahead
+3. **`OriginGuard`**: `backend/src/core/origin/origin.guard.ts` is the first global `APP_GUARD`, ahead
    of `JwtGuard`. It rejects every cross-site `POST`/`PUT`/`PATCH`/`DELETE` with `403`, whether
    the route is authenticated or not. It trusts exactly the origins CORS trusts: the list
    resolved by `buildCorsOptions`, so there is one source of truth. Under the dev-only `*`

@@ -12,7 +12,6 @@ backend/src/
 │                               #   OriginGuard + JwtGuard + OwnerContextGuard + AdminGuard,
 │                               #   CachePolicy/CacheInvalidation interceptors, HttpExceptionFilter
 ├── core/                      # Core layer — always resident, independent of any feature module
-│   ├── origin.guard.ts        #   global CanActivate rejecting cross-site mutating requests (CSRF)
 │   ├── jwt.guard.ts           #   global CanActivate verifying the access-token cookie
 │   ├── public.decorator.ts    #   @Public() escape hatch from the JWT guard
 │   ├── admin.guard.ts         #   global CanActivate enforcing @AdminOnly() routes
@@ -39,6 +38,15 @@ backend/src/
 │   │   ├── lockout-state.ts   #     computeLockoutState: attempt count + lockout expiry
 │   │   ├── numeric-config.ts  #     getNumberConfig: numeric config value with NaN-safe fallback
 │   │   └── token-hash.ts      #     hashToken: SHA-256 hex digest of opaque tokens
+│   ├── cache/                 #   cache area — cache class, policy and invalidation
+│   │   ├── cache-class.ts     #     CacheClass enum + cache header names + PUBLIC_MAX_AGE_SECONDS
+│   │   ├── cache-policy.decorator.ts #  @CachePolicy(CacheClass.X) / CACHE_CLASS_KEY
+│   │   ├── cache-policy.interceptor.ts # global APP_INTERCEPTOR setting the cache headers
+│   │   ├── cache-invalidation.decorator.ts #  InvalidatesOwner / InvalidatesPaths / NoCacheInvalidation
+│   │   └── cache-invalidation.interceptor.ts # global APP_INTERCEPTOR emitting X-Cache-Invalidate
+│   ├── origin/                #   origin area — CORS allowlist and CSRF origin check
+│   │   ├── cors-config.ts     #     buildCorsOptions: credentialed CORS allowlist, resolved once at boot
+│   │   └── origin.guard.ts    #     global CanActivate rejecting cross-site mutating requests (CSRF)
 │   ├── parse-org-id.ts        #   parseOrgId: strict :orgId parsing (built on parseId)
 │   ├── org-role.ts            #   OrgRole (user < admin < owner), hasMinRole, orgRoleForbidden
 │   ├── owner-context.ts       #   OwnerContext / OwnerScope types, ownerRole, ownerWhere, ownerSqlWhere
@@ -46,9 +54,7 @@ backend/src/
 │   ├── owner-scoped.decorator.ts #  @OwnerScoped() / @OwnerScopedController(path)
 │   ├── current-owner.decorator.ts #  @CurrentOwner(): injects request.ownerContext
 │   ├── min-org-role.decorator.ts #  @MinOrgRole(role): a route's minimum organization role
-│   ├── organization-membership-lookup.ts # ORGANIZATION_MEMBERSHIP_LOOKUP port (implemented by auth/)
-│   ├── cache-invalidation.decorator.ts #  InvalidatesOwner / InvalidatesPaths / NoCacheInvalidation
-│   └── cache-invalidation.interceptor.ts # global APP_INTERCEPTOR emitting X-Cache-Invalidate
+│   └── organization-membership-lookup.ts # ORGANIZATION_MEMBERSHIP_LOOKUP port (implemented by auth/)
 ├── database/
 │   ├── data-source.ts         # TypeORM DataSource config, read once from env vars (CLI + AppModule)
 │   └── migrations/            # <timestamp>-<module>-<action>.ts
