@@ -1,11 +1,11 @@
 import { ExecutionContext, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { MIN_ORG_ROLE_KEY } from '../../src/core/min-org-role.decorator.js';
-import { OrgRole } from '../../src/core/org-role.js';
-import type { OrganizationMembershipLookup } from '../../src/core/organization-membership-lookup.js';
-import { OwnerContextGuard } from '../../src/core/owner-context.guard.js';
-import { IS_OWNER_SCOPED_KEY } from '../../src/core/owner-scoped.decorator.js';
-import { ownerNotFound } from '../../src/core/parse-org-id.js';
+import { MIN_ORG_ROLE_KEY } from '../../../src/core/owner/min-org-role.decorator.js';
+import { OrgRole } from '../../../src/core/owner/org-role.js';
+import type { OrganizationMembershipLookup } from '../../../src/core/owner/organization-membership-lookup.js';
+import { OwnerContextGuard } from '../../../src/core/owner/owner-context.guard.js';
+import { IS_OWNER_SCOPED_KEY } from '../../../src/core/owner/owner-scoped.decorator.js';
+import { ownerNotFound } from '../../../src/core/owner/parse-org-id.js';
 
 interface FakeRequest {
   user?: { sub: number; isAdmin: boolean };

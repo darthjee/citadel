@@ -4,7 +4,7 @@ import { Reflector } from '@nestjs/core';
 import { lastValueFrom, of, throwError } from 'rxjs';
 import { InvalidatesOwner, InvalidatesPaths, NoCacheInvalidation } from '../../../src/core/cache/cache-invalidation.decorator.js';
 import { CACHE_INVALIDATE_HEADER, CacheInvalidationInterceptor } from '../../../src/core/cache/cache-invalidation.interceptor.js';
-import type { OwnerContext } from '../../../src/core/owner-context.js';
+import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
 
 const USER: OwnerContext = { kind: 'user', userId: 7 };
 const ORGANIZATION: OwnerContext = { kind: 'organization', organizationId: 3, role: 'admin' };

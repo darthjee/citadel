@@ -3,9 +3,9 @@ import { organizationMembershipInvalidation, organizationRenameInvalidation } fr
 import { CacheClass } from '../../../src/core/cache/cache-class.js';
 import { type CacheInvalidation, InvalidatesPaths, NoCacheInvalidation } from '../../../src/core/cache/cache-invalidation.decorator.js';
 import { CachePolicy } from '../../../src/core/cache/cache-policy.decorator.js';
-import { MinOrgRole } from '../../../src/core/min-org-role.decorator.js';
-import { OrgRole } from '../../../src/core/org-role.js';
-import { OwnerScoped, OwnerScopedController } from '../../../src/core/owner-scoped.decorator.js';
+import { MinOrgRole } from '../../../src/core/owner/min-org-role.decorator.js';
+import { OrgRole } from '../../../src/core/owner/org-role.js';
+import { OwnerScoped, OwnerScopedController } from '../../../src/core/owner/owner-scoped.decorator.js';
 import {
   discoverControllers,
   KNOWN_CONTROLLERS,

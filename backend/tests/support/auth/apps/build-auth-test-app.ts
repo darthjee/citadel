@@ -25,7 +25,7 @@ import { CachePolicyInterceptor } from '../../../../src/core/cache/cache-policy.
 import { HttpExceptionFilter } from '../../../../src/core/errors/http-exception.filter.js';
 import { LoggingModule } from '../../../../src/core/logging/logging.module.js';
 import { OriginGuard } from '../../../../src/core/origin/origin.guard.js';
-import { OwnerContextGuard } from '../../../../src/core/owner-context.guard.js';
+import { OwnerContextGuard } from '../../../../src/core/owner/owner-context.guard.js';
 import {
   createInMemoryOrganizationRepos,
   type InMemoryMembershipRepo,
