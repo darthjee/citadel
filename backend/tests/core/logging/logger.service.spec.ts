@@ -1,9 +1,9 @@
 import { Injectable, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from './console-spies.test-support.js';
-import { LoggerService } from '../../src/core/logger.service.js';
-import { LoggingModule } from '../../src/core/logging.module.js';
+import { LoggerService } from '../../../src/core/logging/logger.service.js';
+import { LoggingModule } from '../../../src/core/logging/logging.module.js';
+import { clearConsoleSpies, createConsoleSpies, restoreConsoleSpies } from '../../support/core/doubles/console-spies.test-support.js';
 
 /**
  * Builds a `ConfigService` double that returns `level` for

@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { UserStatus } from '../../../src/auth/entities/user.entity.js';
-import { ErrorCodes } from '../../../src/core/error-codes.js';
+import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
 import { loginCookie, registerUser, useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
 import { expectErrorBody } from '../../support/auth/expectations/error-body.js';
 import { adminWithTarget, seedUser } from '../../support/auth/requests/admin-review.js';

@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AuthorizationRequest } from '../../../src/auth/entities/authorization-request.entity.js';
-import { ErrorCodes } from '../../../src/core/error-codes.js';
+import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
 import {
   buildTestApp,
   createAuthorizationRequest,

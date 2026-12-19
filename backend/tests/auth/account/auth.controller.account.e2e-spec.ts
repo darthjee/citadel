@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { ErrorCodes } from '../../../src/core/error-codes.js';
+import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
 import { loginAs, loginCookie, registerUser, useTestApp } from '../../support/auth/apps/auth.controller.e2e-test-support.js';
 import { expectErrorBody, expectValidationErrorBody } from '../../support/auth/expectations/error-body.js';
 

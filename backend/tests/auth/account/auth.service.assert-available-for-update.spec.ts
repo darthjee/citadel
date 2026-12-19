@@ -1,5 +1,5 @@
 import { AuthService } from '../../../src/auth/auth.service.js';
-import { ErrorCodes } from '../../../src/core/error-codes.js';
+import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
 import { expectHttpError } from '../../support/auth/expectations/expectations.js';
 import { AuthServiceHarness, buildAuthService } from '../../support/auth/services/auth-service.js';
 

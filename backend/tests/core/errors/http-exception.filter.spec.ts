@@ -7,9 +7,9 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { ErrorCodes } from '../../src/core/error-codes.js';
-import { HttpExceptionFilter } from '../../src/core/http-exception.filter.js';
-import { LoggerService } from '../../src/core/logger.service.js';
+import { ErrorCodes } from '../../../src/core/errors/error-codes.js';
+import { HttpExceptionFilter } from '../../../src/core/errors/http-exception.filter.js';
+import { LoggerService } from '../../../src/core/logging/logger.service.js';
 
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 

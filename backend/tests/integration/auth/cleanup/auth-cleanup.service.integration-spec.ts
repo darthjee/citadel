@@ -8,7 +8,7 @@ import { AuthorizationRequest, AuthorizationRequestStatus } from '../../../../sr
 import { PasswordRecoveryRequest } from '../../../../src/auth/entities/password-recovery-request.entity.js';
 import { PasswordResetToken } from '../../../../src/auth/entities/password-reset-token.entity.js';
 import { RefreshToken } from '../../../../src/auth/entities/refresh-token.entity.js';
-import { LoggerService } from '../../../../src/core/logger.service.js';
+import { LoggerService } from '../../../../src/core/logging/logger.service.js';
 import { createTestDataSource, resetDatabase } from '../../../database/integration/test-data-source.js';
 
 // Whole seconds only, so `datetime` columns without fractional precision round-trip exactly.
