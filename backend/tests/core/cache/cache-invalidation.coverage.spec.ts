@@ -1,11 +1,4 @@
 import { Controller, Delete, Get, Patch, Post, RequestMethod } from '@nestjs/common';
-import {
-  discoverControllers,
-  KNOWN_CONTROLLERS,
-  READ_METHODS,
-  routesOf,
-  type RouteEntry,
-} from '../../support/core/discovery/route-discovery.js';
 import { organizationMembershipInvalidation, organizationRenameInvalidation } from '../../../src/auth/organization-invalidation.js';
 import { CacheClass } from '../../../src/core/cache/cache-class.js';
 import { type CacheInvalidation, InvalidatesPaths, NoCacheInvalidation } from '../../../src/core/cache/cache-invalidation.decorator.js';
@@ -13,6 +6,13 @@ import { CachePolicy } from '../../../src/core/cache/cache-policy.decorator.js';
 import { MinOrgRole } from '../../../src/core/min-org-role.decorator.js';
 import { OrgRole } from '../../../src/core/org-role.js';
 import { OwnerScoped, OwnerScopedController } from '../../../src/core/owner-scoped.decorator.js';
+import {
+  discoverControllers,
+  KNOWN_CONTROLLERS,
+  READ_METHODS,
+  routesOf,
+  type RouteEntry,
+} from '../../support/core/discovery/route-discovery.js';
 
 // Keeps cached `user-scoped` reads fresh, failing closed: **every** write (non-GET/HEAD) route in
 // the app, owner-scoped or not, must declare which cached GETs it invalidates —
