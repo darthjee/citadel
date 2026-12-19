@@ -12,11 +12,15 @@ backend/src/
 │                               #   OriginGuard + JwtGuard + OwnerContextGuard + AdminGuard,
 │                               #   CachePolicy/CacheInvalidation interceptors, HttpExceptionFilter
 ├── core/                      # Core layer — always resident, independent of any feature module
-│   ├── jwt.guard.ts           #   global CanActivate verifying the access-token cookie
-│   ├── public.decorator.ts    #   @Public() escape hatch from the JWT guard
-│   ├── admin.guard.ts         #   global CanActivate enforcing @AdminOnly() routes
-│   ├── admin-only.decorator.ts #  @AdminOnly() marker read by AdminGuard
-│   ├── access-token-payload.ts #  shape signed by AuthService / verified by JwtGuard
+│   ├── access/                #   access area — authentication and admin authorization
+│   │   ├── jwt.guard.ts       #     global CanActivate verifying the access-token cookie
+│   │   ├── public.decorator.ts #    @Public() escape hatch from the JWT guard
+│   │   ├── admin.guard.ts     #     global CanActivate enforcing @AdminOnly() routes
+│   │   ├── admin-only.decorator.ts # @AdminOnly() marker read by AdminGuard
+│   │   ├── access-token-payload.ts # shape signed by AuthService / verified by JwtGuard
+│   │   ├── current-user.decorator.ts # @CurrentUser(): injects the verified access-token payload
+│   │   ├── secret-keys.ts     #     buildSecretKeys: current + previous JWT secret keys
+│   │   └── session-lookup.ts  #     SESSION_LOOKUP port / SessionLookup (implemented by auth/)
 │   ├── errors/                #   errors area — standard error body and codes
 │   │   ├── http-exception.filter.ts #  global APP_FILTER writing the standard error body
 │   │   ├── error-codes.ts     #     category/specific error codes + status → code mapping

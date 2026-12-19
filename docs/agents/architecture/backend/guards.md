@@ -29,7 +29,7 @@ reshape it into the standard error body.
 
 ## JWT Guard
 
-`core/jwt.guard.ts` is registered as a global `APP_GUARD` in `AppModule`, so every route requires
+`core/access/jwt.guard.ts` is registered as a global `APP_GUARD` in `AppModule`, so every route requires
 a valid access token by default. Routes that must stay reachable without one (`/health.json`,
 `/ready.json`, and the Auth module's own `login.json`/`register.json`/`refresh.json`/`logoff.json`) opt out with
 `@Public()`. `JwtModule` itself is registered with `{ global: true }` in `AppModule` — without
@@ -38,10 +38,10 @@ that, only modules that import `JwtModule` directly (not just `AuthModule`) can 
 
 ## Admin Guard
 
-`core/admin.guard.ts` is another global `APP_GUARD`, registered in `AppModule` after
+`core/access/admin.guard.ts` is another global `APP_GUARD`, registered in `AppModule` after
 `JwtGuard` and `OwnerContextGuard` (`APP_GUARD`s run in registration order, and `AdminGuard` depends on `request.user`
 already being populated by `JwtGuard`). It is a no-op unless the route (or controller) is
-annotated `@AdminOnly()` (`core/admin-only.decorator.ts`), in which case it requires
+annotated `@AdminOnly()` (`core/access/admin-only.decorator.ts`), in which case it requires
 `request.user.isAdmin === true`, throwing `403 Forbidden` otherwise — it never re-verifies the
 JWT itself. See `docs/agents/modules/auth/admin-authorization.md` for the `isAdmin`
 claim/provisioning details.
