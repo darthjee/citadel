@@ -1,6 +1,6 @@
-import { MAX_ID, parseId } from './validation/parse-id.js';
+import { MAX_ID, parseId } from '../validation/parse-id.js';
 
-export { ownerNotFound } from './validation/parse-id.js';
+export { ownerNotFound } from '../validation/parse-id.js';
 
 // Largest value of MySQL's signed `int` primary key.
 export const MAX_ORG_ID = MAX_ID;

@@ -1,19 +1,19 @@
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { AppModule, buildJwtSignOptions, DEFAULT_ACCESS_TOKEN_TTL_MS } from '../../src/app.module.js';
-import { AuthModule } from '../../src/auth/auth.module.js';
-import { OrganizationService } from '../../src/auth/organization.service.js';
-import { AdminGuard } from '../../src/core/access/admin.guard.js';
-import { JwtGuard } from '../../src/core/access/jwt.guard.js';
-import { CacheInvalidationInterceptor } from '../../src/core/cache/cache-invalidation.interceptor.js';
-import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../../src/core/organization-membership-lookup.js';
-import { OriginGuard } from '../../src/core/origin/origin.guard.js';
-import { OwnerContextGuard } from '../../src/core/owner-context.guard.js';
-import { buildMailConfig } from '../../src/mail/mail.config.js';
-import { MailModule } from '../../src/mail/mail.module.js';
-import { buildPidgeyConfig } from '../../src/pidgey/pidgey.config.js';
-import { PidgeyModule } from '../../src/pidgey/pidgey.module.js';
+import { AppModule, buildJwtSignOptions, DEFAULT_ACCESS_TOKEN_TTL_MS } from '../src/app.module.js';
+import { AuthModule } from '../src/auth/auth.module.js';
+import { OrganizationService } from '../src/auth/organization.service.js';
+import { AdminGuard } from '../src/core/access/admin.guard.js';
+import { JwtGuard } from '../src/core/access/jwt.guard.js';
+import { CacheInvalidationInterceptor } from '../src/core/cache/cache-invalidation.interceptor.js';
+import { OriginGuard } from '../src/core/origin/origin.guard.js';
+import { ORGANIZATION_MEMBERSHIP_LOOKUP } from '../src/core/owner/organization-membership-lookup.js';
+import { OwnerContextGuard } from '../src/core/owner/owner-context.guard.js';
+import { buildMailConfig } from '../src/mail/mail.config.js';
+import { MailModule } from '../src/mail/mail.module.js';
+import { buildPidgeyConfig } from '../src/pidgey/pidgey.config.js';
+import { PidgeyModule } from '../src/pidgey/pidgey.module.js';
 
 // Covers `AppModule`'s `JwtModule.registerAsync` sign-options wiring in
 // isolation (extracted as `buildJwtSignOptions`) — booting the full

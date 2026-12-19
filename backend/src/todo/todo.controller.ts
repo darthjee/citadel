@@ -13,11 +13,11 @@ import {
   type TodoListSummaryResponse,
 } from './todo-response.js';
 import { TodoService } from './todo.service.js';
-import { CurrentOwner } from '../core/current-owner.decorator.js';
-import { MinOrgRole } from '../core/min-org-role.decorator.js';
-import { OrgRole } from '../core/org-role.js';
-import type { OwnerContext } from '../core/owner-context.js';
-import { OwnerScopedController } from '../core/owner-scoped.decorator.js';
+import { CurrentOwner } from '../core/owner/current-owner.decorator.js';
+import { MinOrgRole } from '../core/owner/min-org-role.decorator.js';
+import { OrgRole } from '../core/owner/org-role.js';
+import type { OwnerContext } from '../core/owner/owner-context.js';
+import { OwnerScopedController } from '../core/owner/owner-scoped.decorator.js';
 import { parseId } from '../core/validation/parse-id.js';
 import { StrictBody } from '../core/validation/strict-validation.pipe.js';
 

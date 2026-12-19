@@ -89,7 +89,7 @@ A module that has outgrown a flat root may group its source into area folders (e
 `src/auth/<area>/`); see `docs/agents/architecture/backend/source-layout.md`.
 
 The module's Jest specs live in `tests/<name>/` (`tests/<name>/<area>/` once the module is split
-into areas, as `core/` is for `access/`, `logging/`, `errors/`, `validation/`, `shared/`, `cache/` and `origin/`), not inside the module folder.
+into areas, as `core/` is for `access/`, `logging/`, `errors/`, `validation/`, `shared/`, `cache/`, `origin/` and `owner/`), not inside the module folder.
 
 ## Inter-module communication (hybrid pattern)
 

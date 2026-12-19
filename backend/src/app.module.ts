@@ -15,7 +15,7 @@ import { HttpExceptionFilter } from './core/errors/http-exception.filter.js';
 import { LoggingModule } from './core/logging/logging.module.js';
 import { RequestContextMiddleware } from './core/logging/request-context.middleware.js';
 import { OriginGuard } from './core/origin/origin.guard.js';
-import { OwnerContextGuard } from './core/owner-context.guard.js';
+import { OwnerContextGuard } from './core/owner/owner-context.guard.js';
 import { LazyModuleLoaderService } from './core/shared/lazy-module-loader.service.js';
 import { HealthController } from './health/health.controller.js';
 import { HealthService } from './health/health.service.js';

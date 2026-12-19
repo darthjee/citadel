@@ -12,18 +12,18 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, NestFactory } from '@nestjs/core';
 import type { Request } from 'express';
 import request from 'supertest';
-import { CacheInvalidationInterceptor } from '../../src/core/cache/cache-invalidation.interceptor.js';
-import { CachePolicyInterceptor } from '../../src/core/cache/cache-policy.interceptor.js';
-import { CurrentOwner } from '../../src/core/current-owner.decorator.js';
-import { HttpExceptionFilter } from '../../src/core/errors/http-exception.filter.js';
-import { LoggingModule } from '../../src/core/logging/logging.module.js';
-import { MinOrgRole } from '../../src/core/min-org-role.decorator.js';
-import { OrgRole } from '../../src/core/org-role.js';
-import { ORGANIZATION_MEMBERSHIP_LOOKUP, type OrganizationMembershipLookup } from '../../src/core/organization-membership-lookup.js';
-import { OwnerContextGuard } from '../../src/core/owner-context.guard.js';
-import type { OwnerContext } from '../../src/core/owner-context.js';
-import { OwnerScopedController } from '../../src/core/owner-scoped.decorator.js';
-import { LazyModuleLoaderService } from '../../src/core/shared/lazy-module-loader.service.js';
+import { CacheInvalidationInterceptor } from '../../../src/core/cache/cache-invalidation.interceptor.js';
+import { CachePolicyInterceptor } from '../../../src/core/cache/cache-policy.interceptor.js';
+import { HttpExceptionFilter } from '../../../src/core/errors/http-exception.filter.js';
+import { LoggingModule } from '../../../src/core/logging/logging.module.js';
+import { CurrentOwner } from '../../../src/core/owner/current-owner.decorator.js';
+import { MinOrgRole } from '../../../src/core/owner/min-org-role.decorator.js';
+import { OrgRole } from '../../../src/core/owner/org-role.js';
+import { ORGANIZATION_MEMBERSHIP_LOOKUP, type OrganizationMembershipLookup } from '../../../src/core/owner/organization-membership-lookup.js';
+import { OwnerContextGuard } from '../../../src/core/owner/owner-context.guard.js';
+import type { OwnerContext } from '../../../src/core/owner/owner-context.js';
+import { OwnerScopedController } from '../../../src/core/owner/owner-scoped.decorator.js';
+import { LazyModuleLoaderService } from '../../../src/core/shared/lazy-module-loader.service.js';
 
 // Proves the owner-context mechanism depends only on `core/` and the `ORGANIZATION_MEMBERSHIP_LOOKUP`
 // port: nothing here imports `src/auth/`. The membership check is a fake, and `request.user` is set by

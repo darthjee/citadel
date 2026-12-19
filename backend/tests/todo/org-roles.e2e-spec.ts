@@ -13,7 +13,7 @@ import {
   withoutTimestamp,
 } from './support/build-todo-test-app.js';
 import { ORG_MEMBERS, seedOrgRoles, UNIFORM_403, UNIFORM_404 } from './support/owner-matrix.js';
-import { hasMinRole, OrgRole } from '../../src/core/org-role.js';
+import { hasMinRole, OrgRole } from '../../src/core/owner/org-role.js';
 
 // The per-role matrix: every owner-scoped todo write route, under `/orgs/:orgId/todo/...`, against
 // an `owner`, an `admin`, a `user` and a non-member. A role at or above the route's `@MinOrgRole`

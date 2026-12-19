@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { ADMIN, ALICE, ALICE_ORG, BOB, BOB_ORG, createItem, createList, type TodoTestApp } from './build-todo-test-app.js';
-import { OrgRole } from '../../../src/core/org-role.js';
+import { OrgRole } from '../../../src/core/owner/org-role.js';
 
 // Fixtures and cases for the owner-context 404 matrix over todo lists and their items (see
 // `docs/agents/architecture/owner-context.md`).

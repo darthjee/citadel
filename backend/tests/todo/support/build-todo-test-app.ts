@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import type { OrgRole } from '../../../src/core/org-role.js';
+import type { OrgRole } from '../../../src/core/owner/org-role.js';
 import { TodoItem } from '../../../src/todo/entities/todo-item.entity.js';
 import { TodoList } from '../../../src/todo/entities/todo-list.entity.js';
 import { TodoModule } from '../../../src/todo/todo.module.js';

@@ -14,7 +14,7 @@ is the live owner-scoped module built on this mechanism. Security rules and the 
 
 ## Pieces
 
-All in `backend/src/core/`:
+All in `backend/src/core/owner/`:
 
 | Piece | File | Role |
 |---|---|---|
@@ -67,7 +67,7 @@ type OwnerScope =
 ## Guard flow and check order
 
 Global guards run in registration order: `OriginGuard` → `JwtGuard` → `OwnerContextGuard` →
-`AdminGuard` (`tests/core/app.module.spec.ts` pins it). `OwnerContextGuard` needs `request.user`,
+`AdminGuard` (`tests/app.module.spec.ts` pins it). `OwnerContextGuard` needs `request.user`,
 so it stays right after `JwtGuard`. On a route without `@OwnerScoped()` it is a no-op.
 
 On an owner-scoped route, **the order is the contract**:

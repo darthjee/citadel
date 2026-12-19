@@ -8,7 +8,7 @@ import { CurrentUser } from '../core/access/current-user.decorator.js';
 import { CacheClass } from '../core/cache/cache-class.js';
 import { InvalidatesPaths } from '../core/cache/cache-invalidation.decorator.js';
 import { CachePolicy } from '../core/cache/cache-policy.decorator.js';
-import { ownerNotFound, parseOrgId } from '../core/parse-org-id.js';
+import { ownerNotFound, parseOrgId } from '../core/owner/parse-org-id.js';
 import { StrictBody } from '../core/validation/strict-validation.pipe.js';
 
 /**

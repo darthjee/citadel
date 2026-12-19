@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { In, IsNull, QueryFailedError, type Repository } from 'typeorm';
-import { type OwnerScope } from '../../src/core/owner-context.js';
+import { type OwnerScope } from '../../src/core/owner/owner-context.js';
 import type { TodoItem } from '../../src/todo/entities/todo-item.entity.js';
 import type { TodoList } from '../../src/todo/entities/todo-list.entity.js';
 import { TodoService } from '../../src/todo/todo.service.js';

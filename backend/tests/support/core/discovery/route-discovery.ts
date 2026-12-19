@@ -6,8 +6,8 @@ import { METHOD_METADATA, PATH_METADATA, ROUTE_ARGS_METADATA } from '@nestjs/com
 import { RouteParamtypes } from '@nestjs/common/enums/route-paramtypes.enum.js';
 import { type CacheInvalidation, INVALIDATION_KEY } from '../../../../src/core/cache/cache-invalidation.decorator.js';
 import { CACHE_CLASS_KEY } from '../../../../src/core/cache/cache-policy.decorator.js';
-import { MIN_ORG_ROLE_KEY } from '../../../../src/core/min-org-role.decorator.js';
-import { IS_OWNER_SCOPED_KEY } from '../../../../src/core/owner-scoped.decorator.js';
+import { MIN_ORG_ROLE_KEY } from '../../../../src/core/owner/min-org-role.decorator.js';
+import { IS_OWNER_SCOPED_KEY } from '../../../../src/core/owner/owner-scoped.decorator.js';
 
 // Static route discovery shared by the coverage specs in `tests/core/**/`: walks every
 // `*.controller.ts` under `src/` (skipping `tests/` folders), imports it and reads each route's

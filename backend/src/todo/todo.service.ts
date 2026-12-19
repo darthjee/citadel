@@ -1,10 +1,10 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, QueryFailedError, Repository } from 'typeorm';
-import { ErrorCodes } from '../core/errors/error-codes.js';
-import { type OwnerScope, ownerWhere } from '../core/owner-context.js';
 import { TodoItem } from './entities/todo-item.entity.js';
 import { TodoList } from './entities/todo-list.entity.js';
+import { ErrorCodes } from '../core/errors/error-codes.js';
+import { type OwnerScope, ownerWhere } from '../core/owner/owner-context.js';
 import { ownerNotFound } from '../core/validation/parse-id.js';
 
 // MySQL `ER_ROW_IS_REFERENCED_2`: deleting a parent row still referenced by a RESTRICT FK.
