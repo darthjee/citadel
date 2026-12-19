@@ -17,15 +17,15 @@ import { PasswordRecoveryRequest } from '../../../../src/auth/entities/password-
 import { PasswordResetToken } from '../../../../src/auth/entities/password-reset-token.entity.js';
 import { RefreshToken } from '../../../../src/auth/entities/refresh-token.entity.js';
 import { User } from '../../../../src/auth/entities/user.entity.js';
-import { AdminGuard } from '../../../../src/core/admin.guard.js';
+import { AdminGuard } from '../../../../src/core/access/admin.guard.js';
 import { CacheInvalidationInterceptor } from '../../../../src/core/cache/cache-invalidation.interceptor.js';
 import { CachePolicyInterceptor } from '../../../../src/core/cache/cache-policy.interceptor.js';
 import { HttpExceptionFilter } from '../../../../src/core/errors/http-exception.filter.js';
-import { JwtGuard } from '../../../../src/core/jwt.guard.js';
+import { JwtGuard } from '../../../../src/core/access/jwt.guard.js';
 import { LoggingModule } from '../../../../src/core/logging/logging.module.js';
 import { OriginGuard } from '../../../../src/core/origin/origin.guard.js';
 import { OwnerContextGuard } from '../../../../src/core/owner-context.guard.js';
-import { SESSION_LOOKUP } from '../../../../src/core/session-lookup.js';
+import { SESSION_LOOKUP } from '../../../../src/core/access/session-lookup.js';
 import {
   createInMemoryOrganizationRepos,
   type InMemoryMembershipRepo,

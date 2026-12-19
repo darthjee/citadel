@@ -1,6 +1,6 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
-import type { AccessTokenPayload } from '../../src/core/access-token-payload.js';
-import { getCurrentUser } from '../../src/core/current-user.decorator.js';
+import type { AccessTokenPayload } from '../../../src/core/access/access-token-payload.js';
+import { getCurrentUser } from '../../../src/core/access/current-user.decorator.js';
 
 function contextFor(request: Record<string, unknown>): ExecutionContext {
   return {
