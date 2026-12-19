@@ -10,7 +10,7 @@ import {
 import { ownerRole, type OwnerContext } from './owner-context.js';
 import { IS_OWNER_SCOPED_KEY } from './owner-scoped.decorator.js';
 import { ownerNotFound, parseOrgId } from './parse-org-id.js';
-import { readBooleanMetadata } from './shared/boolean-metadata.js';
+import { readBooleanMetadata } from '../shared/boolean-metadata.js';
 
 /**
  * Global guard resolving the `OwnerContext` of every `@OwnerScoped()` route,
