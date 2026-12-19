@@ -5,7 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module.js';
 import { buildCorsOptions } from './core/cors-config.js';
-import { LoggerService } from './core/logger.service.js';
+import { LoggerService } from './core/logging/logger.service.js';
 import { buildSecretKeys } from './core/secret-keys.js';
 
 /**

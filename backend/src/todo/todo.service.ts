@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, QueryFailedError, Repository } from 'typeorm';
-import { ErrorCodes } from '../core/error-codes.js';
+import { ErrorCodes } from '../core/errors/error-codes.js';
 import { type OwnerScope, ownerWhere } from '../core/owner-context.js';
 import { ownerNotFound } from '../core/parse-id.js';
 import { TodoItem } from './entities/todo-item.entity.js';

@@ -6,7 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { PasswordRecoveryAbuseGuardService } from './password-recovery-abuse-guard.service.js';
-import { LoggerService } from '../../core/logger.service.js';
+import { LoggerService } from '../../core/logging/logger.service.js';
 import { hashToken } from '../../core/token-hash.js';
 import { RecoverDto } from '../dto/recover.dto.js';
 import { ResetPasswordDto } from '../dto/reset-password.dto.js';

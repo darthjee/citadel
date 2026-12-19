@@ -4,7 +4,7 @@ import { CronExpression, SchedulerRegistry } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CronJob } from 'cron';
 import { ObjectLiteral, Repository } from 'typeorm';
-import { LoggerService } from '../../core/logger.service.js';
+import { LoggerService } from '../../core/logging/logger.service.js';
 import { getNumberConfig } from '../../core/numeric-config.js';
 import { DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS } from '../authorization-request-abuse-guard.service.js';
 import { AccountEditLockout } from '../entities/account-edit-lockout.entity.js';

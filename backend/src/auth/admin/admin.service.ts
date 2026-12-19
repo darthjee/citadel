@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
-import { ErrorCodes } from '../../core/error-codes.js';
+import { ErrorCodes } from '../../core/errors/error-codes.js';
 import { MailService } from '../../mail/mail.service.js';
 import { UserUpdateService } from '../account/user-update.service.js';
 import { AuthService } from '../auth.service.js';

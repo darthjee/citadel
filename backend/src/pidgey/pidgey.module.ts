@@ -4,7 +4,7 @@ import { PidgeyClient } from 'pidgey-client';
 import { PidgeyEmailMethod } from './pidgey-email.method.js';
 import { buildPidgeyConfig, type PidgeyConfig } from './pidgey.config.js';
 import { PIDGEY_CLIENT, PIDGEY_CONFIG, PIDGEY_EMAIL_METHOD } from './pidgey.tokens.js';
-import { LoggerService } from '../core/logger.service.js';
+import { LoggerService } from '../core/logging/logger.service.js';
 import type { MailConfig } from '../mail/mail.config.js';
 import { MailModule } from '../mail/mail.module.js';
 import { MailService } from '../mail/mail.service.js';
