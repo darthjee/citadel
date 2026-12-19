@@ -164,7 +164,7 @@ The frontend counterpart lives under `frontend/assets/js/components/resources/to
    Keep at least one owner-scoped controller, or re-comment the three "discovers owner-scoped …
    (> 0)" assertions in `min-org-role.coverage.spec.ts`, `owner-scoped.coverage.spec.ts` and
    `cache-invalidation.coverage.spec.ts`.
-4. Remove `LIST_HAS_ITEMS` from `core/error-codes.ts`.
+4. Remove `LIST_HAS_ITEMS` from `core/errors/error-codes.ts`.
 5. Frontend: the `todo` pages, the `ROUTES_CONTEXT` entries, the `SECTIONS_CONTEXT` row, the header
    link, `TodoClient` and `MANAGE_LISTS`.
 6. This doc and the links to it (docs index, [routes](../backend/routes.md),

@@ -22,7 +22,7 @@ stays a `500` (`INTERNAL_ERROR`).
 
 ## Error codes
 
-User-approval error codes (`core/error-codes.ts`), each message exported as a constant next to
+User-approval error codes (`core/errors/error-codes.ts`), each message exported as a constant next to
 its throw site:
 
 | Code | HTTP | Message | Thrown by |

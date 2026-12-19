@@ -26,7 +26,9 @@ against a real MySQL:
   - integration specs in `backend/tests/integration/<module>/<area>/`.
 
   Modules not yet migrated keep the flat `backend/tests/<module>/` layout until their own issue.
-  The auth helpers already follow it; the auth specs are still flat.
+  The auth helpers already follow it; the auth specs are still flat. Core specs go to
+  `backend/tests/core/<area>/` and core helpers to `backend/tests/support/core/<kind>/`; the
+  core specs not yet moved into an area stay flat in `backend/tests/core/`.
 - **Shared auth test modules** (`tests/support/auth/<kind>/`): none registers jest hooks at
   import time, and helpers taking the e2e context read its getters at call time. A helper goes to
   the kind matching its main export. `requests/` (and `fixtures/`) import `TestAppContext` from

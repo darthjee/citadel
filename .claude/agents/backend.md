@@ -66,7 +66,7 @@ Citadel Placeholder follows this module classification (see `docs/agents/archite
 
 | Type | Loading | Examples |
 |---|---|---|
-| Core | Always resident, at boot | `src/core/` — JWT Guard, DB connection, CacheToken Service, LazyModuleLoader wrapper |
+| Core | Always resident, at boot | `src/core/<area>/` — JWT Guard, DB connection, CacheToken Service, LazyModuleLoader wrapper, grouped into area folders (`logging/`, `errors/`, ...; see `docs/agents/architecture/backend/source-layout.md`) |
 | Always-on | Always resident, at boot | Auth and Mail modules (imported directly into `AppModule`) |
 | Lazy | On demand, first request | Future domain modules |
 
@@ -88,7 +88,8 @@ Every feature module (`src/<name>/`) follows the same shape:
 A module that has outgrown a flat root may group its source into area folders (e.g.
 `src/auth/<area>/`); see `docs/agents/architecture/backend/source-layout.md`.
 
-The module's Jest specs live in `tests/<name>/`, not inside the module folder.
+The module's Jest specs live in `tests/<name>/` (`tests/<name>/<area>/` once the module is split
+into areas, as `core/` is for `logging/` and `errors/`), not inside the module folder.
 
 ## Inter-module communication (hybrid pattern)
 
