@@ -1,4 +1,4 @@
-import { getNumberConfig } from '../../src/core/numeric-config.js';
+import { getNumberConfig } from '../../../src/core/shared/numeric-config.js';
 
 /**
  * Builds a minimal fake `ConfigService`, only populating the `get` method `getNumberConfig` reads.

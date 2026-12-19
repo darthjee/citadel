@@ -16,7 +16,7 @@ import { CacheInvalidationInterceptor } from '../../src/core/cache-invalidation.
 import { CachePolicyInterceptor } from '../../src/core/cache-policy.interceptor.js';
 import { CurrentOwner } from '../../src/core/current-owner.decorator.js';
 import { HttpExceptionFilter } from '../../src/core/errors/http-exception.filter.js';
-import { LazyModuleLoaderService } from '../../src/core/lazy-module-loader.service.js';
+import { LazyModuleLoaderService } from '../../src/core/shared/lazy-module-loader.service.js';
 import { LoggingModule } from '../../src/core/logging/logging.module.js';
 import { MinOrgRole } from '../../src/core/min-org-role.decorator.js';
 import { OrgRole } from '../../src/core/org-role.js';

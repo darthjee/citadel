@@ -3,7 +3,7 @@ import { IsString } from 'class-validator';
 import { CurrentOwner } from '../../../../src/core/current-owner.decorator.js';
 import type { OwnerContext } from '../../../../src/core/owner-context.js';
 import { OwnerScopedController } from '../../../../src/core/owner-scoped.decorator.js';
-import { StrictBody } from '../../../../src/core/strict-validation.pipe.js';
+import { StrictBody } from '../../../../src/core/validation/strict-validation.pipe.js';
 
 // Body accepted by the test-only echo route: `label` only.
 export class WidgetEchoDto {

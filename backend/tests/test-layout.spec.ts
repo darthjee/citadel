@@ -70,7 +70,7 @@ describe('backend test layout', () => {
     const visited = walkTree(SRC_ROOT).map((entry) => relative(SRC_ROOT, entry.path));
 
     expect(visited).toEqual(
-      expect.arrayContaining(['app.module.ts', 'auth', 'core', join('core', 'lazy-module-loader.service.ts')]),
+      expect.arrayContaining(['app.module.ts', 'auth', 'core', join('core', 'shared', 'lazy-module-loader.service.ts')]),
     );
   });
 
