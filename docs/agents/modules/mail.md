@@ -194,6 +194,6 @@ transporter, and injects it into `MailService` as `MAIL_METHODS`.
   `{ resetUrl }`: registry key present, static subject, the URL on its own line, the two
   reassurance sentences present, no `html`, and the missing-`resetUrl` throw.
 - `tests/mail/template-registry.spec.ts` — unit specs for `buildTemplateRegistry` over a
-  `tests/mail/fixtures/` template tree: keying, trailing-newline strip, verbatim bodies, the
+  `tests/support/mail/fixtures/` template tree: keying, trailing-newline strip, verbatim bodies, the
   optional-`html` branch, frozen output, the missing-`body.txt` throw, and the
   empty/absent-directory branches.

@@ -82,6 +82,9 @@ against a real MySQL:
   - `mail-service.ts`: the mail configs (`enabledConfig`/`disabledConfig`), the send and template
     params, the `entryPoints` matrix and `buildMailService()`, a `MailService` over fresh
     `deliver`/`logger` mocks.
+- **Shared mail fixtures** (`tests/support/mail/fixtures/`): the static template trees
+  (`templates-ok`, `templates-broken`, `templates-missing-subject`, `templates-empty`) read from
+  disk by `tests/mail/template-registry.spec.ts`.
 - **`LazyModuleLoader`-dependent specs**: need a real Nest application context
   (`NestFactory.createApplicationContext`), not a bare `Test.createTestingModule` — the loader's
   internals (module scanning) aren't fully wired by the lightweight testing container.
