@@ -1,7 +1,8 @@
 import { join } from 'node:path';
 import { buildTemplateRegistry, readTemplateFile } from '../../src/mail/template-registry.js';
 
-const fixture = (...segments: string[]): string => join(__dirname, 'fixtures', ...segments);
+const fixture = (...segments: string[]): string =>
+  join(__dirname, '..', 'support', 'mail', 'fixtures', ...segments);
 
 type TemplateFileName = Parameters<typeof readTemplateFile>[1];
 
