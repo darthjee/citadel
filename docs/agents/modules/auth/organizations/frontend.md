@@ -69,12 +69,12 @@ so the UI renders no control rather than an optimistic one.
   `refreshRole` is the org-list refetch. `useCan(action)` is `can(role, action)` for the active
   context.
 - **One org-list load per session** (`OrgListController`): `GET /orgs.json`
-  (`client/OrganizationsClient.js`) on the first logged-in `AuthEvents` event of a user, never on
+  (`client/resources/OrganizationsClient.js`) on the first logged-in `AuthEvents` event of a user, never on
   navigation; a logout clears the list; a failed load sets `orgsError`; late answers from a
   previous session are ignored. Entry resolution runs after each session's first load. An empty
   list is a valid result, not an error.
 - **Role refresh on `403`**: `ApiClient` emits `permission:forbidden`
-  (`client/PermissionEvents.js`) on every `403` before throwing; `forbiddenRefreshEffect`
+  (`client/events/PermissionEvents.js`) on every `403` before throwing; `forbiddenRefreshEffect`
   refetches the list once per burst (an in-flight flag drops events arriving during a refresh), so
   a page with five forbidden requests triggers one refetch. The `403` **is** the signal: nothing
   polls or pushes. A demoted admin therefore still sees a control until one click answers `403`,

@@ -1,5 +1,5 @@
 import TodoLoader, { buildTodoLoadEffect } from '../../../../../../../../assets/js/components/resources/todo/pages/controllers/TodoLoader.js';
-import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../assets/js/client/http/ApiError.js';
 import sessionExpiredError from '../../../../../../../support/sessionExpiredError.js';
 
 const ORG = { kind: 'organization', orgId: 5 };

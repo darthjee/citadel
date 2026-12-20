@@ -2,9 +2,9 @@ import OrgListController, {
   EMPTY_ORG_STATE,
   buildOrgListEffect,
 } from '../../../../../../../assets/js/components/common/ownerContext/controllers/OrgListController.js';
-import ApiError from '../../../../../../../assets/js/client/ApiError.js';
-import AuthEvents from '../../../../../../../assets/js/client/AuthEvents.js';
-import OrganizationsClient from '../../../../../../../assets/js/client/OrganizationsClient.js';
+import ApiError from '../../../../../../../assets/js/client/http/ApiError.js';
+import AuthEvents from '../../../../../../../assets/js/client/events/AuthEvents.js';
+import OrganizationsClient from '../../../../../../../assets/js/client/resources/OrganizationsClient.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../support/fakeWindow.js';
 
 const ORGS = [{ id: 5, name: 'Acme', role: 'owner' }];

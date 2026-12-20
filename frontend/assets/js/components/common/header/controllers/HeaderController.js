@@ -1,8 +1,8 @@
-import AccountsClient from '../../../../client/AccountsClient.js';
-import AuthSession from '../../../../client/AuthSession.js';
-import AuthEvents from '../../../../client/AuthEvents.js';
-import AuthStatus from '../../../../client/AuthStatus.js';
-import LoginModalEvents from '../../../../client/LoginModalEvents.js';
+import AccountsClient from '../../../../client/resources/AccountsClient.js';
+import AuthSession from '../../../../client/session/AuthSession.js';
+import AuthEvents from '../../../../client/events/AuthEvents.js';
+import AuthStatus from '../../../../client/session/AuthStatus.js';
+import LoginModalEvents from '../../../../client/events/LoginModalEvents.js';
 import { redirectHome } from '../../../../utils/routing/redirects.js';
 
 /**

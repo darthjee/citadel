@@ -1,5 +1,5 @@
 import TodoListController from '../../../../../../../../assets/js/components/resources/todo/pages/controllers/TodoListController.js';
-import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../assets/js/client/http/ApiError.js';
 import { installFakeWindow, uninstallFakeWindow } from '../../../../../../../support/fakeWindow.js';
 import sessionExpiredError from '../../../../../../../support/sessionExpiredError.js';
 

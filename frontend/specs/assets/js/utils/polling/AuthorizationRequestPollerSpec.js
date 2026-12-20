@@ -1,4 +1,4 @@
-import ApiError from '../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../assets/js/client/http/ApiError.js';
 import AuthorizationRequestPoller, {
   buildPollTick,
 } from '../../../../../assets/js/utils/polling/AuthorizationRequestPoller.js';

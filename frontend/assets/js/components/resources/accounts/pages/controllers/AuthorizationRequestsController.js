@@ -1,11 +1,11 @@
-import AccountsClient from '../../../../../client/AccountsClient.js';
-import isSessionExpired from '../../../../../client/isSessionExpired.js';
+import AccountsClient from '../../../../../client/resources/AccountsClient.js';
+import isSessionExpired from '../../../../../client/http/isSessionExpired.js';
 
 /**
  * Controller for the "My account → Authorizations" page: lists the caller's own open
  * authorization requests and lets them approve or deny each one. Every method that reaches
  * {@link AccountsClient} treats a session-expired rejection the same way: return immediately,
- * without touching any state — {@link module:client/ApiClient} already opened the login modal
+ * without touching any state — {@link module:client/http/ApiClient} already opened the login modal
  * itself on a session-expired `401`, so there is nothing left for this page to do.
  */
 export default class AuthorizationRequestsController {

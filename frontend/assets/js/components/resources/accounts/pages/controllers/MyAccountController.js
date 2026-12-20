@@ -1,4 +1,4 @@
-import AccountsClient from '../../../../../client/AccountsClient.js';
+import AccountsClient from '../../../../../client/resources/AccountsClient.js';
 import AccountEditFormController from '../../../../common/forms/controllers/AccountEditFormController.js';
 
 /**

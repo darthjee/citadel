@@ -1,4 +1,4 @@
-import { isSessionExpired } from '../../../../../client/isSessionExpired.js';
+import { isSessionExpired } from '../../../../../client/http/isSessionExpired.js';
 
 /** Message shown when deleting a list that still has items (`409 LIST_HAS_ITEMS`). */
 export const LIST_HAS_ITEMS_MESSAGE = "Delete the list's items first";

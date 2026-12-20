@@ -1,6 +1,6 @@
-import AuthEvents from '../../../../client/AuthEvents.js';
-import { isSessionExpired } from '../../../../client/isSessionExpired.js';
-import OrganizationsClient from '../../../../client/OrganizationsClient.js';
+import AuthEvents from '../../../../client/events/AuthEvents.js';
+import { isSessionExpired } from '../../../../client/http/isSessionExpired.js';
+import OrganizationsClient from '../../../../client/resources/OrganizationsClient.js';
 
 /** Org-list state of a logged-out session. */
 export const EMPTY_ORG_STATE = Object.freeze({

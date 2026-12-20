@@ -1,4 +1,4 @@
-import AuthSession from '../../../../assets/js/client/AuthSession.js';
+import AuthSession from '../../../../../assets/js/client/session/AuthSession.js';
 
 describe('AuthSession', () => {
   afterEach(() => {
