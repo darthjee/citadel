@@ -1,6 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { MembershipRole, type OrganizationMembership } from '../../../src/auth/entities/organization-membership.entity.js';
-import { OrganizationService } from '../../../src/auth/organization.service.js';
+import { OrganizationService } from '../../../src/auth/organization/organization.service.js';
 import { ownerNotFound } from '../../../src/core/owner/parse-org-id.js';
 import { createInMemoryOrganizationRepos } from '../../support/auth/doubles/in-memory-organization-repos.js';
 

@@ -3,7 +3,7 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { AppModule, buildJwtSignOptions, DEFAULT_ACCESS_TOKEN_TTL_MS } from '../src/app.module.js';
 import { AuthModule } from '../src/auth/auth.module.js';
-import { OrganizationService } from '../src/auth/organization.service.js';
+import { OrganizationService } from '../src/auth/organization/organization.service.js';
 import { AdminGuard } from '../src/core/access/admin.guard.js';
 import { JwtGuard } from '../src/core/access/jwt.guard.js';
 import { CacheInvalidationInterceptor } from '../src/core/cache/cache-invalidation.interceptor.js';

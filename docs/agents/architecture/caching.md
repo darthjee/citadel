@@ -179,7 +179,7 @@ on create). A new `user-scoped` read exposing data they write must revisit that 
   `InvalidatesOwner()`, `InvalidatesPaths(build)` or `NoCacheInvalidation()`;
 - a write route under `orgs/:orgId/members` does not use
   `InvalidatesPaths(organizationMembershipInvalidation)`
-  (`backend/src/auth/organization-invalidation.ts`; when `:orgId` fails strict parsing it returns
+  (`backend/src/auth/organization/organization-invalidation.ts`; when `:orgId` fails strict parsing it returns
   the list alone). Membership or role writes mounted elsewhere must use it too, but the spec cannot
   detect them.
 

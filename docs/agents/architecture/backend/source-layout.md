@@ -70,8 +70,6 @@ backend/src/
 │   ├── auth.module.ts
 │   ├── auth.controller.ts
 │   ├── auth.service.ts
-│   ├── organization.service.ts # organizations + memberships (only membership writer) — see docs/agents/modules/auth/organizations.md
-│   ├── organization.controller.ts # /orgs.json, /orgs/:orgId.json
 │   ├── account/               # account area — account edits, edit lockout, registration approval
 │   │   ├── account.service.ts
 │   │   ├── account-edit-abuse-guard.service.ts
@@ -82,6 +80,17 @@ backend/src/
 │   │   └── admin.service.ts
 │   ├── cleanup/               # cleanup area — scheduled cleanup of stale auth rows
 │   │   └── auth-cleanup.service.ts
+│   ├── device-authorization/  # device-authorization area — authorization-request flow and its abuse guard
+│   │   ├── authorization-request.controller.ts
+│   │   ├── authorization-request.service.ts
+│   │   ├── authorization-request-abuse-guard.service.ts
+│   │   ├── authorization-request-result.ts
+│   │   └── authorization-request-transition.ts
+│   ├── organization/          # organization area — organizations and memberships, see docs/agents/modules/auth/organizations.md
+│   │   ├── organization.controller.ts # /orgs.json, /orgs/:orgId.json
+│   │   ├── organization.service.ts # organizations + memberships (only membership writer)
+│   │   ├── organization-invalidation.ts
+│   │   └── organization-response.ts
 │   ├── password-recovery/     # password-recovery area — recover/reset flow and its throttle
 │   │   ├── password-reset.service.ts
 │   │   └── password-recovery-abuse-guard.service.ts
@@ -136,8 +145,6 @@ For `backend/src/core/`:
 - a new core file goes into its area folder, not into the root of `core/`;
 - a file used by several areas goes to the area that owns the concept; `shared/` is only for
   standalone utilities with no owning concern.
-
-The remaining auth files move into their areas in follow-up issues.
 
 Tests live outside this tree, in `backend/tests/`, mirroring `src/` (`tests/<module>/`) — see
 [Testing](testing.md).

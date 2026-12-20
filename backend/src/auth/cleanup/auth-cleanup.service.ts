@@ -6,7 +6,7 @@ import { CronJob } from 'cron';
 import { ObjectLiteral, Repository } from 'typeorm';
 import { LoggerService } from '../../core/logging/logger.service.js';
 import { getNumberConfig } from '../../core/shared/numeric-config.js';
-import { DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS } from '../authorization-request-abuse-guard.service.js';
+import { DEFAULT_AUTHORIZATION_REQUEST_CREATE_WINDOW_MS } from '../device-authorization/authorization-request-abuse-guard.service.js';
 import { AccountEditLockout } from '../entities/account-edit-lockout.entity.js';
 import { AuthorizationRequest } from '../entities/authorization-request.entity.js';
 import { PasswordRecoveryRequest } from '../entities/password-recovery-request.entity.js';
