@@ -1,5 +1,5 @@
 import MyAccountController from '../../../../../../../../assets/js/components/resources/accounts/pages/controllers/MyAccountController.js';
-import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../assets/js/client/http/ApiError.js';
 import { itBehavesLikeAnAccountEditFormController } from '../../../../../../../support/accountEditFormControllerExamples.js';
 
 describe('MyAccountController', () => {

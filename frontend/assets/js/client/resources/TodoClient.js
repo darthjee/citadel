@@ -1,6 +1,6 @@
-import ApiClient from './ApiClient.js';
-import pickDefined from './pickDefined.js';
-import { contextPath } from '../utils/context/ownerContext.js';
+import ApiClient from '../http/ApiClient.js';
+import pickDefined from '../http/pickDefined.js';
+import { contextPath } from '../../utils/context/ownerContext.js';
 
 /**
  * Build the API path of a todo resource for an owner context.

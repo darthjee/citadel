@@ -23,7 +23,7 @@ Part of [Auth — Organizations](../organizations.md).
   [Owner context — Tests](../../../architecture/owner-context.md#tests).
 - Frontend (Jasmine, `frontend/specs/`): `utils/routing/` (resolver order, malformed-id guard,
   `extractContextParams`, sections, hash query), `utils/context/`, `utils/permissions/`,
-  `client/OrganizationsClientSpec.js`, `client/PermissionEventsSpec.js`,
+  `client/resources/OrganizationsClientSpec.js`, `client/events/PermissionEventsSpec.js`,
   `components/common/ownerContext/`, `components/resources/organizations/pages/` (controllers,
   helpers and `OrganizationPagesSpec.js` with the shared `specs/support/roleGatedPageExamples.js`),
   `components/common/header/contextSwitcher/`, `components/common/notFound/`,

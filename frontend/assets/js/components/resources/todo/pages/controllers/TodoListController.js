@@ -1,4 +1,4 @@
-import TodoClient from '../../../../../client/TodoClient.js';
+import TodoClient from '../../../../../client/resources/TodoClient.js';
 import { contextHash } from '../../../../../utils/context/ownerContext.js';
 import { validateRequiredText } from '../../../../../utils/validation/fieldValidators.js';
 import navigate from '../../../organizations/pages/controllers/navigation.js';

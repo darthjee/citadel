@@ -1,5 +1,5 @@
-import AdminClient from '../../../../../client/AdminClient.js';
-import isSessionExpired from '../../../../../client/isSessionExpired.js';
+import AdminClient from '../../../../../client/resources/AdminClient.js';
+import isSessionExpired from '../../../../../client/http/isSessionExpired.js';
 import { redirectIfForbidden } from '../../../../../utils/routing/redirects.js';
 
 /**

@@ -1,5 +1,5 @@
 import TodoListFormController from '../../../../../../../../assets/js/components/resources/todo/pages/controllers/TodoListFormController.js';
-import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
+import ApiError from '../../../../../../../../assets/js/client/http/ApiError.js';
 import sessionExpiredError from '../../../../../../../support/sessionExpiredError.js';
 
 const PERSONAL = { kind: 'personal' };

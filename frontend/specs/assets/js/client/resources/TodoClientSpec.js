@@ -1,6 +1,6 @@
-import TodoClient from '../../../../assets/js/client/TodoClient.js';
-import ApiClient from '../../../../assets/js/client/ApiClient.js';
-import { fetchSequence } from '../../../support/fetchSequence.js';
+import TodoClient from '../../../../../assets/js/client/resources/TodoClient.js';
+import ApiClient from '../../../../../assets/js/client/http/ApiClient.js';
+import { fetchSequence } from '../../../../support/fetchSequence.js';
 
 const PERSONAL = { kind: 'personal' };
 const ORG = { kind: 'organization', orgId: 5 };

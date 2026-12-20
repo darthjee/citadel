@@ -1,5 +1,5 @@
-import OrganizationsClient from '../../../../assets/js/client/OrganizationsClient.js';
-import ApiClient from '../../../../assets/js/client/ApiClient.js';
+import OrganizationsClient from '../../../../../assets/js/client/resources/OrganizationsClient.js';
+import ApiClient from '../../../../../assets/js/client/http/ApiClient.js';
 
 describe('OrganizationsClient', () => {
   describe('.list', () => {

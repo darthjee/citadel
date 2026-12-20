@@ -1,4 +1,4 @@
-import AccountsClient from '../../client/AccountsClient.js';
+import AccountsClient from '../../client/resources/AccountsClient.js';
 
 const DEFAULT_INTERVAL_MS = 5000;
 

@@ -51,10 +51,13 @@ frontend/assets/js/
       organizations/pages/     # OrganizationNew, OrganizationOverview, OrganizationEdit +
                                #   controllers/ (shared OrganizationFormController, loader,
                                #   navigation) and helpers/
-  client/                      # AccountsClient, AdminClient, ApiClient, ApiError,
-                                #   AuthSession, AuthEvents, AuthStatus, LoginModalEvents,
-                                #   OrganizationsClient, PermissionEvents,
-                                #   pickDefined.js (drops undefined keys from request bodies)
+  client/                      # HTTP/auth client layer, grouped into areas (new files go into
+                               #   an area folder, never the root of client/)
+    http/                      # ApiClient, ApiError, isSessionExpired,
+                               #   pickDefined.js (drops undefined keys from request bodies)
+    resources/                 # AccountsClient, AdminClient, OrganizationsClient, TodoClient
+    session/                   # AuthSession, AuthStatus
+    events/                    # AuthEvents, LoginModalEvents, PermissionEvents
   utils/
     routing/                   # Router, Route, HashRouteResolver, routes.js (route tables),
                                #   sectionTarget.js, hashQuery.js, redirects.js
@@ -85,7 +88,7 @@ component-extraction conventions to apply as it grows.
 
 ## Auth flow
 
-`client/AccountsClient.js` wraps every `auth` route the backend exposes — see
+`client/resources/AccountsClient.js` wraps every `auth` route the backend exposes — see
 `docs/agents/modules/auth.md` for the request/response contract, not duplicated here:
 
 - `register(fields)` — `POST /auth/register.json`
@@ -100,19 +103,19 @@ component-extraction conventions to apply as it grows.
   `docs/agents/modules/auth/device-authorization.md`)
 
 `register`/`login`/`refresh` and a winning `pollAuthorizationRequest` all persist the response's
-`refreshToken` via `client/AuthSession.js` before resolving; `logout` clears it unconditionally,
+`refreshToken` via `client/session/AuthSession.js` before resolving; `logout` clears it unconditionally,
 even when the request itself fails, so the client-side session always ends. `AuthSession` is a
 thin `localStorage` wrapper (`get`/`set`/`clear`/`isLoggedIn`) around a single key — the access
 token itself is never touched by the frontend at all, since the backend sets it as an `httpOnly`
 cookie (see `docs/agents/modules/auth/jwt-refresh-flow.md`).
 
-`client/ApiClient.js` handles a `401` on default (authenticated) routes with one
+`client/http/ApiClient.js` handles a `401` on default (authenticated) routes with one
 refresh-and-retry: it reads the stored refresh token, calls `POST /auth/refresh.json` directly (a
 plain internal request, not through `AccountsClient`, to avoid a circular import), persists the
 renewed `refreshToken`, and retries the original request exactly once. If there is no stored
 refresh token, or the refresh call itself fails (invalid/expired/already-revoked refresh token) or
 the retried request comes back `401` again, `ApiClient` treats the session as expired: it clears
-`AuthSession`, opens the login modal in Password mode via `client/LoginModalEvents.js`, and
+`AuthSession`, opens the login modal in Password mode via `client/events/LoginModalEvents.js`, and
 **rejects** with the `ApiError` built from the original (first) `401`, marked
 `sessionExpired: true`.
 
@@ -123,14 +126,14 @@ session change. `AccountsClient` passes it on every `@Public()` backend route �
 `createAuthorizationRequest` and `pollAuthorizationRequest` — because a `401` there is a real
 credential error (e.g. a wrong password), not an expired session.
 
-On any `403`, `ApiClient` emits `permission:forbidden` through `client/PermissionEvents.js` before
+On any `403`, `ApiClient` emits `permission:forbidden` through `client/events/PermissionEvents.js` before
 rejecting, so the owner-context provider refreshes the caller's organization role.
 
 ### Login modal
 
 `components/common/loginModal/LoginModal.jsx` is the single, route-independent entry point for
 every auth interaction — standalone login/register pages no longer exist. It is opened/closed
-via the shared `client/LoginModalEvents.js` bus (from the header, from `ApiClient`'s
+via the shared `client/events/LoginModalEvents.js` bus (from the header, from `ApiClient`'s
 session-expired handling above, or from `components/common/ModalRedirect.jsx`, which the
 `#/login` and `#/register` hash routes resolve to so a direct link still opens the modal in the
 right mode) and driven by `LoginModalController`/`useLoginModal`/`useDeviceCountdown`. Its modes:
@@ -159,7 +162,7 @@ The approving device reviews and resolves open requests from the "My account" pa
 all of this.
 
 `components/common/header/Header.jsx` keeps `loggedIn`/`isAdmin`/`pending` state in sync with
-the shared `client/AuthEvents.js` bus (via `useAuthEffect`, confirmed at mount time through
+the shared `client/events/AuthEvents.js` bus (via `useAuthEffect`, confirmed at mount time through
 `HeaderController#checkStatus`, which delegates to `AuthStatus.refresh`) rather than only reading
 `AuthSession.isLoggedIn()` once at render time, so it reacts to any auth-state change (login,
 logout, or a winning device-authorization poll) independently of a page redirect. It shows a
@@ -177,7 +180,7 @@ The frontend side of [User approval](../modules/auth/user-approval.md):
   `null` otherwise — used to key the remembered owner context). While pending, `loggedIn` and `isAdmin` are `false`, and
   the header (`HeaderHelper`) renders **no auth links at all** (neither Login nor the logged-in
   menu); Log out is reachable from the awaiting-approval view.
-- **`client/AuthStatus.js`**: `AuthStatus.refresh(client = AccountsClient)` is the single place
+- **`client/session/AuthStatus.js`**: `AuthStatus.refresh(client = AccountsClient)` is the single place
   that reads the stored refresh token, calls `status.json` and emits the result. Every re-check
   (header mount, after login/register, the awaiting-approval view) goes through it:
 
@@ -218,7 +221,7 @@ The frontend side of [User approval](../modules/auth/user-approval.md):
 
 ## API errors
 
-Every failure from `client/ApiClient.js` rejects with a `client/ApiError.js`, built from
+Every failure from `client/http/ApiClient.js` rejects with a `client/http/ApiError.js`, built from
 the backend's standard error body (`{ error: { code, message, details? }, statusCode, timestamp }`
 — see `architecture/backend/error-responses.md`'s `## Error responses` section for the format and the
 status-to-code mapping):
@@ -234,7 +237,7 @@ status-to-code mapping):
 - `sessionExpired` — `true` only when a default route's `401` could not be recovered (see "Auth
   flow"); `false` otherwise.
 
-`client/isSessionExpired.js` exports `isSessionExpired(error)`, `true` only for an `ApiError`
+`client/http/isSessionExpired.js` exports `isSessionExpired(error)`, `true` only for an `ApiError`
 whose `sessionExpired` is `true`. Consumers stay silent on session expiry (the login modal is
 already open): they reset their pending/loading state and return, checking `isSessionExpired`,
 never `status === 401`, since public-route `401`s are real errors that must still be shown.

@@ -1,8 +1,8 @@
 import OrganizationLoader, {
   buildOrganizationLoadEffect,
 } from '../../../../../../../../assets/js/components/resources/organizations/pages/controllers/OrganizationLoader.js';
-import OrganizationsClient from '../../../../../../../../assets/js/client/OrganizationsClient.js';
-import ApiError from '../../../../../../../../assets/js/client/ApiError.js';
+import OrganizationsClient from '../../../../../../../../assets/js/client/resources/OrganizationsClient.js';
+import ApiError from '../../../../../../../../assets/js/client/http/ApiError.js';
 import sessionExpiredError from '../../../../../../../support/sessionExpiredError.js';
 
 const ORG = { id: 5, name: 'Acme', role: 'owner' };

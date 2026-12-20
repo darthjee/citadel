@@ -1,5 +1,5 @@
-import ApiError from '../../../../assets/js/client/ApiError.js';
-import isSessionExpired, { isSessionExpired as named } from '../../../../assets/js/client/isSessionExpired.js';
+import ApiError from '../../../../../assets/js/client/http/ApiError.js';
+import isSessionExpired, { isSessionExpired as named } from '../../../../../assets/js/client/http/isSessionExpired.js';
 
 describe('isSessionExpired', () => {
   it('exports the same function as default and named', () => {

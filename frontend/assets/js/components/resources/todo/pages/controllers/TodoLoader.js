@@ -1,4 +1,4 @@
-import TodoClient from '../../../../../client/TodoClient.js';
+import TodoClient from '../../../../../client/resources/TodoClient.js';
 import { dispatchTodoError } from './todoErrors.js';
 
 /**
