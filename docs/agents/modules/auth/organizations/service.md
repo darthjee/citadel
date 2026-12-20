@@ -2,7 +2,7 @@
 
 Part of [Auth — Organizations](../organizations.md).
 
-`auth/organization.service.ts`, exported by `AuthModule`. It is the **only** writer of
+`auth/organization/organization.service.ts`, exported by `AuthModule`. It is the **only** writer of
 memberships; other modules read memberships only through it, never by querying the tables.
 
 | Method | Behaviour |

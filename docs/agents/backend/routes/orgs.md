@@ -1,9 +1,9 @@
 # Routes — Organizations
 
-Organization routes, served by `OrganizationController` (`auth/organization.controller.ts`) with
+Organization routes, served by `OrganizationController` (`auth/organization/organization.controller.ts`) with
 **no path prefix** (`@Controller()`). Every route requires the default `JwtGuard` (no `@Public()`);
 there is no `is_admin` bypass. The controller is thin; business logic lives in
-`OrganizationService` (`auth/organization.service.ts`). Module page:
+`OrganizationService` (`auth/organization/organization.service.ts`). Module page:
 [Organizations](../../modules/auth/organizations.md).
 
 These routes are **not owner-scoped**: they are the organization itself, not a module mounted

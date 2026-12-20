@@ -1,5 +1,5 @@
 import { Controller, Delete, Get, Patch, Post, RequestMethod } from '@nestjs/common';
-import { organizationMembershipInvalidation, organizationRenameInvalidation } from '../../../src/auth/organization-invalidation.js';
+import { organizationMembershipInvalidation, organizationRenameInvalidation } from '../../../src/auth/organization/organization-invalidation.js';
 import { CacheClass } from '../../../src/core/cache/cache-class.js';
 import { type CacheInvalidation, InvalidatesPaths, NoCacheInvalidation } from '../../../src/core/cache/cache-invalidation.decorator.js';
 import { CachePolicy } from '../../../src/core/cache/cache-policy.decorator.js';

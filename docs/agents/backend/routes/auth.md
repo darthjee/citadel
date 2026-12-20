@@ -5,14 +5,14 @@ prefix: `AuthController` (`auth/auth.controller.ts`, the classic routes below �
 register, refresh, logoff, status, recover, reset-password — all `@Public()`, since they exist to
 establish, renew or check credentials and must be reachable without an already-valid access
 token; plus the authenticated `PATCH /auth/account.json`) and
-`AuthorizationRequestController` (`auth/authorization-request.controller.ts`, the five
+`AuthorizationRequestController` (`auth/device-authorization/authorization-request.controller.ts`, the five
 device-authorization routes below — `create`/`poll` are `@Public()` for the same reason,
 `mine`/`authorize`/`deny` require the default `JwtGuard`).
 
 Business logic lives in `AuthService` (`auth/auth.service.ts`) for the classic routes
 (`status.json` in `SessionStatusService`, recover/reset in `PasswordResetService`,
 `account.json` in `AccountService`), and
-`AuthorizationRequestService` (`auth/authorization-request.service.ts`) for the five
+`AuthorizationRequestService` (`auth/device-authorization/authorization-request.service.ts`) for the five
 device-authorization routes; both controllers are thin delegation layers.
 
 ## Endpoints
@@ -46,9 +46,9 @@ device-authorization routes; both controllers are thin delegation layers.
 | `auth/dto/refresh-token.dto.ts` | `RefreshTokenDto` validation |
 | `auth/dto/update-account.dto.ts` | `UpdateAccountDto` validation |
 | `auth/dto/user-field-changes.dto.ts` | `UserFieldChangesDto` base (username/email/newPassword) |
-| `auth/authorization-request.controller.ts` | Device-authorization route definitions, cookie/header setup |
-| `auth/authorization-request.service.ts` | Device-authorization business logic (create, poll, listOpenForUser, authorize, deny) |
-| `auth/authorization-request-abuse-guard.service.ts` | Rate-limit/cap/cool-off hardening logic |
+| `auth/device-authorization/authorization-request.controller.ts` | Device-authorization route definitions, cookie/header setup |
+| `auth/device-authorization/authorization-request.service.ts` | Device-authorization business logic (create, poll, listOpenForUser, authorize, deny) |
+| `auth/device-authorization/authorization-request-abuse-guard.service.ts` | Rate-limit/cap/cool-off hardening logic |
 | `auth/entities/authorization-request.entity.ts` | `AuthorizationRequest` entity (`auth_authorization_requests`) |
 | `auth/dto/create-authorization-request.dto.ts` | `CreateAuthorizationRequestDto` validation |
 | `auth/dto/poll-authorization-request.dto.ts` | `PollAuthorizationRequestDto` validation |

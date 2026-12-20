@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThan, Repository } from 'typeorm';
-import { AuthorizationRequest } from './entities/authorization-request.entity.js';
-import { computeLockoutState } from '../core/shared/lockout-state.js';
-import { getNumberConfig } from '../core/shared/numeric-config.js';
+import { computeLockoutState } from '../../core/shared/lockout-state.js';
+import { getNumberConfig } from '../../core/shared/numeric-config.js';
+import { AuthorizationRequest } from '../entities/authorization-request.entity.js';
 
 // Default per-IP/per-username `create` rate limit (request count) used when
 // `CITADEL_PLACEHOLDER_AUTHORIZATION_REQUEST_CREATE_LIMIT` is unset.

@@ -1,15 +1,15 @@
 import { Controller, Get, Param, Patch, Post } from '@nestjs/common';
-import { OrganizationNameDto } from './dto/organization-name.dto.js';
 import { organizationCreateInvalidation, organizationRenameInvalidation } from './organization-invalidation.js';
 import { OrganizationResponse, serializeOrganization } from './organization-response.js';
 import { OrganizationService } from './organization.service.js';
-import type { AccessTokenPayload } from '../core/access/access-token-payload.js';
-import { CurrentUser } from '../core/access/current-user.decorator.js';
-import { CacheClass } from '../core/cache/cache-class.js';
-import { InvalidatesPaths } from '../core/cache/cache-invalidation.decorator.js';
-import { CachePolicy } from '../core/cache/cache-policy.decorator.js';
-import { ownerNotFound, parseOrgId } from '../core/owner/parse-org-id.js';
-import { StrictBody } from '../core/validation/strict-validation.pipe.js';
+import type { AccessTokenPayload } from '../../core/access/access-token-payload.js';
+import { CurrentUser } from '../../core/access/current-user.decorator.js';
+import { CacheClass } from '../../core/cache/cache-class.js';
+import { InvalidatesPaths } from '../../core/cache/cache-invalidation.decorator.js';
+import { CachePolicy } from '../../core/cache/cache-policy.decorator.js';
+import { ownerNotFound, parseOrgId } from '../../core/owner/parse-org-id.js';
+import { StrictBody } from '../../core/validation/strict-validation.pipe.js';
+import { OrganizationNameDto } from '../dto/organization-name.dto.js';
 
 /**
  * Organization routes (`/orgs.json`, `/orgs/:orgId.json`) — thin, delegating

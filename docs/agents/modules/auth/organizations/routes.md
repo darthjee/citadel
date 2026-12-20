@@ -2,7 +2,7 @@
 
 Part of [Auth — Organizations](../organizations.md).
 
-`auth/organization.controller.ts` — thin, no path prefix, JWT-protected, not owner-scoped. Full
+`auth/organization/organization.controller.ts` — thin, no path prefix, JWT-protected, not owner-scoped. Full
 contract (bodies, `:orgId` parsing, check order, errors): [routes/orgs.md](../../../backend/routes/orgs.md).
 
 | Route | Who | Cache class | Invalidates | Response |
