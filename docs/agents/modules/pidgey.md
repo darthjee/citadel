@@ -130,7 +130,7 @@ the redaction described in **Failures**:
 
 ## Dependency
 
-- `pidgey-client` is pinned to exactly `0.2.0` in
+- `pidgey-client` is pinned to exactly `0.4.0` in
   [`backend/package.json`](../../../backend/package.json) and imported only under
   `backend/src/pidgey/`.
 - It is ESM-only, so [`backend/jest.config.mjs`](../../../backend/jest.config.mjs) adds a `.js`
