@@ -152,6 +152,15 @@ services:
       - ./proxy:/repo/proxy:ro
     command: vendor/bin/phpcs --standard=/repo/phpcs.xml
 
+  # Plain bash tests of scripts/ (release and version bump), with a stubbed gh and a temporary
+  # local bare repository as origin (mirrored in CircleCI scripts_tests).
+  scripts_tests:
+    image: darthjee/circleci_node:0.3.0
+    working_dir: /repo
+    volumes:
+      - .:/repo:ro
+    command: bash scripts/tests/release_test.sh
+
   citadel_placeholder_navi:
     image: darthjee/navi-hey:1.14.4
     volumes:

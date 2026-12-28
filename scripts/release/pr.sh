@@ -8,9 +8,10 @@
 # (preflight.sh) and stop and classify_checks (checks.sh).
 # shellcheck disable=SC2034
 
-# Seconds between two queries, and the longest a wait may take
-POLL_INTERVAL=30
-POLL_TIMEOUT=1800
+# Seconds between two queries, and the longest a wait may take. Overridable so
+# the tests do not sleep.
+POLL_INTERVAL="${RELEASE_POLL_INTERVAL:-30}"
+POLL_TIMEOUT="${RELEASE_POLL_TIMEOUT:-1800}"
 
 # Head commit seen green, empty when the PR was merged by someone else
 PR_HEAD=""
