@@ -23,6 +23,7 @@ release-circleci_citadel_placeholder-base(-arm64) ─┬─ backend_tests ──
                                           jasmine ─────────┼─ build-and-release ─────────────────┐
                                     frontend-checks ───────┤                                      │
                               proxy_extension_tests ───────┤                                      │
+                            proxy_lint, scripts_tests ─────┤                                      │
                                                             │                                      │
         release-production_citadel_placeholder-base(-arm64) ───────────┘                                      │
                                                             ├─ upload_proxy_files ─┬─ upload_extension ──────┐
@@ -36,9 +37,9 @@ jasmine ───────┘
 release-citadel_placeholder-base(-arm64)  — published for local/dev use; nothing in this workflow requires it
 ```
 
-The six boxes feeding `build-and-release`/`upload_proxy_files`/`upload_fe_files`
+The boxes feeding `build-and-release`/`upload_proxy_files`/`upload_fe_files`
 (`backend_tests`, `backend_integration`, `backend_checks`, `jasmine`, `frontend-checks`,
-`proxy_extension_tests`) are
+`proxy_extension_tests`, `proxy_lint`, `scripts_tests`) are
 each required directly by all three of those jobs — the diagram only draws the edges once to
 stay readable. `coverage-final` requires only `backend_tests` and `jasmine` (the two jobs that
 upload partial Codacy coverage) and isn't required by anything else — it doesn't gate the release
@@ -111,6 +112,7 @@ workflow at all — nothing downstream depends on it being fresh.
 | `jasmine` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: coverage`, `upload_coverage: true`): frontend test suite + coverage; uploads a partial Codacy coverage report afterward (best-effort, non-blocking) |
 | `frontend-checks` | `darthjee/circleci_node:0.2.1` | every push | `yarn_project` instance (`dir: frontend`, `script: lint`): frontend ESLint |
 | `proxy_extension_tests` | `darthjee/tent-test:0.10.4` | every push | PHPUnit tests for `proxy/extension/` |
+| `scripts_tests` | `darthjee/circleci_node:0.3.0` | every push | Plain bash tests of `scripts/` (release and version bump), with a stubbed `gh` and a local `origin` |
 | `coverage-final` | `darthjee/circleci_citadel_placeholder-base:0.1.0` | every push | Finalizes the aggregated Codacy coverage report once `backend_tests`/`jasmine`'s partial uploads land (best-effort, non-blocking) |
 | `release-image` | machine (multi-arch: amd64 + arm64) | every push (no-op unless tag) | Publishes one of the 4 base images to Docker Hub via `bin/image.sh`; instantiated through a single workflow `matrix` (4 images × 2 archs = 8 jobs) — see below |
 | `build-and-release` | machine | tag only | Triggers the Render deploy of the backend (`scripts/deploy.sh`), blocks until it reports "live" |
@@ -265,6 +267,7 @@ docker-compose run --rm circleci config process .circleci/config.yml   # expande
 |--------|---------|
 | `scripts/deploy.sh` | Trigger and monitor a Render.com deployment (`update_deploy_branch`, `deploy`) |
 | `scripts/render.sh` | Render.com API helpers (sourced by `deploy.sh`) |
+| `scripts/release.sh` | Release the application: bump, PR, CI waits, merge and tag (parts in `scripts/release/`, see [Releasing](../releasing.md)) |
 | `scripts/bump_version.sh` | Bump the version string across the repo |
 | `scripts/wake_navi.sh` / `scripts/warm_navi_cache.sh` | Navi cache-warmer scripts — not yet wired into CircleCI, see `docs/agents/cache-warmer.md` |
 | `bin/image.sh` | Builds/pushes a `release-image` instance; `skip_if_not_tag`/`skip_if_unchanged` guards, `qemu`/`push` subcommands |
