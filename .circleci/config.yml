@@ -48,6 +48,8 @@ workflows:
           filters: *all_tags
       - proxy_lint:
           filters: *all_tags
+      - scripts_tests:
+          filters: *all_tags
       - coverage-final:
           requires: [backend_tests, jasmine]
           filters: *all_tags
@@ -60,6 +62,7 @@ workflows:
             - frontend-checks
             - proxy_extension_tests
             - proxy_lint
+            - scripts_tests
             - release-production_citadel_placeholder-base
             - release-production_citadel_placeholder-base-arm64
           filters: &tags_only
@@ -68,7 +71,7 @@ workflows:
             branches:
               ignore: /.*/
       - upload_proxy_files:
-          requires: [backend_tests, backend_integration, backend_checks, jasmine, frontend-checks, proxy_extension_tests, proxy_lint]
+          requires: [backend_tests, backend_integration, backend_checks, jasmine, frontend-checks, proxy_extension_tests, proxy_lint, scripts_tests]
           filters: *tags_only
       - upload_fe_files:
           requires:
@@ -79,6 +82,7 @@ workflows:
             - frontend-checks
             - proxy_extension_tests
             - proxy_lint
+            - scripts_tests
             - release-vite_citadel_placeholder-base
             - release-vite_citadel_placeholder-base-arm64
           filters: *tags_only
@@ -237,6 +241,17 @@ jobs:
       - run:
           name: PHPCS
           command: vendor/bin/phpcs --standard=/tmp/checkout/phpcs.xml
+
+  # Plain bash tests of scripts/ (release and version bump), mirroring the docker-compose
+  # scripts_tests service.
+  scripts_tests:
+    docker:
+      - image: darthjee/circleci_node:0.3.0
+    steps:
+      - checkout
+      - run:
+          name: Tests
+          command: bash scripts/tests/release_test.sh
 
   # Multi-arch (amd64 + arm64) publish of Citadel Placeholder's 4 base images. Instantiated once via a workflow `matrix` (image x suffix). Runs on
   # tag builds only — bin/image.sh's skip_if_not_tag/skip_if_unchanged decide whether to actually

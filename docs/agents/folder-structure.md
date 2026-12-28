@@ -11,7 +11,7 @@
 | `docker_volumes/` | Bind-mount targets for local dev (gitignored contents) |
 | `docs/agents/` | Agent-facing documentation, hub + per-topic pages (this directory) |
 | `bin/` | Language-agnostic CI shell scripts (`image.sh`, `deploy_frontend.sh`) |
-| `scripts/` | Release shell scripts (`bump_version.sh`, `deploy.sh`, `render.sh`, `wake_navi.sh`, `warm_navi_cache.sh`), plus `init_project.sh`, which replaces the template's placeholder name with a new project's name |
+| `scripts/` | Release shell scripts (`release.sh` with its parts in `release/`, `bump_version.sh`, `deploy.sh`, `render.sh`, `wake_navi.sh`, `warm_navi_cache.sh`), their tests in `tests/` (`docker-compose run --rm scripts_tests`, see [Releasing](releasing.md)), plus `init_project.sh`, which replaces the template's placeholder name with a new project's name |
 | `.circleci/` | CI pipeline config (validate with `docker-compose run --rm circleci config validate`) |
 | `.claude/agents/` | Specialist AI agent definitions |
 | `.github/` | Commit/PR templates + `copilot-instructions.md` |
@@ -90,7 +90,7 @@
 | `specs/` | Temporary per-feature spec folders (`specs/<feature>/`), listed in and governed by `specs.md`; each is deleted once its feature is folded into the permanent docs |
 | `plans/` | Implementation plans, one directory per issue |
 | `issues/` | Detailed specs for open issues, one file per issue |
-| `index.md`, `summary.md`, `folder-structure.md`, `flow.md`, `architecture.md`, `contributing.md`, `cache-warmer.md`, `product.md`, `issue-enhancement.md`, `specs.md` | Top-level reference docs |
+| `index.md`, `summary.md`, `folder-structure.md`, `flow.md`, `architecture.md`, `contributing.md`, `cache-warmer.md`, `product.md`, `issue-enhancement.md`, `specs.md`, `releasing.md` | Top-level reference docs |
 
 ## `dockerfiles/` — Service Images
 

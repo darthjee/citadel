@@ -84,6 +84,8 @@ full file before loading it. For a bare link-only table of contents instead, see
 - **[Contributing](contributing.md)** — Commit guidelines (atomic, no unrelated changes,
   separate refactors), PR standards (descriptive summary, description files when needed) and
   the 300-line ceiling for agent docs, with how to split a larger one.
+- **[Releasing](releasing.md)** — Runbook for `scripts/release.sh` (bump, release PR, CI waits,
+  squash merge, tag that deploys), releasing by hand and recovering a run that stopped halfway.
 - **[Product Definitions](product.md)** — Template-level decisions (login/session, admin
   tooling, mail, env-driven config, user-or-organization ownership) plus empty sections for the
   derived project's entities, roles and editing rules. Read it before planning any issue that introduces new

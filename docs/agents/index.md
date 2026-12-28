@@ -55,6 +55,7 @@ For a short abstract of each doc's content, see [summary.md](summary.md) instead
 ## Conventions
 
 - [Contributing](contributing.md)
+- [Releasing](releasing.md)
 - [Product Definitions](product.md)
 - [Issue Enhancement](issue-enhancement.md)
 - [Environment Variables](environment-variables.md)
